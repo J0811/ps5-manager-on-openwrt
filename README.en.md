@@ -2,9 +2,6 @@
 
 # PS5 Manage for OpenWrt / LuCI
 
-Native LuCI pages and OpenWrt packaging for
-[wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage).
-
 This project lets an OpenWrt router act as a PS5 network side-router: policy DNS,
 gateway isolation, payload repository, PS5 file/NAS/library/cheat/save tools —
 all managed from a native Lua LuCI page, not an iframe.

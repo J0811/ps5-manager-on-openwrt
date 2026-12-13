@@ -2,8 +2,7 @@
 
 # PS5 Manage for OpenWrt / LuCI（中文）
 
-给 [wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage) 做的
-OpenWrt 原生 LuCI 页面与打包层。
+
 
 让 OpenWrt 路由器作为 PS5 的网络侧路由：策略 DNS、网关隔离、插件仓库、
 PS5 文件/NAS/游戏库/金手指/存档管理，全部在原生 Lua LuCI 页面里完成，

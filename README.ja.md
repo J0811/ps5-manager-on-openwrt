@@ -2,8 +2,7 @@
 
 # PS5 Manage for OpenWrt / LuCI（日本語）
 
-[wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage) のための
-OpenWrt ネイティブ LuCI ページとパッケージ層です。
+
 
 OpenWrt ルーターを PS5 のネットワーク側ルーターとして使い、ポリシー DNS、
 ゲートウェイ分離、ペイロードリポジトリ、PS5 のファイル/NAS/ゲームライブラリ/
