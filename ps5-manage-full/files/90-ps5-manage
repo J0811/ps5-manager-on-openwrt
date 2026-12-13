@@ -1,0 +1,67 @@
+#!/bin/sh
+[ -f /etc/config/ps5-manage ] || exit 0
+. /lib/functions.sh
+
+config_load ps5-manage
+config_get host_ip main host_ip '192.168.0.11'
+config_get manual_port main manual_port '9443'
+config_get admin_port main admin_port '8443'
+config_get repo_port main repo_port '8080'
+config_get cert main cert '/etc/ps5-manage/tls/manuals.crt'
+config_get key main key '/etc/ps5-manage/tls/manuals.key'
+
+mkdir -p /etc/ps5-manage/data /etc/ps5-manage/tls /srv/ps5-manage/payloads
+
+if [ ! -s "$cert" ] || [ ! -s "$key" ]; then
+	openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+		-keyout "$key" -out "$cert" \
+		-subj "/CN=manuals.playstation.net" \
+		-addext "subjectAltName=DNS:manuals.playstation.net,DNS:ena.net.playstation.net,DNS:www.msftconnecttest.com" \
+		>/dev/null 2>&1
+fi
+
+# ps5-manage's admin server expects admin.crt/admin.key in [paths] certs.
+if [ ! -s /etc/ps5-manage/tls/admin.crt ] || [ ! -s /etc/ps5-manage/tls/admin.key ]; then
+	openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+		-keyout /etc/ps5-manage/tls/admin.key \
+		-out /etc/ps5-manage/tls/admin.crt \
+		-subj "/CN=$host_ip" \
+		-addext "subjectAltName=IP:$host_ip" \
+		>/dev/null 2>&1
+fi
+
+[ -s /srv/ps5-manage/repo.json ] || printf '%s\n' '{"schema":1,"payloads":[]}' > /srv/ps5-manage/repo.json
+
+# Allow LAN clients to reach the admin UI, repository and manual preview.
+for p in "$admin_port" "$repo_port" "$manual_port"; do
+	if ! uci -q get "firewall.ps5manage_$p" >/dev/null; then
+		uci set "firewall.ps5manage_$p=rule"
+		uci set "firewall.ps5manage_$p.name=Allow-PS5-Manage-$p"
+		uci set "firewall.ps5manage_$p.src=lan"
+		uci set "firewall.ps5manage_$p.proto=tcp"
+		uci set "firewall.ps5manage_$p.dest_port=$p"
+		uci set "firewall.ps5manage_$p.target=ACCEPT"
+	fi
+done
+uci commit firewall
+
+# Register our iptables/DNAT script as an fw3 include.
+if ! uci show firewall 2>/dev/null | grep -q "path='/etc/ps5-manage/firewall.sh'"; then
+	uci add firewall include >/dev/null
+	uci set firewall.@include[-1].path='/etc/ps5-manage/firewall.sh'
+	uci set firewall.@include[-1].type='script'
+	uci set firewall.@include[-1].reload='1'
+	uci commit firewall
+fi
+
+sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1
+
+/etc/init.d/firewall reload
+/etc/init.d/ps5-manage enable
+/etc/init.d/ps5-manage-host enable
+/etc/init.d/ps5-manage-repo enable
+/etc/init.d/ps5-manage restart
+/etc/init.d/ps5-manage-host restart
+/etc/init.d/ps5-manage-repo restart
+
+exit 0

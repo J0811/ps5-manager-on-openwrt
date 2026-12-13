@@ -1,0 +1,29 @@
+<%+header%>
+<%
+local sys = require "luci.sys"
+local jsonc = require "luci.jsonc"
+
+local BASE = "https://192.168.0.11:8443"
+local out = sys.exec("curl -k -s --max-time 10 '" .. BASE .. "/api/state'")
+local ok, state = pcall(jsonc.parse, out or "")
+state = ok and state or {}
+local status = state.status or {}
+%>
+<h2 name="content">用户手册</h2>
+<div class="cbi-map-descr">把 PS5 的“用户手册”劫持到本地 WebKit autoloader 页面。</div>
+
+<div class="cbi-section">
+	<h3>入口</h3>
+	<p><a class="cbi-button cbi-button-apply" href="https://192.168.0.11:9443/" target="_blank">https://192.168.0.11:9443/</a></p>
+	<p>PS5 访问 manuals.playstation.net 时由 443 端口代理到 9443。</p>
+</div>
+
+<div class="cbi-section">
+	<h3>状态</h3>
+	<table class="table">
+		<tr class="tr"><td class="td">手册宿主</td><td class="td"><%=status.host or "—"%></td></tr>
+		<tr class="tr"><td class="td">主机地址</td><td class="td"><%=status.host_ip or "—"%></td></tr>
+		<tr class="tr"><td class="td">监听端口</td><td class="td">9443（PS5 侧仍是 443）</td></tr>
+	</table>
+</div>
+<%+footer%>

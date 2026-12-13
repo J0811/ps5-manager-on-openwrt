@@ -1,0 +1,16 @@
+# build outputs
+out/
+dl/
+*.ipk
+
+# upstream source fetched by prepare.sh
+ps5-manage-full/src/server/
+ps5-manage-full/src/web/
+ps5-manage-full/src/*.tar.gz
+
+# sdk
+.sdk/
+.tmp/
+
+# macOS
+.DS_Store

@@ -1,0 +1,35 @@
+#!/bin/sh
+echo "== Python modules =="
+python3 - <<'PY'
+import importlib
+for name in ('dns', 'cryptography', 'sqlite3', 'ssl'):
+    try:
+        importlib.import_module(name)
+        print(f'{name}: OK')
+    except Exception as exc:
+        print(f'{name}: MISSING ({exc})')
+PY
+
+echo "== nft JSON =="
+if nft -j list tables >/dev/null 2>&1; then
+	echo "nft -j: OK"
+else
+	echo "nft -j: MISSING (patched text mode will be used)"
+fi
+
+echo "== IPv4 forwarding =="
+cat /proc/sys/net/ipv4/ip_forward 2>/dev/null || echo unknown
+
+echo "== Listeners =="
+netstat -lntp 2>/dev/null | grep -E ':(5353|8443|8080|9443)\b' || true
+
+echo "== Admin API =="
+host=$(uci -q get ps5-manage.main.host_ip)
+[ -n "$host" ] || host=192.168.0.11
+curl -k -s -o /dev/null -w 'GET /api/version -> %{http_code}\n' "https://$host:8443/api/version" 2>/dev/null || echo "admin API unreachable"
+
+echo "== Services =="
+for s in ps5-manage ps5-manage-host ps5-manage-repo; do
+	printf '%s: ' "$s"
+	/etc/init.d/$s status 2>/dev/null || echo unknown
+done

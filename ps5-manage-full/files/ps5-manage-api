@@ -1,0 +1,99 @@
+#!/usr/bin/python3
+"""Same-origin LuCI -> ps5-manage API bridge.
+
+LuCI pages call /cgi-bin/ps5-manage-api?path=/api/...
+The CGI checks the LuCI session (sysauth cookie via ubus), then forwards the
+request to 127.0.0.1:8443.  The backend is patched to trust 127.0.0.1 only.
+"""
+import json
+import os
+import ssl
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+def reply(code, data, ctype='application/json'):
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    reason = {200: 'OK', 400: 'Bad Request', 401: 'Unauthorized',
+              403: 'Forbidden', 404: 'Not Found', 502: 'Bad Gateway'}.get(code, '')
+    sys.stdout.write('Status: %s %s\r\nContent-Type: %s\r\n\r\n' % (code, reason, ctype))
+    sys.stdout.flush()
+    sys.stdout.buffer.write(data)
+    sys.stdout.flush()
+    raise SystemExit(0)
+
+
+def fail(code, message):
+    reply(code, json.dumps({'error': message}, ensure_ascii=False))
+
+
+cookie = os.environ.get('HTTP_COOKIE', '')
+token = ''
+for part in cookie.split(';'):
+    key, _, value = part.strip().partition('=')
+    if key in ('sysauth', 'sysauth_https'):
+        token = value
+        break
+if not token:
+    fail(401, '需要 LuCI 登录')
+
+try:
+    proc = subprocess.run(
+        ['ubus', 'call', 'session', 'get', json.dumps({'ubus_rpc_session': token})],
+        capture_output=True, text=True, timeout=5)
+    session = json.loads(proc.stdout or '{}')
+    if not session.get('data') or not session['data'].get('username'):
+        fail(401, 'LuCI 会话已失效')
+except SystemExit:
+    raise
+except Exception as exc:
+    fail(401, 'LuCI 会话检查失败: %s' % exc)
+
+query = urllib.parse.parse_qs(os.environ.get('QUERY_STRING', ''))
+path = (query.get('path') or [''])[0]
+if not path.startswith('/api/') or '..' in path:
+    fail(400, 'invalid path')
+
+def read_host_ip():
+    try:
+        value = subprocess.check_output(
+            ['uci', '-q', 'get', 'ps5-manage.main.host_ip'],
+            text=True, timeout=5).strip()
+        if value:
+            return value
+    except Exception:
+        pass
+    try:
+        for line in open('/etc/config/ps5-manage', encoding='utf-8'):
+            parts = line.split()
+            if len(parts) >= 3 and parts[0] == 'option' and parts[1] == 'host_ip':
+                return parts[2].strip('\'"')
+    except OSError:
+        pass
+    return '127.0.0.1'
+
+
+host_ip = read_host_ip()
+method = os.environ.get('REQUEST_METHOD', 'GET').upper()
+body = sys.stdin.buffer.read() if method in ('POST', 'PUT', 'PATCH') else None
+request = urllib.request.Request('https://%s:8443%s' % (host_ip, path), data=body, method=method)
+if body is not None:
+    request.add_header('Content-Type', 'application/json')
+
+context = ssl._create_unverified_context()
+try:
+    with urllib.request.urlopen(request, context=context, timeout=120) as response:
+        data = response.read()
+        ctype = response.headers.get('Content-Type', 'application/json')
+except urllib.error.HTTPError as exc:
+    data = exc.read()
+    ctype = exc.headers.get('Content-Type', 'application/json')
+    reply(exc.code, data, ctype)
+except Exception as exc:
+    fail(502, 'backend error: %s' % exc)
+
+reply(200, data, ctype)

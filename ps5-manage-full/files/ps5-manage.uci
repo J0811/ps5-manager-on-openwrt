@@ -1,0 +1,12 @@
+config ps5-manage 'main'
+	option enabled '1'
+	# The console that gets the port-proxy treatment.
+	option ps5_ip '192.168.0.5'
+	# This router's LAN address (same IP for admin, repo, DNS and manual host).
+	option host_ip '192.168.0.11'
+	option manual_port '9443'
+	option dns_port '5353'
+	option admin_port '8443'
+	option repo_port '8080'
+	option cert '/etc/ps5-manage/tls/manuals.crt'
+	option key '/etc/ps5-manage/tls/manuals.key'

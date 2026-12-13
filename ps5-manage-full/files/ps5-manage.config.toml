@@ -1,0 +1,21 @@
+[network]
+host_ip = "192.168.0.11"
+subnet = "192.168.0.0/24"
+upstream_dns = "192.168.0.1"
+interface = "br-lan"
+
+[ports]
+dns = 5353
+http = 0
+https = 9443
+admin = 8443
+repo = 8080
+
+[paths]
+data = "/etc/ps5-manage/data"
+repo = "/srv/ps5-manage"
+static = "/usr/lib/ps5-manage/web"
+certs = "/etc/ps5-manage/tls"
+credentials = "/etc/ps5-manage/data/credentials.json"
+rulesets = "/usr/lib/ps5-manage/rulesets/compiled.json"
+titles = "/usr/lib/ps5-manage/titledb/titles.json"
