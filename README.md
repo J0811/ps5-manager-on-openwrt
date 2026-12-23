@@ -9,7 +9,7 @@
 一个可运行在 OpenWrt 上的 [PS5 管家 (PS5 Manage)](https://github.com/wujiezero/ps5-manage) 客户端
 
 [![License](https://img.shields.io/github/license/J0811/ps5-manager-on-openwrt?style=flat-square&color=brightgreen)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square&include_prereleases)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
 [![Downloads](https://img.shields.io/github/downloads/J0811/ps5-manager-on-openwrt/total?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10.x-00B5E2?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
 
@@ -25,7 +25,7 @@
 
 ### 准备安装包
 
-**下载测试包**。登录 GitHub，打开 [beta 构建记录](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)，选择最近一次成功的构建，在 **Artifacts** 中下载 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构。两个包都标记为 `Architecture: all`，均包含后端和 LuCI，只需安装一个。构建摘要中可核对 SHA-256。
+**下载测试包**。打开 [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases)，选择最新的 **Pre-release**，在 **Assets** 中下载一个以 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构，两个包都标记为 `Architecture: all`，均包含后端和 LuCI。可用同一版本的 `SHA256SUMS` 校验文件。每次推送到 `beta` 后，[两个架构的构建](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)都通过检查才会自动发布预发布版。
 
 **自行打包**。使用预置源码包时，在 macOS 或 Linux 上解压，进入包含 `build-ipk.sh` 的目录，用 Python 3.9 或更新版本离线打包。从 Git 仓库首次构建还需要 Git、curl 和 pip 来准备上游源码。
 

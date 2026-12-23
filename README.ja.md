@@ -9,7 +9,7 @@
 OpenWrt 向けの [PS5 Manage](https://github.com/wujiezero/ps5-manage) クライアント
 
 [![License](https://img.shields.io/github/license/J0811/ps5-manager-on-openwrt?style=flat-square&color=brightgreen)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square&include_prereleases)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
 [![Downloads](https://img.shields.io/github/downloads/J0811/ps5-manager-on-openwrt/total?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10.x-00B5E2?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
 
@@ -23,7 +23,7 @@ LuCI から PS5、NAS、セーブデータ、アクセス制御を管理でき�
 
 対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables-nojson` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
 
-**テスト用 IPK のダウンロード**。GitHub にログインし、[beta の実行履歴](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)から直近の成功した実行を開きます。**Artifacts** で IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。SHA-256 は実行の概要で確認できます。
+**テスト用 IPK のダウンロード**。[Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases) で最新の **Pre-release** を開き、**Assets** から IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。同じリリースの `SHA256SUMS` でファイルを検証できます。`beta` にプッシュするたびに、[両アーキテクチャのビルド](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)がチェックに合格するとプレリリースが自動で公開されます。
 
 **ローカルビルド**。macOS または Linux で Python 3.9 以降を用意し、プロジェクトのルートから実行します。準備済みのソースアーカイブならオフラインでビルドできます。Git から取得した場合は初回のダウンロードに Git、curl、pip も必要です。SDK やフィードの詳細は[ビルドガイド](docs/BUILD.ja.md)にあります。
 
