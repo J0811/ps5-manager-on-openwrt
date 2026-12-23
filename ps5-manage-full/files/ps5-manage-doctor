@@ -1,10 +1,17 @@
 #!/bin/sh
+. /lib/functions.sh
+. /usr/lib/ps5-manage/common.sh
+ps5_config || { echo "LAN is not ready. Check /etc/config/ps5-manage."; exit 1; }
+echo "== Upstream =="
+cat /usr/lib/ps5-manage/UPSTREAM
+echo "LAN: $host_ip ($interface), console: ${ps5_ip:-policy disabled}"
+export PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor
 echo "== Python modules =="
 python3 - <<'PY'
 import importlib
-for name in ('dns', 'cryptography', 'sqlite3', 'ssl'):
+for name in ('dns', 'cryptography', 'sqlite3', 'ssl', 'tomllib', 'smbc (optional)'):
     try:
-        importlib.import_module(name)
+        importlib.import_module(name.split()[0])
         print(f'{name}: OK')
     except Exception as exc:
         print(f'{name}: MISSING ({exc})')
@@ -21,12 +28,11 @@ echo "== IPv4 forwarding =="
 cat /proc/sys/net/ipv4/ip_forward 2>/dev/null || echo unknown
 
 echo "== Listeners =="
-netstat -lntp 2>/dev/null | grep -E ':(5353|8443|8080|9443)\b' || true
+netstat -lntup 2>/dev/null | grep -E ":($dns_port|$admin_port|$repo_port|$manual_port)\b" || true
+[ -S /var/run/ps5-manage/luci.sock ] || echo "LuCI socket missing"
 
 echo "== Admin API =="
-host=$(uci -q get ps5-manage.main.host_ip)
-[ -n "$host" ] || host=192.168.0.11
-curl -k -s -o /dev/null -w 'GET /api/version -> %{http_code}\n' "https://$host:8443/api/version" 2>/dev/null || echo "admin API unreachable"
+curl -ksS --noproxy '*' --max-time 5 -o /dev/null -w 'GET /api/version -> %{http_code}\n' "https://$host_ip:$admin_port/api/version" || echo "admin API unreachable"
 
 echo "== Services =="
 for s in ps5-manage ps5-manage-host ps5-manage-repo; do

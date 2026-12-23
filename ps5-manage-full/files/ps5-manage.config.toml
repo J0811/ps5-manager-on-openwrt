@@ -1,15 +1,5 @@
-[network]
-host_ip = "192.168.0.11"
-subnet = "192.168.0.0/24"
-upstream_dns = "192.168.0.1"
-interface = "br-lan"
-
-[ports]
-dns = 5353
-http = 0
-https = 9443
-admin = 8443
-repo = 8080
+# procd reads LAN settings and service ports from /etc/config/ps5-manage.
+# Use LuCI's policy page for the resolver and the allowlist.
 
 [paths]
 data = "/etc/ps5-manage/data"

@@ -2,15 +2,33 @@
 
 # Build guide
 
-## Targets
+## Build one IPK without an SDK
 
-| Target | SDK image | Package arch | Use |
-|---|---|---|---|
-| x86_64 | `openwrt/sdk:x86-64-24.10.5` | `x86_64` | test VM, x86 router |
-| aarch64 / armsr-armv8 | `openwrt/sdk:armsr-armv8-24.10.5` | `aarch64_cortex-a53` | N1 and most ARMv8 boxes |
-| LuCI app only | none | `all` | any OpenWrt with Lua LuCI |
+Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the repository root.
 
-Confirm the device arch before choosing the SDK:
+```sh
+./build-ipk.sh
+```
+
+The script produces one file, `out/ps5-manage-full_0.3.0-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+
+See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
+
+## Tracking upstream releases
+
+```sh
+./prepare.sh --check
+./prepare.sh
+./build-ipk.sh
+```
+
+The first command checks Git tags without modifying files. The second downloads and adapts the pinned release. The third reuses the prepared runtime identified by `ps5-manage-full/src/UPSTREAM`. Run preparation again after changing the version or patches.
+
+The default pin is `v1.19.1` at commit `1f45d02328d1f199b713f4ee4bba308b6563729c`. Review changes to the upstream API, LuCI calls and [OpenWrt adapters](../ps5-manage-full/patches/apply_openwrt.py) before updating `PIN` and `PIN_COMMIT` in `prepare.sh` and the package version in [ps5-manage-full/Makefile](../ps5-manage-full/Makefile). To try another tag or branch, set `PS5_MANAGE_REF` when running `./prepare.sh`. This replaces the prepared runtime and skips the default commit check for other refs. Run `./prepare.sh` without overrides to restore the pin.
+
+## Optional SDK builds
+
+Check the router's target and subtarget before selecting an SDK. Run these commands on the router.
 
 ```sh
 opkg print-architecture
@@ -18,7 +36,23 @@ uname -m
 cat /etc/openwrt_release
 ```
 
-## x86_64
+### Using an existing SDK
+
+The project has one package directory, `ps5-manage-full/`. Its Makefile also installs the LuCI files from `luci/`. If you previously built the standalone LuCI package, move its old `package/luci-app-ps5-manage/` directory outside the SDK before building. Replace any previous SDK copy of `package/ps5-manage-full/` with a clean copy of the prepared directory.
+
+From the project root, set `SDK_DIR` to the path of an SDK with the OpenWrt packages and LuCI feeds installed. Copy only the prepared package directory.
+
+```sh
+SDK_DIR=/path/to/openwrt-sdk
+[ -s ps5-manage-full/src/UPSTREAM ] || ./prepare.sh
+cp -R ps5-manage-full "$SDK_DIR/package/"
+make -C "$SDK_DIR" defconfig
+make -C "$SDK_DIR" package/ps5-manage-full/compile V=s
+```
+
+### Docker SDK for x86_64
+
+The Docker scripts mount the package directory automatically. To use a different SDK image, set `OPENWRT_SDK_IMAGE` before creating the container. If you have a container from an older release, rerun `create` and `init` with the same wrapper and SDK volume to refresh its mounts.
 
 ```sh
 ./sdk-container.sh create
@@ -26,11 +60,9 @@ cat /etc/openwrt_release
 ./sdk-container.sh build
 ```
 
-The persistent container is `openwrt-sdk-2410`, the volume
-`openwrt-sdk-builder`; both can be overridden with
-`SDK_CONTAINER_NAME` / `SDK_VOLUME` / `OPENWRT_SDK_IMAGE`.
+The default container is `openwrt-sdk-2410` and the volume is `openwrt-sdk-builder`. Override them with `SDK_CONTAINER_NAME` and `SDK_VOLUME`.
 
-## aarch64 (N1)
+### Docker SDK for aarch64 (N1)
 
 ```sh
 ./build-arm64.sh create
@@ -38,67 +70,41 @@ The persistent container is `openwrt-sdk-2410`, the volume
 ./build-arm64.sh build
 ```
 
-Defaults:
+The script uses these defaults.
 
 - `OPENWRT_SDK_IMAGE=openwrt/sdk:armsr-armv8-24.10.5`
 - `SDK_CONTAINER_NAME=openwrt-sdk-arm64`
 - `SDK_VOLUME=openwrt-sdk-builder-arm64`
 
-For a different subtarget:
+For example, to select a Rockchip target, specify the image when creating the container.
 
 ```sh
-OPENWRT_SDK_IMAGE=openwrt/sdk:rockchip-armv8-24.10.5 ./build-arm64.sh build
+OPENWRT_SDK_IMAGE=openwrt/sdk:rockchip-armv8-24.10.5 ./build-arm64.sh create
 ```
 
-The SDK image itself runs as `linux/amd64`; it cross-compiles for the target.
-Do not switch `--platform` to arm64.
-
-## LuCI app only
-
-```sh
-./luci-app-ps5-manage/build-ipk.sh
-```
-
-Produces `out/luci-app-ps5-manage_0.1.0-r1_all.ipk` without the SDK.
+The SDK runs on `linux/amd64` and cross-compiles for the target. Keep Docker's `--platform` set to `linux/amd64`.
 
 ## Custom opkg repository
 
+Start with a clean `repo/` directory so the index includes only the version you intend to publish.
+
 ```sh
-mkdir -p repo && cp out/*.ipk repo/
+mkdir -p repo
+cp out/ps5-manage-full_0.3.0-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
 
-Serve `repo/` over HTTP(S), then on the client:
+Sign the feed index and distribute the verification key as required by the target's opkg settings. Serve `repo/` over HTTP(S), replace the example URL below with the feed URL and run the commands on the router. For upgrades, follow the [migration steps](../README.en.md#before-upgrading) first.
 
 ```sh
 echo 'src/gz ps5-manage https://your.domain/ps5-manage' >> /etc/opkg/customfeeds.conf
 opkg update
-opkg install luci-app-ps5-manage
-```
-
-## What gets built
-
-- `ps5-manage-full_<ver>_<arch>.ipk` — backend, architecture-specific.
-- `luci-app-ps5-manage_<ver>_<arch>.ipk` — LuCI pages, usually `all`.
-
-Install the backend first, then the LuCI app, then:
-
-```sh
-/etc/init.d/ps5-manage enable
-/etc/init.d/ps5-manage start
+opkg install ps5-manage-full
 ```
 
 ## Troubleshooting
 
-- **`No rule to make target 'package/luci-app-ps5-manage/compile'`**:
-  build the LuCI ipk with `./luci-app-ps5-manage/build-ipk.sh` (does not need
-  the SDK feed layout), or place the package under `feeds/luci/applications`
-  and run `./scripts/feeds install -a`.
-- **Rust / LLVM errors while building `python3-cryptography`**:
-  install `python3-cryptography` from the target feed instead of building it.
-- **Update check SSL error**: the router cannot reach GitHub; set
-  `HTTPS_PROXY` for the `ps5-manage` service and restart it.
-- **`fw3` / `iptables` vs `fw4` / `nftables`**: `ps5-manage-full` ships a
-  firewall include; on `fw3` it uses `iptables`, on `fw4` it uses `nft`.
-  Make sure the matching tool is installed.
+- If SDK feeds are unavailable, use the direct build script. Install `python3-cryptography` from the matching target feed.
+- For update errors, check the clock, certificates, DNS and proxy connectivity under **设置与自检**.
+- Run `ps5-manage-doctor` to inspect service status and listeners. The policy uses the independent nftables table `inet ps5guard` with support for builds without JSON output.

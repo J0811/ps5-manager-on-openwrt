@@ -2,155 +2,81 @@
 
 # PS5 Manage for OpenWrt / LuCI（中文）
 
+在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.0-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 
+## 快速安装
 
-让 OpenWrt 路由器作为 PS5 的网络侧路由：策略 DNS、网关隔离、插件仓库、
-PS5 文件/NAS/游戏库/金手指/存档管理，全部在原生 Lua LuCI 页面里完成，
-不是 iframe。
+目标环境为 OpenWrt 24.10.x、opkg、fw4 和带 Lua 兼容层的 LuCI。请确认软件源有对应架构的 Python 3.11 或更新版本、`python3-cryptography`、`python3-sqlite3`、`python3-openssl` 和 `nftables-nojson` 等依赖。预留 Python 运行环境和后续日志、仓库所需的存储空间。
 
-> 本项目是独立的集成/打包项目，不是上游官方项目。后端、协议与原始 Web UI
-> 来自上游，详见 [NOTICE](NOTICE) 与上游仓库。
+### 准备安装包
 
----
-
-## 功能
-
-- **原生 LuCI 页面**（Lua LuCI，无 iframe）：概览、访问策略、网络活动、
-  PS5 主机、插件仓库、高级功能、设置。
-- **API 桥**：`/cgi-bin/luci/admin/services/ps5-manage/api`，受 LuCI 登录保护，
-  把 JSON/二进制请求转发到本机后端 `https://<router>:8443`。
-- **PS5 主机**：扫描、接入仓库、安装/停止载荷、自动加载、电源
-  （唤醒/待机/配对/关机）、升级、账号。
-- **插件仓库**：目录、上游镜像检查/应用/回滚、上传 `.elf`/`.bin`、编辑、删除。
-- **访问策略**：域名白名单、受控网段、上游 DNS、回滚。
-- **网络活动**：DNS/服务事件、按天统计、Top 拦截、服务日志。
-- **高级功能**：PS5 文件、NAS 传输、游戏库、金手指、存档、PS5 账号。
-- **设置**：自检、备份/恢复、服务/宿主更新、通知渠道、管理密码。
-
-## 架构
-
-```
-PS5 / 局域网客户端
-      │  DNS :53（重定向）/ HTTPS :443（DNAT）
-      ▼
-OpenWrt 路由器
-  ├── ps5-manage-full   后端：策略 DNS、网关、宿主、仓库（8443/9443/5353/8080）
-  └── luci-app-ps5-manage  原生 LuCI 页面 + /api 桥
-```
-
-- `ps5-manage-full` 是后端包，按目标架构编译；
-- `luci-app-ps5-manage` 是 `Architecture: all`（Lua controller、view、JS、
-  menu.d、ACL）；
-- LuCI 桥由路由器本机调用后端，走后端的 local-trust 路径，不需要二次登录。
-
-## 依赖
-
-- OpenWrt 24.10.x，**Lua LuCI**（`luci-base`、`luci-compat`），例如仍使用
-  `/usr/lib/lua/luci/controller` 的 BleachWrt / immortalwrt；
-- `ps5-manage-full` 依赖：`python3`、`python3-sqlite3`、`python3-openssl`、
-  `nftables-nojson` 或 `iptables`、`conntrack`、`openssl-util`、`curl`、
-  `python3-cryptography`；
-- 同一局域网内、路由器可达的 PS5。
-
-## 编译
-
-详细构建说明见 [docs/BUILD.md](docs/BUILD.md)。
-
-### x86_64（测试 VM / x86 路由器）
+已有 IPK 可直接上传。使用预置源码包时，在 macOS 或 Linux 上解压，进入包含 `build-ipk.sh` 的目录，用 Python 3.9 或更新版本离线打包。从 Git 仓库首次构建还需要 Git、curl 和 pip 来准备上游源码。
 
 ```sh
-./sdk-container.sh create
-./sdk-container.sh init
-./sdk-container.sh build
-ls -l out/*.ipk
+sh ./build-ipk.sh
 ```
 
-输出：
+把 `out/ps5-manage-full_0.3.0-r1_all.ipk` 复制到路由器 `/tmp/`。以下命令均在路由器上以 root 身份执行。
 
-- `out/ps5-manage-full_<ver>_x86_64.ipk`
-- `out/luci-app-ps5-manage_<ver>_x86_64.ipk`（或下面的 `_all` 包）
+### 从旧版升级
 
-### aarch64（N1 / armsr-armv8）
+全新安装可直接跳到[安装单包](#安装单包)。升级前请备份 `/etc/config/ps5-manage`、`/etc/ps5-manage/` 和 `/srv/ps5-manage/`，并等待正在进行的传输或备份结束。
+
+**保留 `ps5-manage-full` 和原有配置**。如果装过独立的 LuCI 包，先移除它，避免与新包中的页面、脚本和权限文件冲突。
 
 ```sh
-./build-arm64.sh create
-./build-arm64.sh init
-./build-arm64.sh build
-ls -l out/*.ipk
+if opkg list-installed | grep -q '^luci-app-ps5-manage '; then
+    opkg remove luci-app-ps5-manage
+fi
 ```
 
-默认目标：`openwrt/sdk:armsr-armv8-24.10.5`（`aarch64_cortex-a53`）。
-如果设备子目标不同：
+若移除失败，请先检查 opkg 提示的依赖关系。旧包成功移除后再安装新版，无需强制覆盖。
+
+### 安装单包
 
 ```sh
-OPENWRT_SDK_IMAGE=openwrt/sdk:<target>-<subtarget>-24.10.5 ./build-arm64.sh build
-```
-
-先确认设备的包架构：
-
-```sh
-opkg print-architecture
-```
-
-### 只编 LuCI 包（`Architecture: all`）
-
-```sh
-./luci-app-ps5-manage/build-ipk.sh
-ls -l out/luci-app-ps5-manage_*_all.ipk
-```
-
-## 安装
-
-在路由器上：
-
-```sh
-opkg install ps5-manage-full_*.ipk
-opkg install luci-app-ps5-manage_*_all.ipk
-
-/etc/init.d/ps5-manage enable
-/etc/init.d/ps5-manage start
-```
-
-然后打开 LuCI：
-
-- **服务 → PS5 Manage**
-- 后端管理 UI：`https://<router>:8443/`（临时密码 `ps5manage2026`，
-  在 **设置 → 管理密码** 里修改）
-
-## 自建 opkg 仓库
-
-让别人从你的仓库安装：
-
-```sh
-mkdir -p repo && cp out/*.ipk repo/
-opkg-make-index repo > repo/Packages
-gzip -k repo/Packages
-```
-
-客户端路由器：
-
-```sh
-cat >> /etc/opkg/customfeeds.conf <<'CONF'
-src/gz ps5-manage https://your.domain/ps5-manage
-CONF
 opkg update
-opkg install luci-app-ps5-manage
+opkg install /tmp/ps5-manage-full_0.3.0-r1_all.ipk
+ps5-manage-doctor
 ```
 
-每次重新编译后同步更新 `Packages`/`Packages.gz`。
+登录 **LuCI → 服务 → PS5 Manage → 网络与端口**。路由器 LAN 地址、网段和设备留空时，从逻辑接口 `lan` 自动获取。端口冲突时可在此修改。默认管理页、策略 DNS、仓库和用户手册端口依次为 `8443`、`5353`、`8080` 和 `9443`。
 
-## 配置
+需要访问限制时，先为 PS5 分配固定的 DHCP 租约，并在「访问策略」中设置允许的域名或目标网段。再填入 **PS5 的固定 IPv4 地址** 并保存应用。**留空时不启用 PS5 重定向和访问限制**。启用后，未在白名单中的外网 IPv4 目标会被拦截。规则只匹配经过本机的这台主机的 IPv4 流量，不覆盖 IPv6。路由器原有的防火墙仍然有效。
 
-- UCI：`/etc/config/ps5-manage`
-- 后端配置：`/etc/ps5-manage/config.toml`
-- 数据：`/etc/ps5-manage/data`
-- TLS：`/etc/ps5-manage/tls`
-- 仓库：`/srv/ps5-manage`
-- 管理 UI：`https://<router>:8443/`
-- LuCI：`服务 → PS5 Manage`
+### 登录与升级
 
-检查更新需要出站 HTTPS。如果路由器不能直连 GitHub，给 `ps5-manage`
-服务设置 `HTTPS_PROXY`（例如 OpenClash 的 HTTP 代理端口）后重启。
+LuCI 使用当前登录会话，通过本地 Unix 套接字连接服务。直接打开概览中的后端管理页 `https://<路由器 LAN 地址>:8443/` 需要独立密码。首次启动会生成自签名证书和随机密码，在路由器上用 root 读取密码。
+
+```sh
+cat /etc/ps5-manage/data/initial-password
+```
+
+在 **设置与自检 → 管理密码** 修改后，初始密码文件会删除。升级保留已有密码。如果沿用旧版的公开密码，请尽快修改。管理端口仅供可信局域网使用。
+
+从 0.1 升级后核对保留的 UCI 地址和端口，删除旧的示例地址即可恢复自动检测。核对访问策略里的上游 DNS。旧版的 iptables 规则可能仍在内存中，建议在方便时重启路由器。
+
+## 功能入口
+
+| LuCI 页面 | 可执行的操作 |
+|---|---|
+| 概览、网络与端口 | 查看 procd 服务、版本和备份状态，配置地址、端口与启用状态 |
+| 高级功能 → NAS | PS5 离线时管理连接、查看读写权限、浏览和上传文件。主机在线后可发起传输 |
+| 高级功能 → 游戏库 | 分别扫描 PS5 和 NAS 目录，查看封面、名称、大小及扫描错误 |
+| 高级功能 → 存档 | 手动备份到 NAS、按游戏退出或定时备份、设置版本保留数、查看和恢复历史版本 |
+| 设置与自检 | 配置 HTTP 或 SOCKS5 出站代理、检测连接、管理通知、备份和恢复配置、检查版本 |
+| 访问策略、网络活动 | 修改白名单和上游 DNS，查看历史统计，按条件导出 CSV 或文本 |
+| PS5 主机、插件仓库、用户手册 | 查看主机与手册状态，管理仓库目录，检查更新并按文件应用或回滚 |
+
+NAS 支持 WebDAV 和 FTP。SMB 需另外提供 Python 的 `smbc` 模块。自动备份由后端执行，需可写的 NAS 和可连接的主机。出站代理不代理 PS5、NAS 或本机仓库。大文件传输还受 uhttpd 和反向代理超时设置影响。
+
+LuCI 的账号页仅显示账号状态。需要修改账号或按具体插件、进程执行主机操作时，请使用概览中的「后端管理页」。
+
+## 配置与维护
+
+- OpenWrt 服务从 `/etc/config/ps5-manage` 读取网络配置，优先于 `/etc/ps5-manage/config.toml`。数据和证书分别在 `/etc/ps5-manage/data/` 和 `/etc/ps5-manage/tls/`，仓库在 `/srv/ps5-manage/`。
+- 运行 `ps5-manage-doctor` 可查看依赖、监听端口、LuCI 套接字和服务状态。排查启动失败时先检查 `logread`、LAN 地址和端口占用。
+- 后端和手册服务通过 OpenWrt 软件包升级。开发者可用 `./prepare.sh --check` 对照上游发布标签，再按[构建指南](docs/BUILD.md)更新源码或使用 SDK。
 
 ## 上游鸣谢
 

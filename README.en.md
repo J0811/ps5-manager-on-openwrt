@@ -2,176 +2,71 @@
 
 # PS5 Manage for OpenWrt / LuCI
 
-This project lets an OpenWrt router act as a PS5 network side-router: policy DNS,
-gateway isolation, payload repository, PS5 file/NAS/library/cheat/save tools —
-all managed from a native Lua LuCI page, not an iframe.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.0-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
-> This is an independent integration/packaging project, not the upstream
-> project. See [NOTICE](NOTICE) and the upstream repository for the
-> backend, protocol and original web UI.
+## Build and install
 
----
+The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables-nojson`. Allow space for Python, logs and the repository.
+
+Run the following from the project root on Linux or macOS with Python 3.9 or later. The prepared source archive builds offline. The first build from a Git checkout also needs Git, curl and pip to fetch upstream sources and dependencies. See the [build guide](docs/BUILD.en.md) for SDK and feed options.
+
+```sh
+./build-ipk.sh
+```
+
+Copy the single output file `out/ps5-manage-full_0.3.0-r1_all.ipk` to `/tmp/` on the router. Run the remaining commands on the router as root.
+
+### Before upgrading
+
+For a fresh installation, skip to [Install the package](#install-the-package). For an upgrade, first back up `/etc/config/ps5-manage`, `/etc/ps5-manage/` and `/srv/ps5-manage/`. Keep `ps5-manage-full` and its configuration installed. If the old standalone LuCI package is installed, remove it before installing the new IPK so that opkg can transfer ownership of the interface files.
+
+```sh
+if opkg list-installed | grep -q '^luci-app-ps5-manage '; then
+    opkg remove luci-app-ps5-manage
+fi
+```
+
+### Install the package
+
+```sh
+opkg update
+opkg install /tmp/ps5-manage-full_0.3.0-r1_all.ipk
+```
+
+In LuCI open **Services → PS5 Manage → 网络与端口**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. The default ports are 8443 for administration, 5353 for DNS, 8080 for the repository and 9443 for the guide.
+
+**Leaving the PS5 address empty disables redirection and access restrictions.** To enable them, reserve a fixed LAN IPv4 address for the PS5 and configure the allowed domains and destinations under **访问策略** before entering the PS5 address. The gateway blocks external IPv4 destinations outside the allowlist for this console. These rules apply only to IPv4 traffic passing through this router. IPv6 is outside their scope.
+
+## Access and upgrades
+
+LuCI uses the current session and a local Unix socket. The direct management page at `https://<LAN-IP>:8443/` uses a separate password and a self-signed certificate by default. On a fresh installation, read the generated password as root.
+
+```sh
+cat /etc/ps5-manage/data/initial-password
+```
+
+Change it under **设置与自检 → 管理密码**. This removes the initial password file. Upgrades preserve existing credentials. Change any old shared default password promptly.
+
+After upgrading from 0.1, review existing UCI values, clear obsolete sample addresses, check upstream DNS and reboot when convenient to remove leftover iptables rules. Keep the services on a trusted LAN.
 
 ## Features
 
-- **Native LuCI pages** (Lua LuCI, no iframe): overview, policy, activity,
-  PS5 hosts, repository, advanced tools, settings.
-- **API bridge**: `/cgi-bin/luci/admin/services/ps5-manage/api` proxies
-  JSON/binary requests to the local backend on `https://<router>:8443`,
-  behind the LuCI login.
-- **PS5 hosts**: scan, attach repository, install/stop payloads, autoload,
-  power (wake/standby/pair/shutdown), upgrade, profile.
-- **Repository**: catalog, upstream mirror check/apply/rollback, upload
-  `.elf`/`.bin`, edit and delete.
-- **Policy**: domain allow-list, controlled subnets, upstream DNS, rollback.
-- **Activity**: DNS/service events, per-day stats, top blocked, service logs.
-- **Advanced**: PS5 files, NAS transfers, game library, cheats, saves,
-  PS5 account profile.
-- **Settings**: self-check, backup/restore, service/host updates, notify
-  channels, admin password.
+- Overview and network pages show procd status, backup activity and editable network settings.
+- **高级功能** provides NAS management with the console offline, PS5 and NAS libraries, manual and automatic save backups, version retention and restore. WebDAV and FTP are supported. SMB requires the optional Python `smbc` module. A writable NAS and reachable console are required for save backups.
+- **设置与自检** manages notifications, configuration backups and outbound HTTP or SOCKS5 proxy settings. PS5 and NAS connections remain direct. Upgrade the server, guide and LuCI interface together through `ps5-manage-full`.
+- Review policy and activity, export history by time range as CSV, download diagnostic logs as text, check repository updates and roll back individual files.
 
-## Architecture
-
-```
-PS5 / LAN clients
-      │  DNS :53 (redirected) / HTTPS :443 (DNAT)
-      ▼
-OpenWrt router
-  ├── ps5-manage-full   backend: policy DNS, gateway, host, repo (8443/9443/5353/8080)
-  └── luci-app-ps5-manage  native LuCI pages + /api bridge
-```
-
-- `ps5-manage-full` is the backend package (architecture-specific).
-- `luci-app-ps5-manage` is `Architecture: all` (Lua controller, views, JS,
-  menu.d, ACL).
-- The LuCI bridge calls the backend from the router itself, so the backend's
-  local-trust path is used; no second login inside LuCI.
-
-## Requirements
-
-- OpenWrt 24.10.x with **Lua LuCI** (`luci-base`, `luci-compat`) — e.g.
-  BleachWrt / immortalwrt builds that still use `/usr/lib/lua/luci/controller`.
-- `ps5-manage-full` dependencies: `python3`, `python3-sqlite3`,
-  `python3-openssl`, `nftables-nojson` or `iptables`, `conntrack`,
-  `openssl-util`, `curl`, `python3-cryptography`.
-- A PS5 on the same LAN, reachable from the router.
-
-## Build
-
-See [docs/BUILD.md](docs/BUILD.md) for details.
-
-### x86_64 (test VM / x86 router)
-
-```sh
-./sdk-container.sh create
-./sdk-container.sh init      # first time: setup.sh + feeds + defconfig
-./sdk-container.sh build
-ls -l out/*.ipk
-```
-
-Outputs:
-
-- `out/ps5-manage-full_<ver>_x86_64.ipk`
-- `out/luci-app-ps5-manage_<ver>_x86_64.ipk` (or build `_all` with the script below)
-
-### aarch64 (N1 / armsr-armv8)
-
-```sh
-./build-arm64.sh create
-./build-arm64.sh init
-./build-arm64.sh build
-ls -l out/*.ipk
-```
-
-Default target: `openwrt/sdk:armsr-armv8-24.10.5` (`aarch64_cortex-a53`).
-If your device uses a different subtarget:
-
-```sh
-OPENWRT_SDK_IMAGE=openwrt/sdk:<target>-<subtarget>-24.10.5 ./build-arm64.sh build
-```
-
-Check the device's package architecture first:
-
-```sh
-opkg print-architecture
-```
-
-### LuCI app only (`Architecture: all`)
-
-The LuCI package is independent of the target architecture:
-
-```sh
-./luci-app-ps5-manage/build-ipk.sh
-ls -l out/luci-app-ps5-manage_*_all.ipk
-```
-
-## Install
-
-On the router:
-
-```sh
-opkg install ps5-manage-full_*.ipk
-opkg install luci-app-ps5-manage_*_all.ipk
-
-/etc/init.d/ps5-manage enable
-/etc/init.d/ps5-manage start
-```
-
-Then open LuCI:
-
-- **Services → PS5 Manage**
-- Backend admin UI: `https://<router>:8443/` (temporary password
-  `ps5manage2026`; change it in **Settings → Admin password**).
-
-## Custom opkg repository
-
-Publish your own build so other users can install it from your repo:
-
-```sh
-# 1. Put the .ipk files in a directory served over HTTP(S)
-mkdir -p repo && cp out/*.ipk repo/
-
-# 2. Build the index
-opkg-make-index repo > repo/Packages
-gzip -k repo/Packages
-
-# 3. On the client router
-cat >> /etc/opkg/customfeeds.conf <<'CONF'
-src/gz ps5-manage https://your.domain/ps5-manage
-CONF
-opkg update
-opkg install luci-app-ps5-manage
-```
-
-Keep `Packages`/`Packages.gz` in sync whenever you rebuild.
-
-## Configuration
-
-- UCI: `/etc/config/ps5-manage`
-- Backend config: `/etc/ps5-manage/config.toml`
-- Data: `/etc/ps5-manage/data`
-- TLS: `/etc/ps5-manage/tls`
-- Repository: `/srv/ps5-manage`
-- Admin UI: `https://<router>:8443/`
-- LuCI: `Services → PS5 Manage`
-
-The update check needs outbound HTTPS. If the router cannot reach GitHub
-directly, set `HTTPS_PROXY` for the `ps5-manage` service (for example the
-OpenClash HTTP proxy port) and restart it.
+Run `ps5-manage-doctor` on the router for diagnostics. Developers can compare the pinned revision with upstream tags using `./prepare.sh --check`.
 
 ## Upstream credit
 
-- Backend / original web UI / payload protocol:
-  [wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage)
-- This repository: OpenWrt packaging, native Lua LuCI pages, API bridge,
-  build scripts and documentation.
+[wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage) provides the backend, original web UI and payload protocol. This repository provides the OpenWrt packaging, native Lua LuCI pages, API bridge, build scripts and documentation.
 
 See [NOTICE](NOTICE) for details.
 
 ## License
 
-MIT for the integration/packaging code in this repository; upstream-derived
-parts remain under the upstream project's terms. See [LICENSE](LICENSE).
+The integration and packaging code in this repository uses the MIT license. Upstream components retain their own license terms. See [LICENSE](LICENSE).
 
 ## Disclaimer
 

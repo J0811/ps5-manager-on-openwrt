@@ -1,0 +1,221 @@
+<%+header%>
+<h2 name="content">网络活动</h2>
+<div class="cbi-map-descr">查看 DNS 查询、网关连接、本机服务访问和服务日志。</div>
+
+<div id="activity-app">
+	<div class="cbi-section">
+		<h3>按天统计</h3>
+		<label>统计范围 <select id="act-days-range">
+			<option value="7">最近 7 天</option>
+			<option value="30">最近 30 天</option>
+		</select></label>
+		<button class="cbi-button" id="act-stats-refresh">刷新统计</button>
+		<p id="act-stats-status" role="status"></p>
+		<table class="table" id="act-days"></table>
+		<h3>访问次数最多的目标</h3>
+		<label>统计结果 <select id="act-ranking">
+			<option value="top_blocked">拦截</option>
+			<option value="top_allowed">放行</option>
+		</select></label>
+		<table class="table" id="act-top"></table>
+	</div>
+
+	<div class="cbi-section">
+		<h3>历史事件</h3>
+		<form id="act-query">
+			<select id="act-range" aria-label="时间范围">
+				<option value="0">全部时间</option>
+				<option value="3600">最近一小时</option>
+				<option value="86400">最近 24 小时</option>
+				<option value="604800">最近 7 天</option>
+				<option value="2592000">最近 30 天</option>
+			</select>
+			<select id="act-kind" aria-label="事件类型">
+				<option value="">全部类型</option>
+				<option value="dns">DNS 查询</option>
+				<option value="flow">网关连接</option>
+				<option value="service">本机服务</option>
+			</select>
+			<select id="act-verdict" aria-label="处理结果">
+				<option value="">全部结果</option>
+				<option value="blocked">拦截</option>
+				<option value="allowed">放行</option>
+			</select>
+			<input id="act-search" type="search" maxlength="200" placeholder="域名、目标 IP 或客户端">
+			<button type="submit" class="cbi-button cbi-button-apply" id="act-search-btn">查询</button>
+			<button type="button" class="cbi-button" id="act-csv">按时间导出 CSV</button>
+		</form>
+		<p>CSV 只按时间范围导出，最多包含该时段内最早的 50,000 条事件。</p>
+		<p id="act-history-status" role="status"></p>
+		<table class="table" id="act-events"></table>
+		<button class="cbi-button" id="act-more" hidden>读取更早的记录</button>
+	</div>
+
+	<div class="cbi-section">
+		<h3>服务日志</h3>
+		<form id="act-log-query">
+			<label>最低级别 <select id="act-level">
+				<option value="INFO">信息</option>
+				<option value="WARNING">警告</option>
+				<option value="ERROR">错误</option>
+				<option value="CRITICAL">严重错误</option>
+			</select></label>
+			<input id="act-log-search" type="search" maxlength="200" placeholder="日志来源或消息">
+			<button class="cbi-button cbi-button-apply" type="submit" id="act-log-btn">查询日志</button>
+			<button class="cbi-button" type="button" id="act-export">导出诊断报告和服务日志</button>
+		</form>
+		<p id="act-logs-status" role="status"></p>
+		<table class="table" id="act-logs"></table>
+	</div>
+</div>
+
+<%+ps5-manage/common%>
+<script>
+(function () {
+	const API = window.PS5API, UI = window.PS5UI;
+	const $ = id => document.getElementById('act-' + id);
+	const message = e => (e && (e.error || e.detail || e.message)) || String(e);
+	const timestamp = seconds => seconds ? new Date(seconds * 1000).toLocaleString() : '—';
+	let stats, page, next;
+
+	function table(id, headers, rows, append) {
+		const target = $(id);
+		if (!append) {
+			target.textContent = '';
+			const head = target.createTHead().insertRow();
+			for (const h of headers) head.appendChild(document.createElement('th')).textContent = h;
+		}
+		const body = target.tBodies[0] || target.createTBody();
+		for (const cells of rows) {
+			const tr = body.insertRow();
+			for (const value of cells) tr.insertCell().textContent = value == null ? '—' : value;
+		}
+		if (!body.rows.length) {
+			const cell = body.insertRow().insertCell();
+			cell.colSpan = headers.length;
+			cell.textContent = '暂无记录';
+		}
+	}
+
+	function ranking() {
+		if (!stats) return;
+		const rows = stats[$('ranking').value].map(x => [
+			x.target.replace(/^(domain|ip):/, ''), x.name || '—', x.category, x.hits, x.clients,
+			timestamp(x.last), x.allowed_now ? '放行' : '拦截'
+		]);
+		table('top', ['目标', '名称', '分类', '次数', '客户端数', '最近访问', '当前策略'], rows);
+	}
+
+	async function loadStats() {
+		$('days-range').disabled = $('stats-refresh').disabled = true;
+		$('stats-status').textContent = '正在读取统计…';
+		try {
+			const data = await API.get('/api/activity/stats?days=' + $('days-range').value);
+			if (!data.per_day) throw new Error(data.error || '未收到统计数据');
+			stats = data;
+			let total = 0, blocked = 0;
+			const rows = data.per_day.map(day => {
+				total += day.allowed + day.blocked;
+				blocked += day.blocked;
+				return [day.day, day.allowed, day.blocked];
+			});
+			table('days', ['日期', '放行', '拦截'], rows);
+			ranking();
+			$('stats-status').textContent = data.error || '最近 ' + data.days + ' 天共 ' + total +
+				' 条记录，拦截 ' + blocked + ' 条。历史库共 ' + data.rows + ' 条。';
+		} catch (e) {
+			$('stats-status').textContent = '读取统计失败 · ' + message(e);
+			if (stats) $('days-range').value = stats.days;
+		} finally { $('days-range').disabled = $('stats-refresh').disabled = false; }
+	}
+
+	function rangeQuery() {
+		const params = new URLSearchParams();
+		const seconds = Number($('range').value);
+		if (seconds > 0) params.set('from', Math.floor(Date.now() / 1000) - seconds);
+		return params;
+	}
+
+	function eventRow(e) {
+		const kinds = { dns: 'DNS', flow: '网关连接', service: '本机服务' };
+		const result = e.local ? '本机应答' : e.verdict === 'allowed' ? '放行' : '拦截';
+		const address = e.dst && e.dst + (e.port ? ':' + e.port : '');
+		const target = [e.domain, address].filter(Boolean).join(' · ') || e.target;
+		return [timestamp(e.epoch), e.client, kinds[e.kind] || e.kind, target,
+			[e.name, e.category].filter(Boolean).join(' · '), result, e.allowed_now ? '放行' : '拦截'];
+	}
+
+	async function loadHistory(more) {
+		if ($('search-btn').disabled) return;
+		const params = more ? new URLSearchParams(page) : rangeQuery();
+		if (more) params.set('before_id', next);
+		else {
+			params.set('limit', '200');
+			params.set('q', $('search').value.trim());
+			params.set('kind', $('kind').value);
+			params.set('verdict', $('verdict').value);
+		}
+		$('search-btn').disabled = $('more').disabled = true;
+		$('history-status').textContent = '正在读取历史事件…';
+		try {
+			const data = await API.get('/api/activity/history?' + params);
+			if (!data.events) throw new Error(data.error || '未收到历史事件');
+			table('events', ['时间', '客户端', '类型', '目标', '分类', '当时结果', '当前策略'],
+				data.events.map(eventRow), more);
+			page = params;
+			next = data.next_before;
+			$('more').hidden = !next;
+			$('history-status').textContent = data.error || (more || data.events.length
+				? '已显示 ' + $('events').tBodies[0].rows.length + ' 条事件。' : '未找到符合条件的事件。');
+		} catch (e) { $('history-status').textContent = '读取历史失败 · ' + message(e); }
+		finally { $('search-btn').disabled = $('more').disabled = false; }
+	}
+
+	async function loadLogs() {
+		if ($('log-btn').disabled) return;
+		$('log-btn').disabled = true;
+		$('logs-status').textContent = '正在读取服务日志…';
+		try {
+			const params = new URLSearchParams({ level: $('level').value, q: $('log-search').value.trim(), limit: 120 });
+			const data = await API.get('/api/logs?' + params);
+			if (!data.entries) throw new Error(data.error || '未收到服务日志');
+			table('logs', ['时间', '级别', '来源', '消息'],
+				data.entries.reverse().map(e => [timestamp(e.time), e.level, e.source, e.message]));
+			$('logs-status').textContent = '共匹配 ' + data.matched + ' 条，显示最近 ' + data.entries.length + ' 条。';
+		} catch (e) { $('logs-status').textContent = '读取日志失败 · ' + message(e); }
+		finally { $('log-btn').disabled = false; }
+	}
+
+	async function exportLogs() {
+		UI.busy($('export'), true);
+		try {
+			// The log bundle is JSON, unlike the raw CSV returned by activity/export.
+			const data = await API.get('/api/logs/export');
+			if (typeof data.text !== 'string') throw new Error(data.error || '未收到诊断报告');
+			const link = document.createElement('a');
+			link.href = URL.createObjectURL(new Blob([data.text], { type: 'text/plain;charset=utf-8' }));
+			link.download = data.filename || 'ps5-manager-logs.txt';
+			document.body.append(link);
+			link.click();
+			link.remove();
+			setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+		} catch (e) { UI.toast('导出失败 · ' + message(e), 'error'); }
+		finally { UI.busy($('export'), false); }
+	}
+
+	$('stats-refresh').onclick = $('days-range').onchange = loadStats;
+	$('ranking').onchange = ranking;
+	$('query').onsubmit = event => { event.preventDefault(); loadHistory(false); };
+	$('more').onclick = () => loadHistory(true);
+	$('csv').onclick = () => {
+		const query = rangeQuery().toString();
+		API.download('/api/activity/export' + (query ? '?' + query : ''));
+	};
+	$('log-query').onsubmit = event => { event.preventDefault(); loadLogs(); };
+	$('export').onclick = exportLogs;
+	loadStats();
+	loadHistory(false);
+	loadLogs();
+})();
+</script>
+<%+footer%>

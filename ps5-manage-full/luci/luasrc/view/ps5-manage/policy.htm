@@ -1,0 +1,154 @@
+<%+header%>
+<h2 name="content">访问策略</h2>
+<div class="cbi-map-descr">网关按 OpenWrt 中配置的 PS5 IPv4 地址应用访问策略。</div>
+
+<div id="policy-app">
+	<div class="cbi-section">
+		<p id="pol-info" role="status"></p>
+		<p id="pol-local"></p>
+		<h3><label for="pol-domains">允许的域名</label></h3>
+		<p>每行一个域名，最多 200 项。<code>*.example.com</code> 只匹配子域名。如需放行根域名，请另写一行 <code>example.com</code>。</p>
+		<textarea id="pol-domains" disabled rows="8" spellcheck="false" style="width:100%;font-family:monospace"></textarea>
+	</div>
+
+	<div class="cbi-section">
+		<h3><label for="pol-networks">允许访问的目标 IPv4 地址或网段</label></h3>
+		<p>每行一个 IPv4 地址或 CIDR 网段，最多 200 项。直接连接这些目标时，无需先通过域名解析。</p>
+		<textarea id="pol-networks" disabled rows="4" spellcheck="false" placeholder="203.0.113.10&#10;198.51.100.0/24" style="width:100%;font-family:monospace"></textarea>
+	</div>
+
+	<div class="cbi-section">
+		<h3><label for="pol-upstream">上游 DNS</label></h3>
+		<p>填写 DNS 服务器的 IPv4 地址。使用本机地址会造成查询回环。</p>
+		<input id="pol-upstream" disabled type="text" style="width:240px" placeholder="1.1.1.1">
+	</div>
+
+	<div class="cbi-section">
+		<button class="cbi-button cbi-button-apply" disabled id="pol-save">保存并应用</button>
+		<button class="cbi-button" disabled id="pol-rollback">回滚到上一版</button>
+		<button class="cbi-button" id="pol-reload">重新读取</button>
+		<p id="pol-message" role="status"></p>
+	</div>
+</div>
+
+<%+ps5-manage/common%>
+<script>
+(function () {
+	var API = window.PS5API, UI = window.PS5UI;
+	var $ = function (id) { return document.getElementById(id); };
+
+	function lines(v) { return String(v || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); }
+
+	const fields = { domains: '域名', networks: '目标地址', upstream_dns: '上游 DNS' };
+	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+	let baseline = null, busy = false;
+
+	function read() {
+		return {
+			domains: lines($('pol-domains').value),
+			networks: lines($('pol-networks').value),
+			upstream_dns: $('pol-upstream').value.trim()
+		};
+	}
+
+	function dirty() {
+		const draft = read();
+		return baseline && Object.keys(fields).some(k => !same(draft[k], baseline.config[k]));
+	}
+
+	function controls() {
+		for (const id of ['pol-domains', 'pol-networks', 'pol-upstream']) $(id).disabled = busy || !baseline;
+		$('pol-save').disabled = busy || !dirty();
+		$('pol-rollback').disabled = busy || !baseline || !baseline.status.has_previous;
+		$('pol-reload').disabled = busy;
+	}
+
+	async function state() {
+		const data = await API.get('/api/state');
+		const c = data.config;
+		const list = v => Array.isArray(v) && v.every(x => typeof x === 'string');
+		// The backend replaces the entire policy. Never turn missing lists into empty lists.
+		if (!c || !list(c.domains) || !list(c.networks) || !c.upstream_dns ||
+			typeof c.upstream_dns !== 'string' || !data.status || Object.keys(c).length !== 3)
+			throw new Error(data.error || '未收到完整、兼容的策略，请检查后端版本并重新读取。');
+		return data;
+	}
+
+	function fill(data) {
+		const c = data.config, s = data.status;
+		$('pol-domains').value = c.domains.join('\n');
+		$('pol-networks').value = c.networks.join('\n');
+		$('pol-upstream').value = c.upstream_dns;
+		$('pol-info').textContent = ['最近应用 ' + (s.last_applied ? new Date(s.last_applied).toLocaleString() : '—'),
+			s.gateway_error || s.last_error].filter(Boolean).join(' · ');
+		$('pol-local').textContent = data.local_domains && data.local_domains.length
+			? '由本机直接应答的内置域名有 ' + data.local_domains.join('、') + '。' : '';
+		baseline = data;
+	}
+
+	// Keep unrelated edits from other tabs, but never silently replace a changed list.
+	function merge(latest) {
+		const draft = read();
+		for (const [key, label] of Object.entries(fields)) {
+			if (same(draft[key], baseline.config[key])) draft[key] = latest[key];
+			else if (!same(latest[key], baseline.config[key]) && !same(latest[key], draft[key]))
+				throw new Error(label + '已在其他页面更改。当前编辑已保留，请先复制修改，再重新读取并合并。');
+		}
+		if (draft.domains.length > 200 || draft.networks.length > 200)
+			throw new Error('域名和目标地址列表各限 200 项。');
+		if (!draft.upstream_dns) throw new Error('请填写上游 DNS 地址。');
+		return draft;
+	}
+
+	async function apply(action) {
+		if (busy) return;
+		if (action === 'reload' && dirty() && !confirm('放弃未保存的修改并重新读取策略？')) return;
+		if (action === 'rollback' && !confirm('回滚到上一版策略？当前未保存的修改将被丢弃。')) return;
+		busy = true;
+		controls();
+		let applied = false;
+		$('pol-message').textContent = '正在读取策略…';
+		try {
+			const latest = await state();
+			if (action === 'reload') {
+				fill(latest);
+				$('pol-message').textContent = '';
+				return;
+			}
+			const rollback = action === 'rollback';
+			if (rollback && (!latest.status.has_previous || latest.status.last_applied !== baseline.status.last_applied))
+				throw new Error('策略已变化，请重新读取后再选择回滚。');
+			const body = rollback ? {} : merge(latest.config);
+			if (!rollback && Object.keys(fields).every(k => same(body[k], latest.config[k]))) {
+				fill(latest);
+				$('pol-message').textContent = '当前策略已经生效。';
+				return;
+			}
+			$('pol-message').textContent = '正在应用策略…';
+			const result = await API.post(rollback ? '/api/rollback' : '/api/config', body);
+			if (result.ok !== true) throw new Error(result.error || '未收到成功确认，请重新读取策略。');
+			applied = true;
+			baseline = null;
+			fill(await state());
+			$('pol-message').textContent = rollback ? '已回滚到上一版策略。' : '已保存并应用。';
+		} catch (e) {
+			$('pol-message').textContent = (applied ? '策略已应用，但刷新状态失败。请重新读取。' : '') +
+				(e.error || e.detail || e.message || String(e));
+			UI.toast($('pol-message').textContent, 'error');
+		} finally {
+			busy = false;
+			controls();
+		}
+	}
+
+	$('policy-app').oninput = function () {
+		controls();
+		$('pol-message').textContent = dirty() ? '有未保存的修改。' : '';
+	};
+	$('pol-save').onclick = () => apply('save');
+	$('pol-rollback').onclick = () => apply('rollback');
+	$('pol-reload').onclick = () => apply('reload');
+	apply('reload');
+})();
+</script>
+<%+footer%>

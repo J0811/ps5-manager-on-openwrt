@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Small, checked integration points for the upstream server shipped by OpenWrt."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+path = root / 'server/server.py'
+source = path.read_text(encoding='utf-8')
+
+
+def replace(old, new):
+    global source
+    if source.count(old) != 1:
+        raise SystemExit(f'Incompatible upstream {path.name}, expected one {old!r}')
+    source = source.replace(old, new, 1)
+
+
+def replace_function(start, following, replacement):
+    if source.count(start) != 1 or source.count(following) != 1:
+        raise SystemExit(f'Cannot locate {start!r} in upstream server.py')
+    replace(source[source.index(start):source.index(following, source.index(start))], replacement)
+
+
+replace('from policy import ConfigStore, Firewall, LOCAL_DOMAINS',
+        'from policy import ConfigStore, LOCAL_DOMAINS\n'
+        'import openwrt_runtime\nfrom openwrt_runtime import RouterFirewall as Firewall')
+replace("def _read_conntrack():\n    result = subprocess.run(['conntrack', '-L'],",
+        "def _read_conntrack(console):\n"
+        "    if not console:\n"
+        "        return ''\n"
+        "    result = subprocess.run(['conntrack', '-L', '-s', console],")
+replace('conntrack=_read_conntrack,', 'conntrack=lambda: _read_conntrack(engine.firewall.console),')
+replace('dns_events=lambda: list(engine.logs),',
+        "dns_events=lambda: [row for row in list(engine.logs) if row.get('client') == engine.firewall.console],")
+replace_function('def set_forwarding(enabled):', 'def initialize_engine(',
+                 'def set_forwarding(enabled):\n'
+                 '    # Router-wide forwarding belongs to OpenWrt, including on errors.\n'
+                 '    pass\n\n\n')
+replace_function('    def units(self):', '    def service_info(self):',
+                 '    units = openwrt_runtime.units\n\n')
+replace("            'subnet': get('subnet', ''),",
+        "            'subnet': get('subnet', ''),\n"
+        "            'ps5_ip': self.engine.firewall.console,")
+replace("json.loads((data / 'credentials.json').read_text())",
+        "openwrt_runtime.credentials(data, AuthManager.make_credentials)")
+replace("    return credentials\n", "    (path.parent / 'initial-password').unlink(missing_ok=True)\n"
+                                    "    return credentials\n")
+replace("HostUpdates(data, unit=host_unit, program_dir=program_dir)",
+        "HostUpdates(data, unit=host_unit, host_path=program_dir.parent / 'host.py')")
+replace("        document.setdefault('payloads', [])\n        return document",
+        "        document.setdefault('payloads', [])\n"
+        "        from openwrt_catalog import local_urls\n"
+        "        return local_urls(document, self.payloads, self.base_url)")
+replace("        route = _lookup(POST_ROUTES, POST_PREFIXES, self.path)",
+        "        if path in ('/api/updates/apply', '/api/host/updates/apply'):\n"
+        "            self.send_body(409, {'error': '请通过 OpenWrt 软件包管理器升级'})\n"
+        "            return\n"
+        "        route = _lookup(POST_ROUTES, POST_PREFIXES, self.path)")
+replace("    initialize_engine(engine)\n", "")
+replace("    dns_servers = start_dns(engine, '0.0.0.0', dns_port)",
+        "    with store.lock:\n"
+        "        dns_servers = start_dns(engine, host_ip, dns_port)\n"
+        "        bridge = openwrt_runtime.start_bridge(admin, AdminHandler)\n"
+        "        initialize_engine(engine)")
+replace('    for server in [admin] + dns_servers:', '    for server in [bridge, admin] + dns_servers:')
+path.write_text(source, encoding='utf-8')
+
+# Rebase local links on the actual listener, never on the request Host header.
+path = root / 'server/payload_repo.py'
+source = path.read_text(encoding='utf-8')
+replace("                data = target.read_bytes()\n            except OSError:",
+        "                from openwrt_catalog import local_urls\n"
+        "                host, port = self.server.server_address\n"
+        "                document = local_urls(json.loads(target.read_bytes()), target.parent / 'payloads',\n"
+        "                                      f'http://{host}:{port}/payloads/')\n"
+        "                data = json.dumps(document, ensure_ascii=False).encode()\n"
+        "            except (OSError, ValueError):")
+path.write_text(source, encoding='utf-8')
+
+# Accept policy DNS only from the selected console and the router's self-check.
+path = root / 'server/dns_service.py'
+source = path.read_text(encoding='utf-8')
+replace('            server.engine = engine\n',
+        '            server.engine = engine\n'
+        '            server.verify_request = lambda request, address: address[0] in (ip, engine.firewall.console)\n')
+path.write_text(source, encoding='utf-8')
+
+# Keep diagnostics actionable on OpenWrt. Gateway policy is opt-in.
+path = root / 'server/selfcheck.py'
+source = path.read_text(encoding='utf-8')
+replace('def check_gateway(ctx):\n',
+        "def check_gateway(ctx):\n"
+        "    if not ctx.engine.firewall.console:\n"
+        "        return result('skip', '未指定 PS5，请在「网络与端口」填写固定 IPv4 地址')\n")
+replace("    hosts = _known_ps5(ctx)\n",
+        "    hosts = [ctx.engine.firewall.console] if ctx.engine.firewall.console else []\n")
+replace('sudo apt install conntrack', 'opkg install conntrack')
+replace('sudo apt install python3-smbc', '需要适用于本机的 Python smbc 模块')
+replace("'install.sh --with-extract'", "'需要 libarchive'")
+replace('install.sh --with-extract（另需 libunrar5、rclone、fuse3）', '需要 libunrar、rclone 和 fuse3')
+replace('systemctl status <服务名> 与 journalctl -u <服务名>', '/etc/init.d/<服务名> status 与 logread')
+replace('在 config.toml 的 [network] interface 指定后重启服务', '在「网络与端口」指定 LAN 设备后应用')
+replace('systemd-resolved、dnsmasq', 'dnsmasq、mDNS')
+for cert, service in [('manuals', 'ps5-manage-host'), ('admin', 'ps5-manage')]:
+    replace('删除 {certs}/' + cert + '.crt 与 ' + cert + '.key 后运行 sudo ./install.sh upgrade 重新签发',
+            '备份并移走 {certs}/' + cert + '.crt 与 ' + cert + '.key 后运行 /etc/init.d/' + service + ' restart 重新签发')
+path.write_text(source, encoding='utf-8')
+
+# The guide's --ip option alone does not constrain the HTTPS listener.
+path = root / 'host.py'
+source = path.read_text(encoding='utf-8')
+replace('httpsd = build_server("0.0.0.0", args.https_port,',
+        'httpsd = build_server(ip, args.https_port,')
+path.write_text(source, encoding='utf-8')

@@ -16,15 +16,15 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 IMAGE=${OPENWRT_SDK_IMAGE:-openwrt/sdk:x86-64-24.10.5}
 
 # prepare.sh runs on the host (macOS/Linux) and populates ps5-manage-full/src.
-if [ ! -f "$ROOT/ps5-manage-full/src/server/server.py" ]; then
+if [ ! -s "$ROOT/ps5-manage-full/src/UPSTREAM" ]; then
 	"$ROOT/prepare.sh"
 fi
 
 mkdir -p "$ROOT/out" "$ROOT/dl"
 
-docker run --rm -it --platform linux/amd64 \
+docker run --rm --platform linux/amd64 -w /builder \
 	-v "$ROOT/ps5-manage-full:/builder/package/ps5-manage-full" \
-	-v "$ROOT/luci-app-ps5-manage:/builder/package/luci-app-ps5-manage" \
+	-v "$ROOT/sdk-container.sh:/tmp/ps5-sdk-build.sh:ro" \
 	-v "$ROOT/out:/builder/out" \
 	-v "$ROOT/dl:/builder/dl" \
 	"$IMAGE" sh -c '
@@ -32,10 +32,5 @@ set -eu
 [ -d ./scripts ] || ./setup.sh
 ./scripts/feeds update -a
 ./scripts/feeds install -a
-make defconfig
-make package/ps5-manage-full/compile V=s
-make package/luci-app-ps5-manage/compile V=s
-mkdir -p /builder/out
-cp bin/packages/*/*/*.ipk /builder/out/ 2>/dev/null || true
-ls -l /builder/out
+exec sh /tmp/ps5-sdk-build.sh --compile-in-sdk /builder/out
 '

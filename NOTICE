@@ -11,7 +11,7 @@ domain/policy data are derived from the upstream project. Their copyright and
 license terms remain with the upstream authors. This repository only adds:
 
 - OpenWrt packaging (`ps5-manage-full`),
-- native Lua LuCI pages (`luci-app-ps5-manage`),
+- native Lua LuCI pages (`ps5-manage-full/luci/`),
 - a same-origin LuCI API bridge,
 - build scripts, SDK wrappers and documentation.
 

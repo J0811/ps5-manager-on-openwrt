@@ -1,0 +1,256 @@
+<%+header%>
+<h2 name="content">插件仓库</h2>
+<div class="cbi-map-descr">PS5 源地址 <code id="repo-url">读取中…</code></div>
+<style>
+	#repo-app fieldset { margin:0; padding:0; border:0; min-width:0; }
+	#repo-app [hidden] { display:none !important; }
+	#repo-app .repo-detail { overflow-wrap:anywhere; }
+	#repo-app .repo-error { color:#c0392b; }
+	#repo-app .repo-fields { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; }
+	#repo-app .repo-fields label { display:grid; gap:4px; max-width:100%; }
+	#repo-items .cbi-button, #repo-items select { margin:2px; }
+	#repo-items select { max-width:18em; }
+</style>
+<div id="repo-app">
+	<p><button class="cbi-button" id="repo-refresh">刷新目录</button>
+		<span id="repo-status" class="repo-detail" role="status"></span></p>
+	<fieldset id="repo-controls" disabled>
+		<div class="cbi-section">
+			<h3>上游镜像</h3>
+			<p id="repo-source" class="repo-detail"></p>
+			<p id="repo-upstream"></p>
+			<p id="repo-check-error" class="repo-detail repo-error" role="alert"></p>
+			<button class="cbi-button cbi-button-action" id="repo-check">检查上游</button>
+		</div>
+
+		<div class="cbi-section">
+			<h3>目录</h3>
+			<p id="repo-summary"></p>
+			<div style="overflow-x:auto"><table class="table" id="repo-items"></table></div>
+		</div>
+
+		<div class="cbi-section">
+			<h3>上传插件</h3>
+			<input id="repo-file" type="file" accept=".elf,.bin">
+			<input id="repo-version" type="text" maxlength="32" placeholder="版本（可选）" style="width:140px">
+			<button class="cbi-button cbi-button-apply" id="repo-upload">上传</button>
+			<span id="repo-limit"></span>
+		</div>
+	</fieldset>
+	<fieldset class="cbi-section" id="repo-editor" hidden>
+		<h3>编辑 <span id="repo-edit-filename"></span></h3>
+		<div class="repo-fields">
+			<label>名称<input id="repo-edit-name" maxlength="400" required></label>
+			<label>版本<input id="repo-edit-version" maxlength="400"></label>
+			<label>分类<input id="repo-edit-category" maxlength="400"></label>
+			<label>作者<input id="repo-edit-author" maxlength="400"></label>
+			<label>描述<textarea id="repo-edit-description" maxlength="400" rows="2"></textarea></label>
+		</div>
+		<button class="cbi-button cbi-button-apply" id="repo-save">保存</button>
+		<button class="cbi-button" id="repo-cancel">取消</button>
+	</fieldset>
+</div>
+
+<%+ps5-manage/common%>
+<script>
+(function () {
+	var API = window.PS5API, UI = window.PS5UI;
+	var $ = function (id) { return document.getElementById(id); };
+
+	function sizeText(n) {
+		n = Number(n) || 0;
+		if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MiB';
+		if (n >= 1024) return (n / 1024).toFixed(1) + ' KiB';
+		return n + ' B';
+	}
+
+	var repo = null, editing = null, busy = false;
+	var fields = ['name', 'version', 'category', 'author', 'description'];
+
+	function controls() {
+		$('repo-refresh').disabled = busy || !!editing;
+		$('repo-controls').disabled = busy || !!editing || !repo;
+		$('repo-editor').disabled = busy;
+		$('repo-editor').hidden = !editing;
+	}
+
+	function status(text, error) {
+		$('repo-status').textContent = text;
+		$('repo-status').classList.toggle('repo-error', !!error);
+	}
+
+	function button(label, click, style) {
+		var node = document.createElement('button');
+		node.type = 'button';
+		node.textContent = label;
+		node.className = 'cbi-button ' + (style || '');
+		node.addEventListener('click', click);
+		return node;
+	}
+
+	function historyMenu(cell, item) {
+		var history = (Array.isArray(item.history) ? item.history : []).filter(function (record) {
+			return record && /^[0-9a-f]{64}$/.test(record.checksum);
+		});
+		if (!history.length) return;
+		var select = document.createElement('select');
+		select.setAttribute('aria-label', item.filename + ' 的历史版本');
+		history.forEach(function (record) {
+			var label = (record.version || record.filename) + ' · ' + record.checksum.slice(0, 10);
+			if (record.archived_at) label += ' · ' + String(record.archived_at).replace('T', ' ');
+			select.add(new Option(label, record.checksum));
+		});
+		cell.append(document.createElement('br'), select, button('回滚', function () {
+			var label = select.options[select.selectedIndex].text;
+			if (confirm('将 ' + item.filename + ' 回滚到 ' + label + '？')) {
+				change('/api/repo/rollback', { filename: item.filename, checksum: select.value }, '回滚');
+			}
+		}));
+	}
+
+	function addItem(table, item, up) {
+		var filename = item.filename, row = table.insertRow();
+		var target = up && up.items && up.items[filename];
+		var state = up && up.checked_at ? '无匹配' : '—';
+		if (target) {
+			if (target.state === 'available') state = '可更新至 ' + (target.version || target.filename);
+			if (target.state === 'current') state = item.missing ? '仅目录匹配' : '一致';
+			if (target.state === 'local_newer') state = '本地版本较新';
+			if (target.state === 'duplicate') state = '已由 ' + (target.owner || target.owner_filename) + ' 提供';
+		}
+		[item.name || filename, filename, item.version || '—', item.missing ? '文件缺失' : sizeText(item.size), state]
+			.forEach(function (text) { row.insertCell().textContent = text; });
+		var cell = row.insertCell();
+		if (target && target.state === 'available') {
+			cell.appendChild(button('更新', function () {
+				var hint = up.error ? '最近检查失败，将使用上次成功的索引。\n' : '';
+				if (confirm(hint + '将 ' + filename + ' 更新为 ' + target.filename + '？')) {
+					change('/api/repo/upstream/apply', { filename: filename }, '更新');
+				}
+			}, 'cbi-button-apply'));
+		}
+		cell.appendChild(button('编辑', function () {
+			editing = item;
+			$('repo-edit-filename').textContent = filename;
+			fields.forEach(function (key) {
+				var input = $('repo-edit-' + key);
+				input.value = item[key] == null ? '' : item[key];
+				input.defaultValue = input.value;
+			});
+			controls();
+			$('repo-edit-name').focus();
+		}));
+		cell.appendChild(button('删除', function () {
+			if (confirm('永久删除 ' + filename + ' 和该插件的所有历史版本？')) {
+				change('/api/repo/delete', { filename: filename }, '删除');
+			}
+		}, 'cbi-button-remove'));
+		historyMenu(cell, item);
+	}
+
+	function render() {
+		var items = repo.catalog.items.filter(function (it) {
+			return it && it.filename && it.filename !== 'ps5-payload-repository';
+		});
+		var host = String(repo.host || ''), port = Number(repo.port);
+		if (host.includes(':') && !host.startsWith('[')) host = '[' + host + ']';
+		$('repo-url').textContent = host && Number.isInteger(port) && port > 0 && port <= 65535 ?
+			'http://' + host + ':' + port + '/repo.json' : '未获取到仓库地址';
+		$('repo-summary').textContent = '共 ' + items.length + ' 项，合计 ' + sizeText(repo.total_bytes);
+		$('repo-limit').textContent = repo.max_upload ? '单个文件上限 ' + sizeText(repo.max_upload) : '';
+		var up = repo.upstream;
+		$('repo-check').disabled = !up;
+		$('repo-source').textContent = up && up.source ? '索引来源 ' + up.source : '';
+		$('repo-upstream').textContent = !up ? '后端未启用上游检查。' :
+			!up.checked_at ? '尚无可用索引。检查只比对已有插件。' :
+			'上次成功检查 ' + String(up.checked_at).replace('T', ' ') + ' · 已索引 ' + up.indexed + ' 项 · ' + up.available + ' 项可更新';
+		$('repo-check-error').textContent = up && up.error ?
+			'检查失败 ' + String(up.attempted_at || '').replace('T', ' ') + '。' + (up.checked_at ? '列表沿用上次成功的索引。' : '') + up.error : '';
+		var table = $('repo-items');
+		table.innerHTML = '<thead><tr><th>名称</th><th>文件</th><th>版本</th><th>大小</th><th>上游</th><th>操作</th></tr></thead>';
+		var body = table.createTBody();
+		if (!items.length) {
+			var cell = body.insertRow().insertCell();
+			cell.colSpan = 6;
+			cell.textContent = '目录为空，请先上传 .elf 或 .bin 文件。';
+		}
+		items.forEach(function (item) { addItem(body, item, up); });
+	}
+
+	async function load() {
+		repo = null;
+		var data = await API.get('/api/repo');
+		if (!data || !data.catalog || !Array.isArray(data.catalog.items)) throw new Error('无法读取仓库目录。');
+		repo = data;
+		render();
+	}
+
+	async function run(label, action) {
+		if (busy) return;
+		busy = true;
+		controls();
+		status('正在' + label + '…');
+		try {
+			await action();
+			status('');
+		} catch (e) {
+			var error = e.error || e.detail || e.message || '请求失败。';
+			status(error, true);
+			UI.toast(error, 'error');
+			if (!repo) $('repo-url').textContent = '请刷新目录';
+		} finally {
+			busy = false;
+			controls();
+		}
+	}
+
+	function change(path, body, label, file) {
+		run(label, async function () {
+			var result = file ? await API.upload(path, file) : await API.post(path, body);
+			if (!result || result.ok !== true) throw new Error((result && result.error) || '操作未获确认，请刷新目录核对。');
+			if (file) {
+				$('repo-file').value = '';
+				$('repo-version').value = '';
+			}
+			editing = null;
+			UI.toast(label + '完成');
+			await load();
+		});
+	}
+
+	$('repo-check').addEventListener('click', function () {
+		run('检查上游', async function () {
+			var result = await API.post('/api/repo/upstream/check', {});
+			if (!result || !result.items) throw new Error((result && result.error) || '后端未返回索引状态。');
+			repo.upstream = result;
+			render();
+			if (!result.error) UI.toast('检查完成，' + result.available + ' 项可更新。');
+		});
+	});
+	$('repo-cancel').addEventListener('click', function () {
+		editing = null;
+		controls();
+	});
+	$('repo-save').addEventListener('click', function () {
+		if (!$('repo-edit-name').value.trim()) return UI.toast('请填写插件名称。', 'warn');
+		var body = { filename: editing.filename };
+		// RepoManager.update changes only supplied fields. Preserve metadata we did not edit.
+		fields.forEach(function (key) {
+			var input = $('repo-edit-' + key);
+			if (input.value !== input.defaultValue) body[key] = input.value.trim();
+		});
+		if (Object.keys(body).length === 1) return $('repo-cancel').click();
+		change('/api/repo/update', body, '保存');
+	});
+	$('repo-upload').addEventListener('click', function () {
+		var file = $('repo-file').files[0];
+		if (!file || !/\.(elf|bin)$/i.test(file.name)) return UI.toast('请选择 .elf 或 .bin 文件。', 'warn');
+		if (!file.size || (repo.max_upload && file.size > repo.max_upload)) return UI.toast('文件为空或超过上传上限。', 'warn');
+		var query = new URLSearchParams({ filename: file.name, name: file.name, version: $('repo-version').value.trim() });
+		change('/api/repo/upload?' + query.toString(), null, '上传', file);
+	});
+	$('repo-refresh').addEventListener('click', function () { run('读取目录', load); });
+	run('读取目录', load);
+})();
+</script>
+<%+footer%>

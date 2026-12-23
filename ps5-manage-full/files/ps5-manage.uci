@@ -1,9 +1,11 @@
-config ps5-manage 'main'
+config main 'main'
 	option enabled '1'
-	# The console that gets the port-proxy treatment.
-	option ps5_ip '192.168.0.5'
-	# This router's LAN address (same IP for admin, repo, DNS and manual host).
-	option host_ip '192.168.0.11'
+	# Opt in with a reserved LAN IPv4 address to enable the console policy.
+	option ps5_ip ''
+	# Empty values follow OpenWrt's logical lan interface.
+	option host_ip ''
+	option subnet ''
+	option interface ''
 	option manual_port '9443'
 	option dns_port '5353'
 	option admin_port '8443'

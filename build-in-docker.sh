@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Phase 1 packages in an x86_64 Debian container.
+# Build ps5-manage-full with LuCI in an x86_64 Debian container.
 #
 #   ./build-in-docker.sh
 #
@@ -16,7 +16,7 @@ SDK_URL=${SDK_URL:-https://downloads.openwrt.org/releases/24.10.5/targets/x86/64
 
 mkdir -p "$ROOT/out"
 
-docker run --rm -it --platform linux/amd64 \
+docker run --rm --platform linux/amd64 \
 	-e SDK_URL="$SDK_URL" \
 	-v "$ROOT:/work" -w /work debian:12 bash -lc '
 set -eu
@@ -26,7 +26,7 @@ apt-get install -y --no-install-recommends \
 	build-essential git curl wget unzip zstd file python3 python3-pip \
 	libncurses5-dev gawk gettext rsync cpio swig ca-certificates
 
-./prepare.sh
+[ -s ps5-manage-full/src/UPSTREAM ] || ./prepare.sh
 
 cd /tmp
 rm -rf openwrt-sdk-* sdk.tar.zst
@@ -37,16 +37,6 @@ cd openwrt-sdk-*
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
-rm -rf package/ps5-manage-full package/luci-app-ps5-manage
 cp -r /work/ps5-manage-full package/
-cp -r /work/luci-app-ps5-manage package/
-
-make defconfig
-make package/ps5-manage-full/compile V=s
-make package/luci-app-ps5-manage/compile V=s
-
-mkdir -p /work/out
-rm -f /work/out/*.ipk
-cp bin/packages/*/*/*.ipk /work/out/ 2>/dev/null || true
-ls -l /work/out
+exec sh /work/sdk-container.sh --compile-in-sdk /work/out
 '

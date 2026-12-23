@@ -2,170 +2,65 @@
 
 # PS5 Manage for OpenWrt / LuCI（日本語）
 
+LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.0-r1** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
 
+## ビルドとインストール
 
-OpenWrt ルーターを PS5 のネットワーク側ルーターとして使い、ポリシー DNS、
-ゲートウェイ分離、ペイロードリポジトリ、PS5 のファイル/NAS/ゲームライブラリ/
-チート/セーブ管理を、iframe ではなくネイティブな Lua LuCI ページで操作できます。
+対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables-nojson` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
 
-> 本プロジェクトは独立した統合/パッケージプロジェクトであり、上流の公式
-> プロジェクトではありません。バックエンド、プロトコル、元の Web UI は上流に
-> 由来します。詳細は [NOTICE](NOTICE) と上流リポジトリを参照してください。
-
----
-
-## 機能
-
-- **ネイティブ LuCI ページ**（Lua LuCI、iframe なし）：概要、ポリシー、
-  アクティビティ、PS5 ホスト、リポジトリ、詳細ツール、設定。
-- **API ブリッジ**：`/cgi-bin/luci/admin/services/ps5-manage/api`。
-  LuCI ログインの背後で、JSON/バイナリ要求をローカルバックエンド
-  `https://<router>:8443` に転送します。
-- **PS5 ホスト**：スキャン、リポジトリ接続、ペイロードのインストール/停止、
-  自動ロード、電源（起動/待機/ペアリング/シャットダウン）、アップグレード、
-  プロファイル。
-- **リポジトリ**：カタログ、上流ミラーの確認/適用/ロールバック、
-  `.elf`/`.bin` のアップロード、編集、削除。
-- **ポリシー**：ドメイン許可リスト、制御サブネット、上流 DNS、ロールバック。
-- **アクティビティ**：DNS/サービスイベント、日別統計、Top ブロック、ログ。
-- **詳細ツール**：PS5 ファイル、NAS 転送、ゲームライブラリ、チート、セーブ、
-  PS5 アカウント。
-- **設定**：セルフチェック、バックアップ/復元、サービス/ホスト更新、
-  通知チャネル、管理者パスワード。
-
-## アーキテクチャ
-
-```
-PS5 / LAN クライアント
-      │  DNS :53（リダイレクト）/ HTTPS :443（DNAT）
-      ▼
-OpenWrt ルーター
-  ├── ps5-manage-full   バックエンド：ポリシー DNS、ゲートウェイ、ホスト、リポジトリ
-  └── luci-app-ps5-manage  ネイティブ LuCI ページ + /api ブリッジ
-```
-
-- `ps5-manage-full` はアーキテクチャ依存のバックエンドパッケージです。
-- `luci-app-ps5-manage` は `Architecture: all`（Lua controller、view、JS、
-  menu.d、ACL）です。
-- LuCI ブリッジはルーター自身からバックエンドを呼ぶため、バックエンドの
-  local-trust 経路を使い、LuCI 内で再ログインは不要です。
-
-## 要件
-
-- OpenWrt 24.10.x、**Lua LuCI**（`luci-base`、`luci-compat`）。
-  例：`/usr/lib/lua/luci/controller` を使う BleachWrt / immortalwrt。
-- `ps5-manage-full` の依存：`python3`、`python3-sqlite3`、`python3-openssl`、
-  `nftables-nojson` または `iptables`、`conntrack`、`openssl-util`、`curl`、
-  `python3-cryptography`。
-- 同じ LAN 上にあり、ルーターから到達できる PS5。
-
-## ビルド
-
-詳細は [docs/BUILD.md](docs/BUILD.md) を参照してください。
-
-### x86_64（テスト VM / x86 ルーター）
+macOS または Linux で Python 3.9 以降を用意し、プロジェクトのルートから実行します。準備済みのソースアーカイブならオフラインでビルドできます。Git から取得した場合は初回のダウンロードに Git、curl、pip も必要です。SDK やフィードの詳細は[ビルドガイド](docs/BUILD.ja.md)にあります。
 
 ```sh
-./sdk-container.sh create
-./sdk-container.sh init
-./sdk-container.sh build
-ls -l out/*.ipk
+./build-ipk.sh
 ```
 
-出力：
+生成されるファイルは `out/ps5-manage-full_0.3.0-r1_all.ipk` の 1 つです。この IPK をルーターの `/tmp/` にコピーし、以降のコマンドはルーター上で root として実行します。
 
-- `out/ps5-manage-full_<ver>_x86_64.ipk`
-- `out/luci-app-ps5-manage_<ver>_x86_64.ipk`（または下記の `_all` パッケージ）
+### 旧版から更新する場合の準備
 
-### aarch64（N1 / armsr-armv8）
+新規インストールの場合は[パッケージのインストール](#パッケージのインストール)に進んでください。更新する場合は、まず `/etc/config/ps5-manage`、`/etc/ps5-manage/`、`/srv/ps5-manage/` をバックアップします。`ps5-manage-full` とその設定は残してください。ファイルの競合を防ぐため、旧版の単体 LuCI パッケージがインストールされている場合に限り、先にそのパッケージを削除します。
 
 ```sh
-./build-arm64.sh create
-./build-arm64.sh init
-./build-arm64.sh build
-ls -l out/*.ipk
+if opkg list-installed | grep -q '^luci-app-ps5-manage '; then
+    opkg remove luci-app-ps5-manage
+fi
 ```
 
-既定ターゲット：`openwrt/sdk:armsr-armv8-24.10.5`（`aarch64_cortex-a53`）。
-サブターゲットが異なる場合：
+### パッケージのインストール
 
 ```sh
-OPENWRT_SDK_IMAGE=openwrt/sdk:<target>-<subtarget>-24.10.5 ./build-arm64.sh build
-```
-
-デバイスのパッケージアーキテクチャを確認：
-
-```sh
-opkg print-architecture
-```
-
-### LuCI パッケージのみ（`Architecture: all`）
-
-```sh
-./luci-app-ps5-manage/build-ipk.sh
-ls -l out/luci-app-ps5-manage_*_all.ipk
-```
-
-## インストール
-
-ルーター上で：
-
-```sh
-opkg install ps5-manage-full_*.ipk
-opkg install luci-app-ps5-manage_*_all.ipk
-
-/etc/init.d/ps5-manage enable
-/etc/init.d/ps5-manage start
-```
-
-LuCI を開く：
-
-- **サービス → PS5 Manage**
-- バックエンド管理 UI：`https://<router>:8443/`（一時パスワード
-  `ps5manage2026`、**設定 → 管理者パスワード** で変更）
-
-## 独自 opkg リポジトリ
-
-他のユーザーがあなたのリポジトリからインストールできるようにします：
-
-```sh
-mkdir -p repo && cp out/*.ipk repo/
-opkg-make-index repo > repo/Packages
-gzip -k repo/Packages
-```
-
-クライアント側：
-
-```sh
-cat >> /etc/opkg/customfeeds.conf <<'CONF'
-src/gz ps5-manage https://your.domain/ps5-manage
-CONF
 opkg update
-opkg install luci-app-ps5-manage
+opkg install /tmp/ps5-manage-full_0.3.0-r1_all.ipk
 ```
 
-再ビルドのたびに `Packages`/`Packages.gz` を更新してください。
+LuCI の **サービス → PS5 Manage → 网络与端口** を開きます。ルーターのアドレス、サブネット、デバイスが空欄の場合、論理インターフェース `lan` の値を自動取得します。既定ポートは管理画面 8443、DNS 5353、リポジトリ 8080、ガイド 9443 です。
 
-## 設定
+**PS5 のアドレスが空欄なら、リダイレクトとアクセス制限は無効です。** 有効にする場合は、PS5 に固定 DHCP リースを設定し、**访问策略** で許可するドメインと宛先を登録してから、PS5 の IPv4 アドレスを入力してください。指定した PS5 からこのルーターを経由して外部に向かう IPv4 通信のうち、許可リストにない宛先への通信が遮断されます。IPv6 は対象外です。
 
-- UCI：`/etc/config/ps5-manage`
-- バックエンド設定：`/etc/ps5-manage/config.toml`
-- データ：`/etc/ps5-manage/data`
-- TLS：`/etc/ps5-manage/tls`
-- リポジトリ：`/srv/ps5-manage`
-- 管理 UI：`https://<router>:8443/`
-- LuCI：`サービス → PS5 Manage`
+## ログインと更新
 
-アップデート確認には外向き HTTPS が必要です。ルーターが GitHub に直結できない
-場合は、`ps5-manage` サービスに `HTTPS_PROXY`（例：OpenClash の HTTP プロキシポート）
-を設定して再起動してください。
+LuCI は既存のセッションとローカルの Unix ソケットを使います。管理画面 `https://<LAN-IP>:8443/` に直接アクセスするときは別のパスワードが必要です。新規インストールでは初回起動時に自己署名証明書とランダムなパスワードを生成します。root で初期パスワードを確認できます。
+
+```sh
+cat /etc/ps5-manage/data/initial-password
+```
+
+**设置与自检 → 管理密码** で変更すると初期パスワードのファイルは削除されます。更新時は既存のパスワードを引き継ぎます。旧版の共通パスワードは速やかに変更してください。
+
+0.1 から更新した場合は UCI に残ったサンプルアドレスを消し、上流 DNS を確認してから、旧 iptables ルールを取り除くため都合の良い時にルーターを再起動してください。
+
+## 主な機能
+
+- 概要画面で procd サービス、バックアップ、バージョンを確認できます。
+- **高级功能** では PS5 がオフラインでも NAS を操作できます。ゲームライブラリのスキャン、セーブの手動・自動バックアップ、世代管理、復元に対応します。WebDAV と FTP に対応し、SMB には Python の `smbc` が必要です。バックアップには書き込み可能な NAS と接続できる PS5 が必要です。
+- **设置与自检** から通知、設定バックアップ、外部接続用の HTTP または SOCKS5 プロキシを設定できます。PS5 や NAS には直接接続します。`ps5-manage-full` を更新すると、サーバー、ガイド、LuCI 画面がまとめて更新されます。
+- アクセス制御、期間を指定した履歴の CSV 出力、診断ログのテキスト出力、リポジトリの更新確認、ファイル単位のロールバックができます。
+
+ルーターの診断には `ps5-manage-doctor`、開発環境で上流タグを確認するには `./prepare.sh --check` を使用します。
 
 ## 上流への謝辞
 
-- バックエンド / 元の Web UI / ペイロードプロトコル：
-  [wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage)
-- 本リポジトリ：OpenWrt パッケージ、ネイティブ Lua LuCI ページ、API ブリッジ、
-  ビルドスクリプト、ドキュメント。
+バックエンド、元の Web UI、ペイロードプロトコルには [wujiezero/ps5-manage](https://github.com/wujiezero/ps5-manage) を使用しています。本リポジトリでは OpenWrt パッケージ、ネイティブ Lua LuCI ページ、API ブリッジ、ビルドスクリプト、ドキュメントを管理しています。
 
 詳細は [NOTICE](NOTICE) を参照してください。
 

@@ -1,0 +1,470 @@
+<%+header%>
+<h2 name="content">高级功能</h2>
+<div class="cbi-map-descr">PS5 文件、NAS、游戏库、金手指、存档与账号。</div>
+<style>
+	#adv-app [hidden] { display: none !important; }
+	#adv-app .cbi-button { margin: 2px 0; }
+	#nas-list td, #lib-games td { overflow-wrap: anywhere; }
+</style>
+
+<div id="adv-app">
+	<div class="cbi-section">
+		<button class="cbi-button" data-tab="files">PS5 文件</button>
+		<button class="cbi-button cbi-button-apply" data-tab="nas">NAS</button>
+		<button class="cbi-button" data-tab="library">游戏库</button>
+		<button class="cbi-button" data-tab="cheats">金手指</button>
+		<button class="cbi-button" data-tab="saves">存档</button>
+		<button class="cbi-button" data-tab="profile">账号</button>
+	</div>
+
+	<div id="adv-files" class="adv-pane" hidden>
+		<div class="cbi-section">
+			<select id="files-host"></select>
+			<button class="cbi-button" id="files-connect">连接</button>
+			<span id="files-status" style="color:#888;margin-left:8px"></span>
+		</div>
+		<div class="cbi-section" id="files-controls" hidden>
+			<select id="files-volume"></select>
+			<button class="cbi-button" id="files-open">打开</button>
+			<button class="cbi-button" id="files-up">上一级</button>
+			<input id="files-path" type="text" style="width:45%" placeholder="/data">
+			<button class="cbi-button" id="files-go">跳转</button>
+			<button class="cbi-button" id="files-mkdir">新建目录</button>
+			<label class="cbi-button" style="cursor:pointer">上传<input id="files-upload" type="file" style="display:none"></label>
+		</div>
+		<div class="cbi-section">
+			<table class="table" id="files-list"></table>
+		</div>
+		<div class="cbi-section">
+			<h3>传输任务</h3>
+			<table class="table" id="files-transfers"></table>
+		</div>
+	</div>
+
+	<div id="adv-nas" class="adv-pane">
+		<div class="cbi-section">
+			<h3>NAS 连接</h3>
+			<p>PS5 离线时也能管理 NAS 文件。要传输到主机，请先在「PS5 文件」中连接主机。</p>
+			<p>
+				<select id="nas-source" aria-label="NAS 连接"></select>
+				<button class="cbi-button" id="nas-add">添加连接</button>
+				<button class="cbi-button" id="nas-edit">编辑连接</button>
+				<button class="cbi-button" id="nas-refresh">刷新权限</button>
+			</p>
+			<p id="nas-info" role="status"></p>
+			<fieldset id="nas-editor" hidden>
+				<legend id="nas-title"></legend>
+				<p>
+					<label>名称 <input id="nas-name" type="text" maxlength="40"></label>
+					<label>协议 <select id="nas-protocol"><option value="webdav">WebDAV</option><option value="ftp">FTP</option><option value="smb">SMB</option></select></label>
+					<label>服务器 <input id="nas-host" type="text" placeholder="IP 或主机名"></label>
+					<label>端口 <input id="nas-port" type="number" min="1" max="65535"></label>
+				</p>
+				<p>
+					<span id="nas-smb">
+						<label>共享名 <input id="nas-share" type="text"></label>
+						<label>工作组 <input id="nas-workgroup" type="text"></label>
+					</span>
+					<label>起始目录 <input id="nas-root" type="text" placeholder="/"></label>
+					<span id="nas-secure">
+						<label><input id="nas-tls" type="checkbox"> 使用 TLS</label>
+						<label><input id="nas-verify" type="checkbox"> 验证证书</label>
+					</span>
+				</p>
+				<p>
+					<label>用户名 <input id="nas-username" type="text" autocomplete="off"></label>
+					<label>密码 <input id="nas-password" type="password" autocomplete="new-password"></label>
+					<label hidden><input id="nas-clear" type="checkbox"> 清除已存密码</label>
+				</p>
+				<p>
+					<button class="cbi-button" id="nas-test">测试读写</button>
+					<button class="cbi-button cbi-button-apply" id="nas-save">保存</button>
+					<button class="cbi-button" id="nas-cancel">取消</button>
+					<button class="cbi-button cbi-button-remove" id="nas-delete">删除连接</button>
+					<span id="nas-test-result" role="status"></span>
+				</p>
+			</fieldset>
+		</div>
+		<div class="cbi-section" id="nas-browser" hidden>
+			<h3>NAS 文件</h3>
+			<fieldset id="nas-controls">
+				<p>
+					<button class="cbi-button" id="nas-up">上一级</button>
+					<input id="nas-path" aria-label="NAS 路径" type="text" style="width:45%" placeholder="/">
+					<button class="cbi-button" id="nas-go">打开</button>
+					<button class="cbi-button" id="nas-scan">扫描此目录的游戏</button>
+				</p>
+				<p id="nas-drop">
+					<button class="cbi-button" id="nas-mkdir">新建目录</button>
+					<label class="cbi-button">上传文件<input id="nas-upload" type="file" multiple hidden></label>
+					<select id="nas-conflict" aria-label="同名文件处理"><option value="skip">跳过同名文件</option><option value="overwrite">覆盖同名文件</option></select>
+					也可拖放文件到此处
+				</p>
+				<p>
+					<input id="nas-dest" type="text" aria-label="PS5 目标目录" placeholder="PS5 目标目录 /data">
+					<button class="cbi-button cbi-button-apply" id="nas-transfer" disabled>将选中项传到 PS5</button>
+				</p>
+				<p id="nas-status" role="status"></p>
+				<div style="overflow-x:auto"><table class="table" id="nas-list"></table></div>
+			</fieldset>
+		</div>
+	</div>
+
+	<div id="adv-library" class="adv-pane" hidden>
+		<div class="cbi-section">
+			<select id="lib-mode" aria-label="游戏库来源"><option value="nas">NAS 游戏库</option><option value="ps5">PS5 游戏库</option></select>
+			<span id="lib-nas">
+				<select id="lib-source" aria-label="NAS 连接"></select>
+				<input id="lib-path" aria-label="扫描目录" value="/" placeholder="扫描目录">
+			</span>
+			<button class="cbi-button cbi-button-apply" id="lib-refresh">扫描游戏库</button>
+			<p id="lib-status" role="status"></p>
+		</div>
+		<div class="cbi-section" style="overflow-x:auto">
+			<table class="table" id="lib-games"></table>
+		</div>
+	</div>
+
+	<div id="adv-cheats" class="adv-pane" hidden>
+		<div class="cbi-section">
+			<button class="cbi-button" id="cheat-refresh">刷新</button>
+			<span id="cheat-status" style="color:#888;margin-left:8px"></span>
+		</div>
+		<div class="cbi-section">
+			<table class="table" id="cheat-games"></table>
+		</div>
+	</div>
+
+	<div id="adv-saves" class="adv-pane" hidden>
+		<div class="cbi-section">
+			<h3>NAS 备份设置</h3>
+			<form id="saves-config">
+				<fieldset id="saves-fields" disabled>
+					<p>
+						<label>NAS 连接 <select id="saves-nas"></select></label>
+						<label>备份目录 <input id="saves-path" required pattern="/.*" placeholder="/ps5-saves-backup"></label>
+					</p>
+					<p>
+						<label>目录结构 <select id="saves-layout">
+							<option value="by_game">按游戏</option>
+							<option value="by_user">按用户</option>
+						</select></label>
+						<label>保留版本数 <input id="saves-keep" type="number" min="1" max="50" required style="width:6em"></label>
+					</p>
+					<p>手动与自动备份共用保留数量，每个用户的每款游戏分别保留最近 1–50 个版本。恢复前的保护副本单独保留。</p>
+					<p>
+						<label><input type="checkbox" id="saves-enabled"> 启用自动备份</label>
+						<label><input type="checkbox" id="saves-close"> 游戏退出后备份该游戏的所有用户存档</label>
+					</p>
+					<p>
+						<label>定时备份全部存档 <select id="saves-schedule">
+							<option value="off">关闭</option>
+							<option value="daily">每天</option>
+							<option value="interval">按小时</option>
+						</select></label>
+						<label hidden>路由器本地时间 <input id="saves-time" type="time" required></label>
+						<label hidden>间隔小时数 <input id="saves-hours" type="number" min="1" max="168" required style="width:6em"></label>
+					</p>
+					<p>自动备份跟随文件服务配置的主机，未指定时由服务自动选择。备份和恢复需要主机开启 FTP，定时任务会等到主机在线且游戏退出后再执行。</p>
+					<button class="cbi-button cbi-button-apply" type="submit">保存备份设置</button>
+				</fieldset>
+			</form>
+			<p id="saves-config-status" role="status"></p>
+			<p id="saves-auto-status"></p>
+			<p id="saves-last"></p>
+		</div>
+		<div class="cbi-section">
+			<h3>存档任务</h3>
+			<p id="saves-jobs-status" role="status"></p>
+			<table class="table"><thead><tr><th>任务</th><th>主机</th><th>状态</th><th>进度</th><th>操作</th></tr></thead>
+				<tbody id="saves-jobs"></tbody>
+			</table>
+		</div>
+		<div class="cbi-section">
+			<h3>主机存档</h3>
+			<label>手动操作主机 <input id="saves-host" list="saves-hosts" placeholder="自动选择"></label>
+			<datalist id="saves-hosts"></datalist>
+			<button class="cbi-button" id="saves-refresh">读取存档</button>
+			<button class="cbi-button cbi-button-apply" id="saves-backup" disabled>备份选中项</button>
+			<p id="saves-status" role="status"></p>
+			<table class="table"><thead><tr><th><input type="checkbox" id="saves-all" aria-label="全选存档"></th>
+				<th>游戏</th><th>用户</th><th>大小</th><th>上次备份</th><th>操作</th></tr></thead>
+				<tbody id="saves-list"></tbody>
+			</table>
+		</div>
+		<div class="cbi-section">
+			<h3>NAS 备份历史</h3>
+			<button class="cbi-button" id="saves-history-refresh" disabled>读取已保存目录</button>
+			<p id="saves-history-status" role="status"></p>
+			<table class="table"><thead><tr><th>游戏</th><th>用户</th><th>备份时间</th><th>大小</th><th>操作</th></tr></thead>
+				<tbody id="saves-history"></tbody>
+			</table>
+		</div>
+	</div>
+
+	<div id="adv-profile" class="adv-pane" hidden>
+		<div class="cbi-section">
+			<select id="profile-host"></select>
+			<button class="cbi-button" id="profile-load">读取</button>
+			<span id="profile-status" style="color:#888;margin-left:8px"></span>
+		</div>
+		<div class="cbi-section">
+			<p>这里仅显示账号状态。需要修改账号时，请从概览进入后端管理页，核对目标用户后再操作。</p>
+			<table class="table" id="profile-data"></table>
+		</div>
+	</div>
+</div>
+
+<%+ps5-manage/common%>
+<script src="<%=resource%>/ps5-manage/nas.js?v=@PS5_VERSION@"></script>
+<script src="<%=resource%>/ps5-manage/saves.js?v=@PS5_VERSION@"></script>
+<script>
+(function () {
+	var API = window.PS5API, UI = window.PS5UI;
+	var $ = function (id) { return document.getElementById(id); };
+	var files = { host: '', path: '/data', entries: [], request: 0 };
+
+	function s(v) { return UI.esc(v == null ? '' : v); }
+	function sizeText(n) {
+		n = Number(n) || 0;
+		if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GiB';
+		if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MiB';
+		if (n >= 1024) return (n / 1024).toFixed(1) + ' KiB';
+		return n + ' B';
+	}
+	function toastErr(e) { UI.toast((e && (e.error || e.detail)) || String(e), 'error'); }
+
+	/* tabs */
+	function showTab(tab, location) {
+		$('adv-app').querySelectorAll('[data-tab]').forEach(function (b) {
+			b.classList.toggle('cbi-button-apply', b.dataset.tab === tab);
+			b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+		});
+		$('adv-app').querySelectorAll('.adv-pane').forEach(function (p) { p.hidden = p.id !== 'adv-' + tab; });
+		if (tab === 'files') filesInit().catch(toastErr);
+		if (tab === 'nas' || tab === 'library') storage.open(tab, location).catch(toastErr);
+		if (tab === 'cheats') cheatInit();
+		if (tab === 'saves') savesInit();
+		if (tab === 'profile') profileInit();
+	}
+	$('adv-app').querySelectorAll('[data-tab]').forEach(function (b) {
+		b.addEventListener('click', function () { showTab(b.dataset.tab); });
+	});
+
+	/* files */
+	function filesRender() {
+		var h = '<tr><th>名称</th><th>类型</th><th>大小</th><th>操作</th></tr>';
+		if (!files.entries.length) h += '<tr><td colspan="4">空目录</td></tr>';
+		files.entries.forEach(function (e) {
+			var name = e.name || e.basename || '';
+			var p = e.path || (files.path.replace(/\/$/, '') + '/' + name);
+			var isDir = e.dir || e.type === 'dir' || e.kind === 'dir';
+			h += '<tr><td>' + (isDir ? '📁 ' : '📄 ') + s(name) + '</td><td>' + (isDir ? '目录' : '文件') +
+				'</td><td>' + (isDir ? '' : sizeText(e.size)) + '</td><td>' +
+				'<button class="cbi-button" data-f-open="' + s(p) + '" data-f-dir="' + (isDir ? '1' : '0') + '">打开</button> ' +
+				'<button class="cbi-button" data-f-dl="' + s(p) + '" data-f-dir="' + (isDir ? '1' : '0') + '">' + (isDir ? '下载 TAR' : '下载') + '</button> ' +
+				'<button class="cbi-button cbi-button-remove" data-f-rm="' + s(p) + '">删除</button>' +
+				'</td></tr>';
+		});
+		$('files-list').innerHTML = h;
+		$('files-path').value = files.path;
+	}
+
+	async function filesList(path) {
+		var request = ++files.request;
+		try {
+			var d = await API.get('/api/files/list?path=' + encodeURIComponent(path));
+			if (request !== files.request) return;
+			files.path = d.path || path;
+			files.entries = d.entries || d.items || [];
+			filesRender();
+		} catch (error) {
+			if (request !== files.request) return;
+			$('files-path').value = files.path;
+			throw error;
+		}
+	}
+
+	async function filesInit(host) {
+		if (files.loading) return;
+		files.loading = true;
+		files.request++;
+		files.host = '';
+		storage.updateTransfer();
+		$('files-controls').hidden = true;
+		$('files-list').textContent = '';
+		$('files-connect').disabled = true;
+		$('files-status').textContent = '正在查询主机…';
+		filesTransfers();
+		try {
+			var info = host ? await API.post('/api/files/configure', { host: host }) : await API.get('/api/files/info');
+			var hosts = info.hosts || [];
+			if (info.host && !hosts.includes(info.host)) hosts.unshift(info.host);
+			$('files-host').innerHTML = hosts.map(function (h) { return '<option>' + s(h) + '</option>'; }).join('');
+			if (info.host) $('files-host').value = info.host;
+			if (!info.reachable || !info.host) {
+				$('files-status').textContent = info.error || (hosts.length ? '请连接主机' : '请先在「PS5 主机」中添加主机');
+				return;
+			}
+			var v = await API.get('/api/files/volumes');
+			var vols = v.volumes || [];
+			$('files-volume').innerHTML = vols.map(function (x) {
+				var p = x.path || x.mount || '';
+				return '<option value="' + s(p) + '">' + s(x.label || x.name || p) + '</option>';
+			}).join('');
+			files.host = info.host;
+			$('files-status').textContent = '已连接 ' + files.host;
+			await filesList($('files-volume').value || '/data');
+			$('files-controls').hidden = false;
+		} catch (error) {
+			$('files-status').textContent = error.error || error.message || '读取失败';
+		} finally {
+			files.loading = false;
+			$('files-connect').disabled = !$('files-host').value;
+			storage.updateTransfer();
+		}
+	}
+
+	async function filesTransfers() {
+		try {
+			var d = await API.get('/api/transfers');
+			var items = d.jobs || [];
+			var h = '<tr><th>名称</th><th>类型</th><th>状态</th><th>进度</th></tr>';
+			if (!items.length) h += '<tr><td colspan="4">暂无任务</td></tr>';
+			items.forEach(function (t) {
+				var pct = t.total ? Math.round((t.done || 0) * 100 / t.total) : (t.percent || 0);
+				h += '<tr><td>' + s(t.name) + '</td><td>' + s(t.kind) + '</td><td>' + s(t.state) + '</td><td>' + pct + '%</td></tr>';
+			});
+			$('files-transfers').innerHTML = h;
+		} catch (e) {}
+	}
+
+	document.addEventListener('click', function (ev) {
+		var t = ev.target;
+		if (!t || !t.getAttribute) return;
+		var open = t.getAttribute('data-f-open'), dl = t.getAttribute('data-f-dl'), rm = t.getAttribute('data-f-rm');
+		if (open) {
+			if (t.getAttribute('data-f-dir') === '1') filesList(open).catch(toastErr);
+			else API.download('/api/files/download?path=' + encodeURIComponent(open));
+		} else if (dl) {
+			var endpoint = t.getAttribute('data-f-dir') === '1' ? 'tar' : 'download';
+			API.download('/api/files/' + endpoint + '?path=' + encodeURIComponent(dl));
+		} else if (rm) {
+			if (!confirm('删除 ' + rm + '？')) return;
+			API.post('/api/files/delete', { path: rm }).then(function () { return filesList(files.path); }).catch(toastErr);
+		}
+	});
+
+	$('files-connect').addEventListener('click', function () {
+		var host = $('files-host').value;
+		if (host) filesInit(host).catch(toastErr);
+	});
+	$('files-open').addEventListener('click', function () { filesList($('files-volume').value).catch(toastErr); });
+	$('files-up').addEventListener('click', function () {
+		var p = files.path.replace(/\/+$/, '');
+		p = p.substring(0, p.lastIndexOf('/')) || '/';
+		filesList(p).catch(toastErr);
+	});
+	$('files-go').addEventListener('click', function () { filesList($('files-path').value || '/').catch(toastErr); });
+	$('files-mkdir').addEventListener('click', function () {
+		var name = prompt('新目录名');
+		if (!name) return;
+		var p = files.path.replace(/\/$/, '') + '/' + name;
+		API.post('/api/files/mkdir', { path: p }).then(function () { return filesList(files.path); }).catch(toastErr);
+	});
+	$('files-upload').addEventListener('change', function () {
+		var f = this.files && this.files[0];
+		if (!f) return;
+		API.upload('/api/files/upload?path=' + encodeURIComponent(files.path) + '&overwrite=false', f)
+			.then(function () { UI.toast('上传完成'); return filesList(files.path); })
+			.catch(toastErr);
+		this.value = '';
+	});
+
+	/* cheats */
+	async function cheatInit() {
+		try {
+			var d = await API.get('/api/cheats');
+			var games = d.games || [];
+			$('cheat-status').textContent = games.length + ' 个游戏 / ' + (d.total_files || 0) + ' 个文件';
+			var h = '<tr><th>游戏</th><th>标题 ID</th><th>文件</th><th>操作</th></tr>';
+			if (!games.length) h += '<tr><td colspan="4">未发现金手指</td></tr>';
+			games.forEach(function (g) {
+				h += '<tr><td>' + s(g.name) + '</td><td>' + s(g.title_id) + '</td><td>' + (g.files || 0) +
+					'</td><td><button class="cbi-button" data-ch-detail="' + s(g.path) + '">详情</button></td></tr>';
+			});
+			$('cheat-games').innerHTML = h;
+		} catch (e) { toastErr(e); }
+	}
+	$('cheat-refresh').addEventListener('click', cheatInit);
+	document.addEventListener('click', function (ev) {
+		var p = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-ch-detail');
+		if (!p) return;
+		API.get('/api/cheats/detail?path=' + encodeURIComponent(p)).then(function (d) {
+			UI.toast((d.name || '') + '：' + JSON.stringify(d).slice(0, 200));
+		}).catch(toastErr);
+	});
+
+	/* saves */
+	function savesInit() {
+		return window.PS5Saves.init(sizeText);
+	}
+
+	/* profile */
+	let profileRequest = 0;
+	async function profileInit() {
+		$('profile-data').textContent = '';
+		$('profile-status').textContent = '正在获取主机…';
+		$('profile-load').disabled = true;
+		const selected = $('profile-host').value;
+		const request = ++profileRequest;
+		try {
+			const d = await API.get('/api/ps5');
+			if (request !== profileRequest) return;
+			const hosts = (d.hosts || []).map(h => h.ip);
+			$('profile-host').replaceChildren(...hosts.map(host => new Option(host, host)));
+			if (!hosts.length) {
+				$('profile-status').textContent = '请先在「PS5 主机」中添加主机。';
+				return;
+			}
+			if (hosts.includes(selected)) $('profile-host').value = selected;
+			await profileLoad();
+		} catch (e) { $('profile-status').textContent = e.error || e.message || '读取主机失败'; }
+	}
+	async function profileLoad() {
+		const ip = $('profile-host').value;
+		if (!ip) return;
+		const request = ++profileRequest;
+		const table = $('profile-data');
+		table.textContent = '';
+		$('profile-status').textContent = '正在读取 ' + ip + '…';
+		$('profile-load').disabled = true;
+		try {
+			const d = await API.get('/api/ps5/profile?ip=' + encodeURIComponent(ip));
+			if (request !== profileRequest) return;
+			if (!d.ok) throw Error(d.error || '读取失败');
+			const slots = d.slots || [];
+			$('profile-status').textContent = '当前用户 ' + (d.username || '未知') + ' · ' + slots.length + ' 个账号槽位';
+			table.innerHTML = '<tr><th>槽位</th><th>名称</th><th>状态</th></tr>';
+			for (const slot of slots) {
+				const row = table.insertRow();
+				row.insertCell().textContent = slot.slot;
+				row.insertCell().textContent = slot.name || '—';
+				row.insertCell().textContent = slot.activated ? '已激活' : '未激活';
+			}
+		} catch (e) {
+			if (request === profileRequest) $('profile-status').textContent = e.error || e.message || '读取失败';
+		} finally {
+			if (request === profileRequest) $('profile-load').disabled = false;
+		}
+	}
+	$('profile-host').onchange = profileLoad;
+	$('profile-load').onclick = profileLoad;
+
+	/* init */
+	var storage = window.PS5Storage({ showTab, sizeText, files, filesTransfers });
+	var initial = window.location.hash.slice(1);
+	showTab(['nas', 'library', 'saves', 'files', 'cheats', 'profile'].includes(initial) ? initial : 'nas');
+})();
+</script>
+<%+footer%>

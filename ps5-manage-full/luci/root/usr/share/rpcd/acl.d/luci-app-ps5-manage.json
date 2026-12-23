@@ -1,0 +1,11 @@
+{
+	"luci-app-ps5-manage": {
+		"description": "Grant access to PS5 Manage",
+		"read": {
+			"uci": [ "ps5-manage" ]
+		},
+		"write": {
+			"uci": [ "ps5-manage" ]
+		}
+	}
+}

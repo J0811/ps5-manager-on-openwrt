@@ -1,0 +1,349 @@
+<%+header%>
+<h2 name="content">设置与自检</h2>
+<div class="cbi-map-descr">查看服务状态，管理网络代理、备份、通知和密码。</div>
+<style>
+	#settings-app .ps5-fields { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:12px 0; }
+	#settings-app .ps5-fields label { display:grid; gap:4px; max-width:100%; }
+	#settings-app [hidden] { display:none !important; }
+	#settings-app .ps5-detail { white-space:pre-wrap; overflow-wrap:anywhere; }
+	#settings-app .ps5-error { color:#c0392b; }
+	#settings-app .ps5-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+</style>
+
+<div id="settings-app">
+	<div class="cbi-section">
+		<h3>服务状态</h3>
+		<table class="table" id="set-status"></table>
+	</div>
+
+	<div class="cbi-section">
+		<h3>自检</h3>
+		<button class="cbi-button cbi-button-apply" id="set-selfcheck">运行自检</button>
+		<span id="set-check-info" role="status"></span>
+		<table class="table" id="set-results" style="margin-top:10px"></table>
+	</div>
+
+	<div class="cbi-section" id="proxy-settings">
+		<h3>网络代理</h3>
+		<p id="proxy-current" class="ps5-detail" role="status">正在读取当前配置…</p>
+		<p>代理用于检查更新、同步插件和发送外网通知。访问 PS5、NAS 和本机仓库时始终直连。</p>
+		<div class="ps5-fields">
+			<label>连接方式
+				<select id="proxy-mode" disabled>
+					<option value="env">跟随环境变量</option>
+					<option value="direct">直连</option>
+					<option value="http">HTTP 代理</option>
+					<option value="socks5">SOCKS5 代理</option>
+				</select>
+			</label>
+		</div>
+		<div class="ps5-fields" id="proxy-fields" hidden>
+			<label>服务器地址<input id="proxy-host" placeholder="主机名或 IP" autocomplete="off" spellcheck="false" required></label>
+			<label>端口<input id="proxy-port" type="number" min="1" max="65535" step="1" style="width:110px"></label>
+			<label>用户名<input id="proxy-username" placeholder="可选" maxlength="128" autocomplete="off" spellcheck="false"></label>
+			<label>密码<input id="proxy-password" type="password" maxlength="256" autocomplete="new-password"></label>
+		</div>
+		<label id="proxy-clear-wrap" hidden><input id="proxy-clear" type="checkbox"> 清除已保存的密码</label>
+		<p id="proxy-hint"></p>
+		<div class="ps5-actions">
+			<button type="button" class="cbi-button" id="proxy-test" disabled>测试连接</button>
+			<button type="button" class="cbi-button cbi-button-apply" id="proxy-save" disabled>保存并生效</button>
+			<button type="button" class="cbi-button" id="proxy-retry" hidden>重新读取</button>
+			<span id="proxy-result" role="status" class="ps5-detail"></span>
+		</div>
+	</div>
+
+	<div class="cbi-section">
+		<h3>配置</h3>
+		<pre id="set-config" style="max-height:220px;overflow:auto;white-space:pre-wrap"></pre>
+		<p><a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/policy")%>">编辑访问策略</a></p>
+	</div>
+
+	<div class="cbi-section">
+		<h3>备份与恢复</h3>
+		<p>备份包含访问策略、连接设置和插件文件，不含 NAS 密钥、管理密码和路由器配置。跨设备恢复后可能需要重新填写账号和令牌。</p>
+		<button class="cbi-button cbi-button-apply" id="set-backup">下载备份</button>
+		<label class="cbi-button" style="cursor:pointer;margin-left:8px">恢复备份<input id="set-restore" type="file" style="display:none"></label>
+		<p id="set-backup-info" class="ps5-detail" role="status"></p>
+	</div>
+
+	<div class="cbi-section">
+		<h3>上游版本</h3>
+		<p>这里只检查上游版本。升级时请通过 OpenWrt 软件包管理器安装配套的后端和 LuCI 软件包。</p>
+		<p id="set-update-proxy" class="ps5-detail"></p>
+		<div class="ps5-actions">
+			<button class="cbi-button" id="set-update-check" disabled>检查服务版本</button>
+			<span id="set-update-info" class="ps5-detail" role="status"></span>
+		</div>
+		<div class="ps5-actions" style="margin-top:10px">
+			<button class="cbi-button" id="set-host-check" disabled>检查手册宿主版本</button>
+			<span id="set-host-info" class="ps5-detail" role="status"></span>
+		</div>
+	</div>
+
+	<div class="cbi-section">
+		<h3>通知渠道</h3>
+		<table class="table" id="set-notify"></table>
+		<div class="ps5-fields">
+			<label>渠道<select id="notify-type"><option value="bark">Bark</option><option value="webhook">Webhook</option><option value="ntfy">ntfy</option><option value="telegram">Telegram</option></select></label>
+			<label>名称<input id="notify-name" maxlength="40" placeholder="可选"></label>
+			<label id="notify-server-wrap">服务器地址<input id="notify-server" placeholder="默认服务器"></label>
+			<label><span id="notify-key-label">设备密钥</span><input id="notify-key" type="password" autocomplete="new-password"></label>
+			<label id="notify-extra-wrap" hidden><span id="notify-extra-label"></span><input id="notify-extra" autocomplete="off"></label>
+		</div>
+		<details>
+			<summary>选择通知事件</summary>
+			<div id="notify-events" class="ps5-actions"></div>
+		</details>
+		<div class="ps5-actions">
+			<label><input id="notify-proxy" type="checkbox" checked> 使用上方网络代理设置</label>
+			<button class="cbi-button cbi-button-apply" id="notify-save" disabled>添加渠道</button>
+		</div>
+	</div>
+
+	<div class="cbi-section">
+		<h3>管理密码</h3>
+		<p>修改后，所有设备都需要重新登录后端管理页。LuCI 的登录密码不受影响。</p>
+		<p>
+			<input id="pw-current" type="password" autocomplete="current-password" placeholder="当前密码" style="width:180px">
+			<input id="pw-new" type="password" autocomplete="new-password" placeholder="新密码（10 至 256 个字符）" style="width:220px">
+			<button class="cbi-button cbi-button-apply" id="pw-save">更新密码</button>
+		</p>
+	</div>
+
+	<div class="cbi-section">
+		<h3>最近 DNS 日志</h3>
+		<table class="table" id="set-logs"></table>
+	</div>
+</div>
+
+<%+ps5-manage/common%>
+<script src="<%=resource%>/ps5-manage/proxy.js?v=@PS5_VERSION@"></script>
+<script>
+(function () {
+	var API = window.PS5API, UI = window.PS5UI;
+	var $ = function (id) { return document.getElementById(id); };
+	var notify = [];
+
+	function row(k, v) { return '<tr><td>' + UI.esc(k) + '</td><td>' + UI.esc(v == null ? '' : v) + '</td></tr>'; }
+	function reason(e) { return (e && (e.error || e.detail || e.message)) || '请求失败，请重试。'; }
+	function toastErr(e) { UI.toast(reason(e), 'error'); }
+	function time(value) { return new Date(typeof value === 'number' ? value * 1000 : value).toLocaleString(); }
+
+	function renderState(d) {
+		var st = (d && d.status) || {}, svc = (d && d.service) || {}, cfg = (d && d.config) || {}, ports = svc.ports || {};
+		$('set-status').innerHTML = row('本机地址', st.host_ip) + row('DNS', st.dns) +
+			row('策略主机', svc.ps5_ip || '未配置') + row('网关', st.gateway_error || (svc.ps5_ip ? st.gateway : '未启用')) +
+			row('网卡', st.interface) + row('运行时间', st.uptime == null ? '—' : st.uptime + ' 秒') +
+			row('端口', 'DNS ' + (ports.dns || '-') + ' / 管理 ' + (ports.admin || '-') + ' / 手册 ' + (ports.https || '-') + ' / 仓库 ' + (ports.repo || '-'));
+		$('set-config').textContent = JSON.stringify(cfg, null, 2);
+		var logs = (d && d.logs) || [];
+		var lh = '<tr><th>时间</th><th>客户端</th><th>域名</th><th>动作</th></tr>';
+		if (!logs.length) lh += '<tr><td colspan="4">暂无日志</td></tr>';
+		logs.slice(0, 50).forEach(function (l) {
+			lh += '<tr><td>' + UI.esc(time(l.time)) + '</td><td>' + UI.esc(l.client) + '</td><td>' + UI.esc(l.name) + '</td><td>' + UI.esc(l.action) + '</td></tr>';
+		});
+		$('set-logs').innerHTML = lh;
+	}
+
+	function renderSelfcheck(d) {
+		var res = (d && d.last && d.last.results) || [];
+		var labels = { ok: '正常', warn: '注意', fail: '异常', skip: '跳过' };
+		$('set-check-info').textContent = d.last ? '上次检查于 ' + time(d.last.time) : '';
+		var h = '<tr><th>项目</th><th>状态</th><th>详情</th><th>建议</th></tr>';
+		if (!res.length) h += '<tr><td colspan="4">还没有自检结果</td></tr>';
+		res.forEach(function (r) {
+			var c = r.status === 'ok' ? '#1e8449' : (r.status === 'fail' ? '#c0392b' : '#888');
+			var fix = r.fix || '';
+			if (r.id === 'certificates' && fix.includes('install.sh')) fix = '检查并更新对应证书和私钥，然后在 LuCI 启动项中重启对应服务。';
+			if (r.id === 'conntrack' && fix.includes('apt install')) fix = '通过 OpenWrt 软件包管理器安装 conntrack。';
+			if (r.id === 'components' && /install\.sh|apt install/.test(fix)) fix = '在 OpenWrt 软件源中检查所需的解压引擎和 Python SMB 支持。';
+			if (r.id === 'resources') fix = fix.replace(/用 systemctl[^；]+/, '请在 LuCI 的启动项和系统日志中查看服务状态。');
+			h += '<tr><td>' + UI.esc(r.title) + '</td><td style="color:' + c + '">' + UI.esc(labels[r.status] || r.status) + '</td><td>' +
+				UI.esc(r.detail) + '</td><td>' + UI.esc(fix) + '</td></tr>';
+		});
+		$('set-results').innerHTML = h;
+	}
+
+	function renderNotify() {
+		var h = '<tr><th>名称</th><th>类型</th><th>事件</th><th>操作</th></tr>';
+		if (!notify.length) h += '<tr><td colspan="4">未配置通知</td></tr>';
+		notify.forEach(function (c) {
+			var note = c.secret_ok === false || !c.has_secret ? '（缺少有效密钥）' : !c.enabled ? '（停用）' : '';
+			h += '<tr><td>' + UI.esc(c.name) + note + '</td><td>' + UI.esc(c.type) + '</td><td>' + (c.events || []).length +
+				'</td><td><button class="cbi-button" data-nt-test="' + UI.esc(c.id) + '">测试</button> ' +
+				'<button class="cbi-button cbi-button-remove" data-nt-del="' + UI.esc(c.id) + '">删除</button></td></tr>';
+		});
+		$('set-notify').innerHTML = h;
+	}
+
+	function loadNotify() {
+		API.get('/api/notify').then(function (d) {
+			notify = d.channels || [];
+			renderNotify();
+			var events = $('notify-events');
+			if (!events.children.length) {
+				Object.keys(d.events || {}).forEach(function (key) {
+					var option = document.createElement('label'), box = document.createElement('input');
+					box.type = 'checkbox';
+					box.value = key;
+					box.checked = /^(transfer|extract|backup)\.|^gateway\.error$/.test(key);
+					option.append(box, ' ' + d.events[key]);
+					events.appendChild(option);
+				});
+			}
+			$('notify-save').disabled = false;
+		}).catch(function (e) { $('set-notify').innerHTML = row('读取通知渠道失败', reason(e)); });
+	}
+
+	function refresh() {
+		API.get('/api/state').then(renderState).catch(toastErr);
+		loadNotify();
+	}
+
+	async function selfcheck(run) {
+		UI.busy($('set-selfcheck'), true);
+		$('set-check-info').textContent = run ? '正在检查…' : '读取中…';
+		try {
+			renderSelfcheck(await (run ? API.post('/api/selfcheck', {}) : API.get('/api/selfcheck')));
+		} catch (e) {
+			$('set-check-info').textContent = reason(e);
+		} finally {
+			UI.busy($('set-selfcheck'), false);
+		}
+	}
+	$('set-selfcheck').addEventListener('click', function () { selfcheck(true); });
+	selfcheck(false);
+
+	$('set-backup').addEventListener('click', function () {
+		API.download('/api/backup?payloads=1');
+	});
+	$('set-restore').addEventListener('change', async function () {
+		var f = this.files && this.files[0];
+		this.value = '';
+		if (!f || !confirm('从 “' + f.name + '” 恢复？这可能覆盖当前的访问策略、NAS 连接及通知设置。')) return;
+		var info = $('set-backup-info');
+		this.disabled = true;
+		info.textContent = '正在恢复…';
+		try {
+			var restored = await API.upload('/api/backup/restore', f);
+			var labels = { restored: '已恢复', skipped: '已跳过', failed: '失败' };
+			info.textContent = (restored.items || []).map(function (item) {
+				return item.title + ' · ' + (labels[item.state] || item.state) + ' ' + item.detail;
+			}).join('\n') || '备份中没有可恢复的项目。';
+			refresh();
+		} catch (e) {
+			info.textContent = reason(e);
+		} finally {
+			this.disabled = false;
+		}
+	});
+
+	function versionPanel(id, base) {
+		var button = $(id + '-check'), status = $(id + '-info');
+		async function update(check) {
+			UI.busy(button, true);
+			status.textContent = check ? '正在检查上游…' : '读取中…';
+			try {
+				var d = await (check ? API.post(base + '/check', {}) : API.get(base));
+				var parts = ['当前版本 ' + (d.current || '未知')];
+				if (d.check_error) parts.push(d.check_error);
+				else if (d.latest) parts.push((d.available ? '有新版本 ' : '上游版本 ') + d.latest);
+				else parts.push(d.checked_at ? '暂无发布' : '尚未检查');
+				if (d.checked_at) parts.push(time(d.checked_at));
+				status.textContent = parts.join(' · ');
+				status.classList.toggle('ps5-error', !!d.check_error);
+			} catch (e) {
+				status.classList.add('ps5-error');
+				status.textContent = reason(e);
+			} finally {
+				UI.busy(button, false);
+			}
+		}
+		button.addEventListener('click', function () { update(true); });
+		update(false);
+	}
+	versionPanel('set-update', '/api/updates');
+	versionPanel('set-host', '/api/host/updates');
+
+	function notifyFields() {
+		var type = $('notify-type').value;
+		var keys = { bark: '设备密钥', webhook: 'Webhook 地址', ntfy: '主题', telegram: '机器人令牌' };
+		$('notify-server-wrap').hidden = type !== 'bark' && type !== 'ntfy';
+		$('notify-server').placeholder = type === 'bark' ? 'https://api.day.app' : 'https://ntfy.sh';
+		$('notify-key-label').textContent = keys[type];
+		$('notify-extra-wrap').hidden = type !== 'telegram' && type !== 'ntfy';
+		$('notify-extra-label').textContent = type === 'telegram' ? '聊天 ID 或 @频道名' : '令牌（可选）';
+		['notify-server', 'notify-key', 'notify-extra'].forEach(function (id) { $(id).value = ''; });
+		$('notify-extra').type = type === 'ntfy' ? 'password' : 'text';
+	}
+	$('notify-type').addEventListener('change', notifyFields);
+	notifyFields();
+	$('notify-save').addEventListener('click', async function () {
+		var type = $('notify-type').value, key = $('notify-key').value.trim(), extra = $('notify-extra').value.trim();
+		var events = Array.from($('notify-events').querySelectorAll(':checked')).map(function (input) { return input.value; });
+		if (!events.length) { UI.toast('请至少选择一个通知事件。', 'warn'); return; }
+		var channel = { type: type, name: $('notify-name').value.trim(), enabled: true, use_proxy: $('notify-proxy').checked, events: events };
+		if (type === 'bark' || type === 'ntfy') channel.server = $('notify-server').value.trim();
+		if (type === 'bark') channel.device_key = key;
+		if (type === 'webhook') channel.url = key;
+		if (type === 'ntfy') { channel.topic = key; channel.token = extra; }
+		if (type === 'telegram') { channel.token = key; channel.chat_id = extra; }
+		UI.busy(this, true);
+		try {
+			var data = await API.post('/api/notify/save', { channel: channel });
+			notify = data.channels || [];
+			renderNotify();
+			$('notify-name').value = '';
+			notifyFields();
+			UI.toast('已添加通知渠道。');
+		} catch (e) {
+			toastErr(e);
+		} finally {
+			UI.busy(this, false);
+		}
+	});
+
+	$('set-notify').addEventListener('click', async function (ev) {
+		var t = ev.target;
+		if (!t || !t.getAttribute) return;
+		var test = t.getAttribute('data-nt-test'), del = t.getAttribute('data-nt-del');
+		if (!test && !(del && confirm('删除该通知渠道？'))) return;
+		UI.busy(t, true);
+		try {
+			if (test) {
+				await API.post('/api/notify/test', { id: test });
+				UI.toast('测试已发送');
+			} else {
+				var data = await API.post('/api/notify/delete', { id: del });
+				notify = data.channels || [];
+				renderNotify();
+				UI.toast('已删除');
+			}
+		} catch (e) {
+			toastErr(e);
+		} finally {
+			UI.busy(t, false);
+		}
+	});
+
+	$('pw-save').addEventListener('click', async function () {
+		var cur = $('pw-current').value, nw = $('pw-new').value;
+		var length = Array.from(nw).length;
+		if (!cur || length < 10 || length > 256) { UI.toast('当前密码必填，新密码应为 10 至 256 个字符。', 'warn'); return; }
+		UI.busy(this, true);
+		try {
+			await API.post('/api/password', { current_password: cur, new_password: nw });
+			UI.toast('密码已更新');
+			$('pw-current').value = ''; $('pw-new').value = '';
+		} catch (e) {
+			toastErr(e);
+		} finally {
+			UI.busy(this, false);
+		}
+	});
+
+	refresh();
+})();
+</script>
+<%+footer%>

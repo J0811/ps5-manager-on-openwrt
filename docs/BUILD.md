@@ -2,15 +2,33 @@
 
 # 构建指南
 
-## 目标
+## 构建单个 IPK
 
-| 目标 | SDK 镜像 | 包架构 | 用途 |
-|---|---|---|---|
-| x86_64 | `openwrt/sdk:x86-64-24.10.5` | `x86_64` | 测试 VM、x86 路由器 |
-| aarch64 / armsr-armv8 | `openwrt/sdk:armsr-armv8-24.10.5` | `aarch64_cortex-a53` | N1 和大多数 ARMv8 盒子 |
-| 只编 LuCI 包 | 不需要 | `all` | 任意使用 Lua LuCI 的 OpenWrt |
+预置源码包可在 macOS 或 Linux 使用 Python 3.9 或更新版本离线打包。从 Git 仓库首次构建时还需要 Git、curl 和 pip。进入源码根目录运行以下命令。
 
-选 SDK 前先确认设备架构：
+```sh
+sh ./build-ipk.sh
+```
+
+唯一产物是 `out/ps5-manage-full_0.3.0-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
+
+目标机器仍需从 OpenWrt 24.10 软件源安装相应架构的运行依赖。若装过独立的 LuCI 包，请先按[升级步骤](../README.md#从旧版升级)备份，再移除旧的 `luci-app-ps5-manage`，保留 `ps5-manage-full` 和配置。
+
+## 跟进上游
+
+```sh
+./prepare.sh --check
+./prepare.sh
+./build-ipk.sh
+```
+
+- 第一条命令只查询发布标签。第二条重新准备源码，第三条使用准备好的源码打包。已有 `ps5-manage-full/src/UPSTREAM` 时，打包会复用本地源码。更改版本或补丁后请重新执行 `./prepare.sh`。
+- 默认锁定 `v1.19.1` 和提交 `1f45d02328d1f199b713f4ee4bba308b6563729c`。更新前先比对上游变更、LuCI 调用的接口和 [OpenWrt 补丁](../ps5-manage-full/patches/apply_openwrt.py) 中的适配点，确认后一起更新 `prepare.sh` 里的 `PIN`、`PIN_COMMIT` 和 [Makefile](../ps5-manage-full/Makefile) 中的软件包版本。
+- 可临时执行 `PS5_MANAGE_REF=<标签或分支> ./prepare.sh` 尝试其他版本。此操作会替换本地准备好的源码，非默认版本没有固定提交校验。再次执行不带变量的 `./prepare.sh` 可恢复默认版本。准备过程中若下载或适配失败，先前准备的源码仍可使用。
+
+## 可选的 OpenWrt SDK
+
+SDK 适合将单包加入自己的固件构建。先在路由器上确认目标和子目标。
 
 ```sh
 opkg print-architecture
@@ -18,7 +36,24 @@ uname -m
 cat /etc/openwrt_release
 ```
 
-## x86_64
+### 使用已有 SDK
+
+只需复制 `ps5-manage-full/`，其中 `luci/` 包含管理界面和访问权限文件。旧 SDK 请先把已有的 `package/luci-app-ps5-manage/` 和旧的 `package/ps5-manage-full/` 移出构建树，保留自定义改动的备份。
+
+在已配置好 packages 和 LuCI feeds 的 SDK 上构建时，从本项目根目录运行以下命令。把 `SDK_DIR` 换成实际路径，先保存自己的 SDK 配置。
+
+```sh
+SDK_DIR=/path/to/openwrt-sdk
+[ -s ps5-manage-full/src/UPSTREAM ] || ./prepare.sh
+cp -R ps5-manage-full "$SDK_DIR/package/"
+make -C "$SDK_DIR" defconfig
+make -C "$SDK_DIR" package/ps5-manage-full/compile V=s
+find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.0-r1_all.ipk'
+```
+
+SDK 可能联网下载依赖。使用下方 Docker 入口时，代码会自动挂载。旧双包容器需要重新执行 `create` 和 `init` 更新挂载，同名 SDK 卷会保留。更换目标时请在创建容器前设置 `OPENWRT_SDK_IMAGE`。
+
+### Docker SDK 构建 x86_64
 
 ```sh
 ./sdk-container.sh create
@@ -29,7 +64,7 @@ cat /etc/openwrt_release
 持久容器名 `openwrt-sdk-2410`，卷名 `openwrt-sdk-builder`；
 可用 `SDK_CONTAINER_NAME` / `SDK_VOLUME` / `OPENWRT_SDK_IMAGE` 覆盖。
 
-## aarch64（N1）
+### Docker SDK 构建 aarch64（N1）
 
 ```sh
 ./build-arm64.sh create
@@ -46,24 +81,17 @@ cat /etc/openwrt_release
 如果设备的子目标不同：
 
 ```sh
-OPENWRT_SDK_IMAGE=openwrt/sdk:rockchip-armv8-24.10.5 ./build-arm64.sh build
+OPENWRT_SDK_IMAGE=openwrt/sdk:rockchip-armv8-24.10.5 ./build-arm64.sh create
 ```
 
 SDK 镜像本身以 `linux/amd64` 运行，为目标交叉编译；
 不要把 `--platform` 改成 arm64。
 
-## 只编 LuCI 包
-
-```sh
-./luci-app-ps5-manage/build-ipk.sh
-```
-
-不需要 SDK，直接产出 `out/luci-app-ps5-manage_0.1.0-r1_all.ipk`。
-
 ## 自建 opkg 仓库
 
 ```sh
-mkdir -p repo && cp out/*.ipk repo/
+mkdir -p repo
+cp out/ps5-manage-full_0.3.0-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
@@ -73,31 +101,14 @@ gzip -k repo/Packages
 ```sh
 echo 'src/gz ps5-manage https://your.domain/ps5-manage' >> /etc/opkg/customfeeds.conf
 opkg update
-opkg install luci-app-ps5-manage
+opkg install ps5-manage-full
 ```
 
-## 构建产物
-
-- `ps5-manage-full_<ver>_<arch>.ipk` —— 后端，按目标架构编译；
-- `luci-app-ps5-manage_<ver>_<arch>.ipk` —— LuCI 页面，通常是 `all`。
-
-安装顺序：先后端，再 LuCI 包，然后：
-
-```sh
-/etc/init.d/ps5-manage enable
-/etc/init.d/ps5-manage start
-```
+发布前按目标系统的 opkg 配置签名索引并分发验证公钥。重新打包时同步更新索引并确保目录中只有要发布的版本。
 
 ## 排错
 
-- **`No rule to make target 'package/luci-app-ps5-manage/compile'`**：
-  用 `./luci-app-ps5-manage/build-ipk.sh` 单独编 LuCI 包（不依赖 SDK 的
-  feed 布局），或把包放到 `feeds/luci/applications` 后执行
-  `./scripts/feeds install -a`。
-- **编 `python3-cryptography` 时出现 Rust / LLVM 错误**：
-  改为从目标 feed 安装 `python3-cryptography`，不要自己编。
-- **检查更新 SSL 错误**：路由器不能直连 GitHub；给 `ps5-manage` 服务设置
-  `HTTPS_PROXY` 后重启。
-- **`fw3` / `iptables` 与 `fw4` / `nftables`**：`ps5-manage-full` 自带
-  firewall include；`fw3` 下用 `iptables`，`fw4` 下用 `nft`。
-  确认对应工具已安装。
+- SDK 找不到 LuCI 依赖时，检查 LuCI feed 和 SDK 目录中是否存在 `package/ps5-manage-full/luci/`。
+- 缺少 `python3-cryptography` 时先确认设备和软件源对应，避免跳过依赖检查。
+- 路由器上的更新检查失败时，先检查系统时间、CA 证书和 DNS，再在「设置与自检」中检测出站代理。
+- `ps5-manage-doctor` 会报告监听地址、端口和服务状态。策略使用 fw4 环境下的独立 nftables 表 `inet ps5guard`，支持没有 JSON 输出的 nft。

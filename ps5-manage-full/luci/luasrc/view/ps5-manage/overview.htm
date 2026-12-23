@@ -1,0 +1,107 @@
+<%+header%>
+<h2 name="content">PS5 Manage</h2>
+<div class="cbi-map-descr">查看本机服务、PS5 访问策略和存档备份状态。</div>
+<div class="cbi-section">
+	<h3>服务概览</h3>
+	<p id="summary-message" role="status">正在连接服务…</p>
+	<table class="table" id="summary-services"></table>
+	<p>
+		<button class="cbi-button" id="summary-refresh">刷新</button>
+		<label>自动刷新
+			<select id="summary-interval">
+				<option value="0">关闭</option>
+				<option value="5">5 秒</option>
+				<option value="10">10 秒</option>
+				<option value="30" selected>30 秒</option>
+				<option value="60">60 秒</option>
+			</select>
+		</label>
+		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/network")%>">网络与端口</a>
+		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/settings")%>">设置与自检</a>
+		<a class="cbi-button" id="summary-admin" hidden rel="noopener" target="_blank">后端管理页</a>
+	</p>
+</div>
+<div class="cbi-section">
+	<h3>存储与备份</h3>
+	<p id="summary-backup"></p>
+	<p>
+		<a class="cbi-button cbi-button-apply" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/advanced")%>#nas">NAS 文件</a>
+		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/advanced")%>#library">游戏库</a>
+		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/advanced")%>#saves">存档与自动备份</a>
+	</p>
+</div>
+<div class="cbi-section">
+	<h3>主机与网络</h3>
+	<% for _, link in ipairs({{"ps5", "PS5 主机"}, {"policy", "访问策略"}, {"activity", "网络活动"}, {"repo", "插件仓库"}, {"manual", "用户手册"}}) do %>
+		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage", link[1])%>"><%=link[2]%></a>
+	<% end %>
+</div>
+<%+ps5-manage/common%>
+<script>
+(function () {
+	const $ = id => document.getElementById('summary-' + id);
+	const API = window.PS5API;
+	function row(key, value) {
+		const tr = $('services').insertRow();
+		tr.insertCell().textContent = key;
+		tr.insertCell().textContent = value == null ? '—' : value;
+	}
+	function unit(info) {
+		return ({ active: '运行中', inactive: '已停止' })[info && info.state] || '未知';
+	}
+	async function refresh() {
+		if (document.hidden || $('refresh').disabled) return;
+		$('refresh').disabled = true;
+		try {
+			const [data, ver, saves] = await Promise.all([
+				API.get('/api/state'), API.get('/api/version').catch(() => ({})),
+				API.get('/api/saves/auto').catch(() => null)
+			]);
+			const st = data.status, svc = data.service, ports = svc.ports;
+			$('services').textContent = '';
+			row('上游版本', ver.version);
+			row('本机地址', st.host_ip + ' · ' + st.interface);
+			row('运行时间', Math.floor(st.uptime / 3600) + ' 小时 ' + Math.floor(st.uptime / 60) % 60 + ' 分钟');
+			row('策略 DNS', (st.dns === 'running' ? '运行中' : st.dns) + ' · ' + ports.dns);
+			row('PS5 IPv4 访问策略', st.gateway !== 'active' ? '异常' : (svc.ps5_ip ? svc.ps5_ip + ' · 已启用' : '未指定主机'));
+			row('用户手册', unit(svc.units.host) + ' · ' + ports.https);
+			row('插件仓库', unit(svc.units.repo) + ' · ' + ports.repo);
+			$('admin').href = 'https://' + st.host_ip + ':' + ports.admin + '/';
+			$('admin').hidden = false;
+			$('message').textContent = st.gateway_error || (data.firewall && data.firewall.error) || (!svc.ps5_ip ?
+				'请在「网络与端口」填写 PS5 的固定 IPv4 地址来启用访问策略。' :
+				'上次刷新 ' + new Date().toLocaleTimeString());
+			const auto = saves && (saves.auto_status || saves);
+			$('backup').textContent = !auto ? '暂时无法读取自动备份状态' :
+				(auto.enabled ? '自动备份已开启，待备份 ' + (auto.pending || 0) + ' 个游戏' +
+					(auto.next_run ? '，下次定时备份 ' + new Date(auto.next_run * 1000).toLocaleString() : '') :
+					'自动备份未开启');
+		} catch (e) {
+			$('message').textContent = (e.error || e.message || '连接失败') + '。可在「网络与端口」检查配置。';
+			$('admin').hidden = true;
+			$('services').textContent = '';
+			$('backup').textContent = '';
+		} finally { $('refresh').disabled = false; }
+	}
+	$('refresh').onclick = refresh;
+	const key = 'ps5-manage.overview.interval';
+	const interval = $('interval');
+	let timer;
+	function schedule() {
+		clearInterval(timer);
+		const seconds = Number(interval.value);
+		if (seconds) timer = setInterval(refresh, seconds * 1000);
+	}
+	try {
+		const saved = localStorage.getItem(key);
+		if (['0', '5', '10', '30', '60'].includes(saved)) interval.value = saved;
+	} catch (_) {}
+	interval.onchange = function () {
+		try { localStorage.setItem(key, interval.value); } catch (_) {}
+		schedule();
+	};
+	schedule();
+	refresh();
+})();
+</script>
+<%+footer%>
