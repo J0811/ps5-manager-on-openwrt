@@ -1,6 +1,21 @@
-> [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+<div align="center">
 
-# PS5 Manage for OpenWrt / LuCI（中文）
+<img src="docs/icon/icon.png" alt="ps5-manager-on-openwrt" width="160" />
+
+# PS5 Manage for OpenWrt / LuCI
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+
+一个可运行在 OpenWrt 上的 [PS5 管家 (PS5 Manage)](https://github.com/wujiezero/ps5-manage) 客户端
+
+[![License](https://img.shields.io/github/license/J0811/ps5-manager-on-openwrt?style=flat-square&color=brightgreen)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![Downloads](https://img.shields.io/github/downloads/J0811/ps5-manager-on-openwrt/total?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10.x-00B5E2?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
+
+</div>
+
+## 简介
 
 在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.0-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 

@@ -1,6 +1,21 @@
-> [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+<div align="center">
 
-# PS5 Manage for OpenWrt / LuCI（日本語）
+<img src="docs/icon/icon.png" alt="ps5-manager-on-openwrt" width="160" />
+
+# PS5 Manage for OpenWrt / LuCI
+
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+
+OpenWrt 向けの [PS5 Manage](https://github.com/wujiezero/ps5-manage) クライアント
+
+[![License](https://img.shields.io/github/license/J0811/ps5-manager-on-openwrt?style=flat-square&color=brightgreen)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![Downloads](https://img.shields.io/github/downloads/J0811/ps5-manager-on-openwrt/total?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10.x-00B5E2?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
+
+</div>
+
+## はじめに
 
 LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.0-r1** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
 
