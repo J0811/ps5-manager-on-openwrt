@@ -15,6 +15,10 @@ license terms remain with the upstream authors. This repository only adds:
 - a same-origin LuCI API bridge,
 - build scripts, SDK wrappers and documentation.
 
+The MIT license in `LICENSE` applies to this repository's OpenWrt/LuCI
+integration and packaging code. See `NOTICE.md` for third-party components
+and their licenses.
+
 If the upstream project publishes a license, that license applies to the
 upstream-derived parts and prevails over this repository's MIT license for
 those parts. If no license is declared upstream, do not redistribute the
@@ -25,7 +29,9 @@ upstream-derived code without the upstream author's permission.
 本项目是 **wujiezero/ps5-manage** 的 OpenWrt/LuCI 集成与打包层，不是上游官方项目。
 后端服务、原始 Web UI、载荷协议与域名/策略数据来自上游，版权与许可归上游作者所有。
 本仓库新增的是 OpenWrt 打包、原生 Lua LuCI 页面、同源 API 桥、构建脚本与文档。
-如果上游后续声明许可证，以上游许可证为准。
+
+`LICENSE` 中的 MIT 许可证适用于本仓库的 OpenWrt/LuCI 集成和打包代码。
+源自上游的部分遵循上游项目的许可条款。第三方组件及其许可证见 `NOTICE.md`。
 
 ---
 
@@ -33,4 +39,8 @@ upstream-derived code without the upstream author's permission.
 上流の公式プロジェクトではありません。バックエンド、元の Web UI、ペイロードプロトコル、
 ドメイン/ポリシーデータは上流に由来し、著作権とライセンスは上流作者に帰属します。
 本リポジトリが追加するのは OpenWrt パッケージ、Lua LuCI ページ、同一オリジン API ブリッジ、
-ビルドスクリプト、ドキュメントです。上流がライセンスを明示した場合はそれが優先します。
+ビルドスクリプト、ドキュメントです。
+
+`LICENSE` に記載の MIT ライセンスは、本リポジトリの OpenWrt/LuCI の統合と
+パッケージ化のためのコードに適用されます。上流由来の部分には上流のライセンスが適用されます。
+第三者のコンポーネントと各ライセンスについては `NOTICE.md` を参照してください。
