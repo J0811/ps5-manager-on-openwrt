@@ -1,8 +1,21 @@
-> [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+<div align="center">
 
-# PS5 Manage for OpenWrt / LuCI（中文）
+<img src="https://raw.githubusercontent.com/J0811/ps5-manager-on-openwrt/main/docs/icon/icon.png" alt="ps5-manager-on-openwrt" width="160" />
 
+#  PS5 Manage for OpenWrt / LuCI
 
+ [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+
+一个可运行在 OpenWrt 上的 [PS5管家  (PS5 Manage)](https://github.com/wujiezero/ps5-manage) 客户端
+
+[![License](https://img.shields.io/github/license/J0811/ps5-manager-on-openwrt?style=flat-square&color=brightgreen)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/J0811/ps5-manager-on-openwrt?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![Downloads](https://img.shields.io/github/downloads/J0811/ps5-manager-on-openwrt/total?style=flat-square)](https://github.com/J0811/ps5-manager-on-openwrt/releases)
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-18.06%2B-00B5E2?style=flat-square&logo=openwrt&logoColor=white)](https://openwrt.org/)
+
+</div>
+
+## 简介
 
 让 OpenWrt 路由器作为 PS5 的网络侧路由：策略 DNS、网关隔离、插件仓库、
 PS5 文件/NAS/游戏库/金手指/存档管理，全部在原生 Lua LuCI 页面里完成，
