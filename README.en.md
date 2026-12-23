@@ -23,13 +23,15 @@ Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.
 
 The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables-nojson`. Allow space for Python, logs and the repository.
 
-Run the following from the project root on Linux or macOS with Python 3.9 or later. The prepared source archive builds offline. The first build from a Git checkout also needs Git, curl and pip to fetch upstream sources and dependencies. See the [build guide](docs/BUILD.en.md) for SDK and feed options.
+**Download a test build.** Sign in to GitHub, open the latest successful [beta run](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) and download one IPK under **Artifacts**. The `arm64-` and `x86_64-` prefixes identify the build runners. Each package uses `Architecture: all` and includes both the backend and LuCI. The run summary lists the SHA-256 checksums.
+
+**Build locally.** Run the following from the project root on Linux or macOS with Python 3.9 or later. The prepared source archive builds offline. The first build from a Git checkout also needs Git, curl and pip to fetch upstream sources and dependencies. See the [build guide](docs/BUILD.en.md) for SDK and feed options.
 
 ```sh
 ./build-ipk.sh
 ```
 
-Copy the single output file `out/ps5-manage-full_0.3.0-r1_all.ipk` to `/tmp/` on the router. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.0-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 
@@ -45,7 +47,7 @@ fi
 
 ```sh
 opkg update
-opkg install /tmp/ps5-manage-full_0.3.0-r1_all.ipk
+opkg install /tmp/ps5-manage-full.ipk
 ```
 
 In LuCI open **Services → PS5 Manage → 网络与端口**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. The default ports are 8443 for administration, 5353 for DNS, 8080 for the repository and 9443 for the guide.

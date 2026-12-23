@@ -1,0 +1,49 @@
+"""Check the packaged OpenWrt files without installing or executing them."""
+import io
+import sys
+import tarfile
+from email.parser import BytesHeaderParser
+from pathlib import Path
+
+
+def inner(package, name):
+    content = package.extractfile(f"./{name}.tar.gz").read()
+    return tarfile.open(fileobj=io.BytesIO(content), mode="r:gz")
+
+
+def check(path):
+    with tarfile.open(path, "r:gz") as package:
+        if package.extractfile("./debian-binary").read() != b"2.0\n":
+            raise ValueError("Invalid IPK format")
+        with inner(package, "control") as control:
+            meta = BytesHeaderParser().parsebytes(control.extractfile("./control").read())
+            if meta["Package"] != "ps5-manage-full" or meta["Architecture"] != "all":
+                raise ValueError("Expected the architecture-independent ps5-manage-full IPK")
+            if not meta["Version"] or path.name != f"ps5-manage-full_{meta['Version']}_all.ipk":
+                raise ValueError("IPK filename and control metadata disagree")
+
+        with inner(package, "data") as data:
+            for name in (
+                "./etc/init.d/ps5-manage",
+                "./usr/lib/ps5-manage/server/server.py",
+                "./usr/lib/ps5-manage/web/index.html",
+                "./usr/lib/lua/luci/controller/ps5manage.lua",
+                "./usr/lib/lua/luci/view/ps5-manage/overview.htm",
+                "./www/luci-static/resources/ps5-manage/api.js",
+                "./usr/share/rpcd/acl.d/luci-app-ps5-manage.json",
+            ):
+                member = data.getmember(name)
+                if not member.isfile() or not member.size:
+                    raise ValueError(f"Missing or empty file: {name}")
+            if not data.getmember("./etc/init.d/ps5-manage").mode & 0o111:
+                raise ValueError("Service init script is not executable")
+            for member in data:
+                if member.isfile() and data.extractfile(member).read(4) == b"\x7fELF":
+                    raise ValueError(f"Unexpected native binary in all IPK: {member.name}")
+    print(f"Verified {path.name}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file():
+        sys.exit("Expected exactly one IPK")
+    check(Path(sys.argv[1]))

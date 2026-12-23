@@ -23,13 +23,15 @@ LuCI から PS5、NAS、セーブデータ、アクセス制御を管理でき�
 
 対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables-nojson` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
 
-macOS または Linux で Python 3.9 以降を用意し、プロジェクトのルートから実行します。準備済みのソースアーカイブならオフラインでビルドできます。Git から取得した場合は初回のダウンロードに Git、curl、pip も必要です。SDK やフィードの詳細は[ビルドガイド](docs/BUILD.ja.md)にあります。
+**テスト用 IPK のダウンロード**。GitHub にログインし、[beta の実行履歴](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)から直近の成功した実行を開きます。**Artifacts** で IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。SHA-256 は実行の概要で確認できます。
+
+**ローカルビルド**。macOS または Linux で Python 3.9 以降を用意し、プロジェクトのルートから実行します。準備済みのソースアーカイブならオフラインでビルドできます。Git から取得した場合は初回のダウンロードに Git、curl、pip も必要です。SDK やフィードの詳細は[ビルドガイド](docs/BUILD.ja.md)にあります。
 
 ```sh
 ./build-ipk.sh
 ```
 
-生成されるファイルは `out/ps5-manage-full_0.3.0-r1_all.ipk` の 1 つです。この IPK をルーターの `/tmp/` にコピーし、以降のコマンドはルーター上で root として実行します。
+ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.0-r1_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
 
 ### 旧版から更新する場合の準備
 
@@ -45,7 +47,7 @@ fi
 
 ```sh
 opkg update
-opkg install /tmp/ps5-manage-full_0.3.0-r1_all.ipk
+opkg install /tmp/ps5-manage-full.ipk
 ```
 
 LuCI の **サービス → PS5 Manage → 网络与端口** を開きます。ルーターのアドレス、サブネット、デバイスが空欄の場合、論理インターフェース `lan` の値を自動取得します。既定ポートは管理画面 8443、DNS 5353、リポジトリ 8080、ガイド 9443 です。

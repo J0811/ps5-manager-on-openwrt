@@ -25,13 +25,15 @@
 
 ### 准备安装包
 
-已有 IPK 可直接上传。使用预置源码包时，在 macOS 或 Linux 上解压，进入包含 `build-ipk.sh` 的目录，用 Python 3.9 或更新版本离线打包。从 Git 仓库首次构建还需要 Git、curl 和 pip 来准备上游源码。
+**下载测试包**。登录 GitHub，打开 [beta 构建记录](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)，选择最近一次成功的构建，在 **Artifacts** 中下载 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构。两个包都标记为 `Architecture: all`，均包含后端和 LuCI，只需安装一个。构建摘要中可核对 SHA-256。
+
+**自行打包**。使用预置源码包时，在 macOS 或 Linux 上解压，进入包含 `build-ipk.sh` 的目录，用 Python 3.9 或更新版本离线打包。从 Git 仓库首次构建还需要 Git、curl 和 pip 来准备上游源码。
 
 ```sh
 sh ./build-ipk.sh
 ```
 
-把 `out/ps5-manage-full_0.3.0-r1_all.ipk` 复制到路由器 `/tmp/`。以下命令均在路由器上以 root 身份执行。
+将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.0-r1_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
 
 ### 从旧版升级
 
@@ -51,7 +53,7 @@ fi
 
 ```sh
 opkg update
-opkg install /tmp/ps5-manage-full_0.3.0-r1_all.ipk
+opkg install /tmp/ps5-manage-full.ipk
 ps5-manage-doctor
 ```
 

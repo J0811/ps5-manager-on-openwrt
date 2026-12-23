@@ -1,0 +1,74 @@
+name: Build beta IPKs
+
+on:
+  push:
+    branches: [beta]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            machine: aarch64
+            runner: ubuntu-24.04-arm
+          - arch: x86_64
+            machine: x86_64
+            runner: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Build and validate one combined IPK
+        id: package
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -m)" = "$MACHINE"
+          ./build-ipk.sh
+          cd out
+          set -- *.ipk
+          python3 ../.github/scripts/check-ipk.py "$@"
+
+          # Keep opkg's Architecture: all. The prefix identifies the native runner.
+          file="$ARCH-$1"
+          mv "$1" "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Upload IPK directly
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: out/${{ steps.package.outputs.file }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Show download and SHA-256
+        shell: bash
+        env:
+          FILE: ${{ steps.package.outputs.file }}
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          cd out
+          {
+            printf '### [%s](%s)\n\n' "$FILE" "$URL"
+            printf 'SHA-256: `%s`\n' "$(sha256sum "$FILE" | cut -d ' ' -f 1)"
+          } >> "$GITHUB_STEP_SUMMARY"
