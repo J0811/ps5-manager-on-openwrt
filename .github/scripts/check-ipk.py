@@ -21,6 +21,9 @@ def check(path):
                 raise ValueError("Expected the architecture-independent ps5-manage-full IPK")
             if not meta["Version"] or path.name != f"ps5-manage-full_{meta['Version']}_all.ipk":
                 raise ValueError("IPK filename and control metadata disagree")
+            deps = {name.strip() for name in meta["Depends"].split(",")}
+            if "nftables" not in deps or deps.intersection({"nftables-json", "nftables-nojson"}):
+                raise ValueError("Depend on the virtual nftables package to preserve the installed variant")
 
         with inner(package, "data") as data:
             for name in (

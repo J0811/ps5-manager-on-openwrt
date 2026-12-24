@@ -21,7 +21,7 @@
 
 ## 快速安装
 
-目标环境为 OpenWrt 24.10.x、opkg、fw4 和带 Lua 兼容层的 LuCI。请确认软件源有对应架构的 Python 3.11 或更新版本、`python3-cryptography`、`python3-sqlite3`、`python3-openssl` 和 `nftables-nojson` 等依赖。预留 Python 运行环境和后续日志、仓库所需的存储空间。
+目标环境为 OpenWrt 24.10.x、opkg、fw4 和带 Lua 兼容层的 LuCI。请确认软件源有对应架构的 Python 3.11 或更新版本、`python3-cryptography`、`python3-sqlite3`、`python3-openssl` 和 `nftables` 等依赖。预留 Python 运行环境和后续日志、仓库所需的存储空间。
 
 ### 准备安装包
 

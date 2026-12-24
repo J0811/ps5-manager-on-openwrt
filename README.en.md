@@ -21,7 +21,7 @@ Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.
 
 ## Build and install
 
-The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables-nojson`. Allow space for Python, logs and the repository.
+The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables`. Allow space for Python, logs and the repository.
 
 **Download a test build.** Open [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases), find the newest **Pre-release** and download one IPK under **Assets**. The `arm64-` and `x86_64-` prefixes identify the build runners. Both packages use `Architecture: all` and include the backend and LuCI. Verify the download against `SHA256SUMS` from the same release.
 

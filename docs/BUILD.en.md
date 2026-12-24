@@ -36,6 +36,8 @@ The full tests install the IPK and its dependencies with opkg, check service sta
 
 Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
+The upgrade fixture uses the pinned v0.3.1-beta.3 package. Its hard dependency on `nftables-nojson` conflicts with stock fw4. After verifying SHA-256, the test changes only this dependency to `nftables` in a temporary copy of the old package. Its payload and scripts are unchanged. Fresh installation and upgrade both use the original candidate IPK. Publication checks its digest against all four required results.
+
 ## Tracking upstream releases
 
 ```sh

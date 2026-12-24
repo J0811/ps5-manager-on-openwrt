@@ -18,7 +18,7 @@ define Package/ps5-manage-full
   # The target feed supplies cryptography, without building Rust in the SDK.
   EXTRA_DEPENDS:=python3-cryptography
   DEPENDS:=+python3 +python3-sqlite3 +python3-openssl \
-           +nftables-nojson +conntrack +openssl-util +curl +ca-bundle \
+           +nftables +conntrack +openssl-util +curl +ca-bundle \
            +luci-compat +luci-lua-runtime +luci-lib-nixio +luci-lib-jsonc
 endef
 

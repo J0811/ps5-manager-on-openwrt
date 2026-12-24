@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,34 @@ def fetch(path, url, expected):
     if digest(path) != expected:
         raise ValueError(f'Incorrect SHA-256 for {path.name}')
     return path
+
+
+def upgrade_fixture(original, target):
+    """Install the r1 payload on stock fw4 without replacing its nftables-json."""
+    # The published r1 hard-depends on the conflicting nftables-nojson variant.
+    # Adapt only that dependency in a temporary copy of the pinned OLD package.
+    # Never alter the candidate or the old data.tar.gz and lifecycle scripts.
+    def replace(archive, member, change):
+        result = io.BytesIO()
+        with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as src, \
+                tarfile.open(fileobj=result, mode='w:gz', format=tarfile.GNU_FORMAT) as dst:
+            src.getmember(member)
+            for item in src:
+                data = src.extractfile(item).read()
+                if item.name == member:
+                    data = change(data)
+                    item.size = len(data)
+                dst.addfile(item, io.BytesIO(data))
+        return result.getvalue()
+
+    def dependency(control):
+        if control.count(b', nftables-nojson,') != 1:
+            raise ValueError('Unexpected baseline metadata')
+        return control.replace(b', nftables-nojson,', b', nftables,')
+
+    print('Upgrade fixture only: r1 dependency nftables-nojson -> nftables')
+    target.write_bytes(replace(original.read_bytes(), './control.tar.gz',
+                               lambda control: replace(control, './control', dependency)))
 
 
 def run_console(cmd, arguments):
@@ -111,8 +140,9 @@ def test(args, work):
             arguments += ' ' + match[1]
             payload.add(args.package, arcname='candidate.ipk')
             baseline_url = BASELINE.format(arch=args.arch)
-            payload.add(fetch(cache / baseline_url.rsplit('/', 1)[1], baseline_url, BASELINE_SHA256),
-                        arcname='baseline.ipk')
+            original = fetch(cache / baseline_url.rsplit('/', 1)[1], baseline_url, BASELINE_SHA256)
+            upgrade_fixture(original, work / 'baseline.ipk')
+            payload.add(work / 'baseline.ipk', arcname='baseline.ipk')
             payload.add(HERE / 'openwrt-luci.py', arcname='openwrt-luci.py')
     cmd = [f'qemu-system-{cpu}', '-machine', 'virt' if arm else 'pc',
            '-cpu', 'cortex-a57' if arm else 'max', '-m', '1024', '-smp', '2',
@@ -120,8 +150,11 @@ def test(args, work):
            '-kernel', str(images['kernel.bin']), '-append', f'root=/dev/vda rootwait rw console={tty},115200 loglevel=4',
            '-drive', f'if=virtio,format=raw,file={disk}',
            '-drive', f'if=virtio,format=raw,readonly=on,file={drive}',
-           '-nic', 'user,model=virtio-net-pci,net=192.168.1.0/24,restrict=on',
-           '-nic', 'user,model=virtio-net-pci']
+           # Direct kernel boot needs no PXE ROM (absent on minimal ARM runners).
+           '-netdev', 'user,id=lan,net=192.168.1.0/24,restrict=on',
+           '-device', 'virtio-net-pci,netdev=lan,romfile=',
+           '-netdev', 'user,id=wan',
+           '-device', 'virtio-net-pci,netdev=wan,romfile=']
     run_console(cmd, arguments)
 
 

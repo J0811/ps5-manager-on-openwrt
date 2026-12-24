@@ -21,7 +21,7 @@ LuCI から PS5、NAS、セーブデータ、アクセス制御を管理でき�
 
 ## ビルドとインストール
 
-対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables-nojson` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
+対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
 
 **テスト用 IPK のダウンロード**。[Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases) で最新の **Pre-release** を開き、**Assets** から IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。同じリリースの `SHA256SUMS` でファイルを検証できます。
 
