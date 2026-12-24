@@ -12,6 +12,18 @@
 
 <div id="settings-app">
 	<div class="cbi-section">
+		<h3>本地环境诊断</h3>
+		<div class="ps5-actions">
+			<button type="button" class="cbi-button" id="diag-refresh" disabled>重新检测</button>
+			<span id="diag-status" class="ps5-detail" role="status">正在加载诊断脚本，若长时间无响应请强制刷新页面。</span>
+		</div>
+		<details id="diag-details">
+			<summary>查看运行环境和连接状态</summary>
+			<table class="table" id="diag-table"></table>
+		</details>
+	</div>
+
+	<div class="cbi-section">
 		<h3>服务状态</h3>
 		<table class="table" id="set-status"></table>
 	</div>
@@ -69,7 +81,7 @@
 
 	<div class="cbi-section">
 		<h3>上游版本</h3>
-		<p>这里只检查上游版本。升级时请通过 OpenWrt 软件包管理器安装配套的后端和 LuCI 软件包。</p>
+		<p>这里只检查上游版本。升级时请通过 OpenWrt 软件包管理器更新 ps5-manage-full 单包。</p>
 		<p id="set-update-proxy" class="ps5-detail"></p>
 		<div class="ps5-actions">
 			<button class="cbi-button" id="set-update-check" disabled>检查服务版本</button>
@@ -118,6 +130,7 @@
 </div>
 
 <%+ps5-manage/common%>
+<script src="<%=resource%>/ps5-manage/diagnostics.js?v=@PS5_VERSION@"></script>
 <script src="<%=resource%>/ps5-manage/proxy.js?v=@PS5_VERSION@"></script>
 <script>
 (function () {

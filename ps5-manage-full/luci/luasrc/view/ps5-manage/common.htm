@@ -1,5 +1,6 @@
 <script>
 window.PS5_API_URL = '<%=luci.dispatcher.build_url("admin/services/ps5-manage/api")%>';
+window.PS5_DIAGNOSTICS_URL = '<%=luci.dispatcher.build_url("admin/services/ps5-manage/diagnostics")%>';
 window.PS5_CSRF = '<%=luci.dispatcher.context.authtoken or luci.dispatcher.context.csrf_token or ""%>';
 </script>
 <script src="<%=resource%>/ps5-manage/api.js?v=@PS5_VERSION@"></script>

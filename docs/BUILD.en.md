@@ -10,9 +10,21 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.0-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.1-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
+
+## LuCI compatibility tests
+
+Run these checks from the repository root with Lua 5.1 and Node.js 18 or later. They load the project controller, simulate classic LuCI coroutines and the ucode HTTP adapter, and exercise success and failure on both browser diagnostic requests.
+
+```sh
+lua5.1 tests/luci_bridge.lua legacy
+lua5.1 tests/luci_bridge.lua ucode
+node tests/luci_diagnostics.js
+```
+
+On a push to `beta`, GitHub Actions requires syntax and compatibility checks to pass before it builds and validates both IPKs. On the target firmware, also verify authenticated reads, self-check submission, independent diagnostics during an outage and recovery.
 
 ## Tracking upstream releases
 
@@ -90,7 +102,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.0-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.1-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

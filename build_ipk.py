@@ -90,6 +90,10 @@ def package_files(source, install, version):
             raise ValueError(f'Unsupported install rule: {line}')
     required = {'usr/lib/ps5-manage/server/server.py', 'usr/lib/ps5-manage/UPSTREAM',
                 'usr/lib/lua/luci/controller/ps5manage.lua', 'usr/lib/lua/luci/model/cbi/ps5manage.lua',
+                'usr/lib/lua/luci/ps5manage/compat.lua', 'usr/lib/lua/luci/ps5manage/bridge.lua',
+                'usr/lib/lua/luci/ps5manage/diagnostics.lua',
+                'usr/lib/lua/luci/view/ps5-manage/settings.htm',
+                'www/luci-static/resources/ps5-manage/diagnostics.js',
                 'usr/lib/lua/luci/view/ps5-manage/overview.htm',
                 'www/luci-static/resources/ps5-manage/api.js',
                 'usr/share/rpcd/acl.d/luci-app-ps5-manage.json'}

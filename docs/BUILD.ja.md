@@ -10,9 +10,21 @@ macOS または Linux に Git、curl、Python 3.9 以降、pip を用意し、�
 ./build-ipk.sh
 ```
 
-生成されるファイルは `out/ps5-manage-full_0.3.0-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
+生成されるファイルは `out/ps5-manage-full_0.3.1-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
 
 [インストール手順](../README.ja.md#ビルドとインストール)も参照してください。更新時は[最初にバックアップを取り](../README.ja.md#旧版から更新する場合の準備)、`ps5-manage-full` とその設定を残します。旧版の単体 LuCI パッケージがインストールされている場合に限り、新しい IPK をインストールする前に `opkg remove luci-app-ps5-manage` を実行します。
+
+## LuCI 互換性テスト
+
+リポジトリのルートで Lua 5.1 と Node.js 18 以降を使って実行します。実際のコントローラーを読み込み、従来の LuCI のコルーチンと ucode の HTTP インターフェースを模擬します。ブラウザー側では 2 系統の診断リクエストの成功と失敗を確認します。
+
+```sh
+lua5.1 tests/luci_bridge.lua legacy
+lua5.1 tests/luci_bridge.lua ucode
+node tests/luci_diagnostics.js
+```
+
+`beta` へのプッシュ時は、構文と互換性のチェックに合格した後に GitHub Actions が両方の IPK をビルドして検証します。対象の実機でもログイン後の読み取り、セルフチェックの実行、サービス停止中の診断と復旧を確認してください。
 
 ## 上流の更新確認
 
@@ -91,7 +103,7 @@ SDK イメージ自体は `linux/amd64` で動作し、ターゲット向けに�
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.0-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.1-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

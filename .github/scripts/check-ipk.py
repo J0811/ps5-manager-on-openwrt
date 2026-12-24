@@ -28,8 +28,14 @@ def check(path):
                 "./usr/lib/ps5-manage/server/server.py",
                 "./usr/lib/ps5-manage/web/index.html",
                 "./usr/lib/lua/luci/controller/ps5manage.lua",
+                "./usr/lib/lua/luci/ps5manage/compat.lua",
+                "./usr/lib/lua/luci/ps5manage/bridge.lua",
+                "./usr/lib/lua/luci/ps5manage/diagnostics.lua",
+                "./usr/lib/lua/luci/view/ps5-manage/common.htm",
                 "./usr/lib/lua/luci/view/ps5-manage/overview.htm",
+                "./usr/lib/lua/luci/view/ps5-manage/settings.htm",
                 "./www/luci-static/resources/ps5-manage/api.js",
+                "./www/luci-static/resources/ps5-manage/diagnostics.js",
                 "./usr/share/rpcd/acl.d/luci-app-ps5-manage.json",
             ):
                 member = data.getmember(name)

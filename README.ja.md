@@ -17,7 +17,7 @@ OpenWrt 向けの [PS5 Manage](https://github.com/wujiezero/ps5-manage) クラ�
 
 ## はじめに
 
-LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.0-r1** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
+LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.1-r1** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
 
 ## ビルドとインストール
 
@@ -31,7 +31,7 @@ LuCI から PS5、NAS、セーブデータ、アクセス制御を管理でき�
 ./build-ipk.sh
 ```
 
-ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.0-r1_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
+ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.1-r1_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
 
 ### 旧版から更新する場合の準備
 
@@ -72,6 +72,10 @@ cat /etc/ps5-manage/data/initial-password
 - **高级功能** では PS5 がオフラインでも NAS を操作できます。ゲームライブラリのスキャン、セーブの手動・自動バックアップ、世代管理、復元に対応します。WebDAV と FTP に対応し、SMB には Python の `smbc` が必要です。バックアップには書き込み可能な NAS と接続できる PS5 が必要です。
 - **设置与自检** から通知、設定バックアップ、外部接続用の HTTP または SOCKS5 プロキシを設定できます。PS5 や NAS には直接接続します。`ps5-manage-full` を更新すると、サーバー、ガイド、LuCI 画面がまとめて更新されます。
 - アクセス制御、期間を指定した履歴の CSV 出力、診断ログのテキスト出力、リポジトリの更新確認、ファイル単位のロールバックができます。
+
+接続できない場合は **设置与自检 → 本地环境诊断** を開いてください。バックエンドが停止していても、ファームウェア、LuCI の実行環境、サービスの状態を確認できます。ローカルのバックエンドと API ブリッジの診断結果を比較し、E101～E108 の案内に従ってください。`logread | grep -F 'ps5-manage LuCI'` でブリッジのエラーと発生箇所を確認できます。
+
+既存のゲートウェイや OpenClash が PS5 の DNS と経路を管理している場合は、**网络与端口 → PS5 的固定 IPv4 地址**（`ps5_ip`） を空欄にして、DNS とガイドの転送や通信制御の重複を避けてください。診断画面ではルーター上のファイアウォールの実行ファイルと OpenClash の起動スクリプトの有無を確認します。ルールの適用状況は判定できません。
 
 ルーターの診断には `ps5-manage-doctor`、開発環境で上流タグを確認するには `./prepare.sh --check` を使用します。
 

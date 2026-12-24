@@ -8,8 +8,37 @@ permissions:
   contents: read
 
 jobs:
+  compatibility:
+    name: LuCI compatibility (Lua 5.1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lua5.1
+
+      - name: Check LuCI source syntax
+        shell: bash
+        run: |
+          find ps5-manage-full/luci/luasrc -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
+          find ps5-manage-full/luci/htdocs -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Exercise the controller with coroutine and ucode HTTP adapters
+        run: |
+          lua5.1 tests/luci_bridge.lua legacy
+          lua5.1 tests/luci_bridge.lua ucode
+
+      - name: Check that local diagnostics survive bridge failures
+        run: node tests/luci_diagnostics.js
+
   build:
     name: Build and check (${{ matrix.arch }})
+    needs: compatibility
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
@@ -116,7 +145,7 @@ jobs:
           适用于 OpenWrt 24.10.x（opkg）。这是 beta 测试版，升级前请先备份配置。
 
           - 在 Assets 中下载 arm64 或 x86_64 开头的一个 IPK。两个构建均为通用包（Architecture: all），各自包含后端、Web 管理页和 LuCI。
-          - 可用 SHA256SUMS 核对文件。构建已通过自动验包，尚未在路由器实机上验证。
+          - 可用 SHA256SUMS 核对文件。构建已通过 Lua 5.1 控制器模拟测试和自动验包，具体固件兼容性仍需实机验证。
           - [安装和升级说明]($repo/blob/$GITHUB_SHA/README.md) · [构建记录]($repo/actions/runs/$GITHUB_RUN_ID) · [第三方组件]($repo/blob/$GITHUB_SHA/NOTICE.md)
 
           IPK 内含 /usr/lib/ps5-manage/host.py 源码。[构建脚本]($repo/blob/$GITHUB_SHA/prepare.sh) 记录了上游版本和来源。

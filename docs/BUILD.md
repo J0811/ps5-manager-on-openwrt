@@ -10,9 +10,21 @@
 sh ./build-ipk.sh
 ```
 
-唯一产物是 `out/ps5-manage-full_0.3.0-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
+唯一产物是 `out/ps5-manage-full_0.3.1-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
 
 目标机器仍需从 OpenWrt 24.10 软件源安装相应架构的运行依赖。若装过独立的 LuCI 包，请先按[升级步骤](../README.md#从旧版升级)备份，再移除旧的 `luci-app-ps5-manage`，保留 `ps5-manage-full` 和配置。
+
+## LuCI 兼容性测试
+
+在项目根目录使用 Lua 5.1 和 Node.js 18 或更高版本运行以下命令。测试加载项目中的控制器，模拟传统 LuCI 的协程、ucode 的 HTTP 接口，以及浏览器中两条诊断请求的成功和失败。
+
+```sh
+lua5.1 tests/luci_bridge.lua legacy
+lua5.1 tests/luci_bridge.lua ucode
+node tests/luci_diagnostics.js
+```
+
+推送到 `beta` 后，GitHub Actions 先运行语法及兼容性测试，通过后才构建并校验两个 IPK。模拟测试无法覆盖完整固件。实机验收时，请检查登录后的读取、自检提交、停服后的独立诊断及恢复。
 
 ## 跟进上游
 
@@ -48,7 +60,7 @@ SDK_DIR=/path/to/openwrt-sdk
 cp -R ps5-manage-full "$SDK_DIR/package/"
 make -C "$SDK_DIR" defconfig
 make -C "$SDK_DIR" package/ps5-manage-full/compile V=s
-find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.0-r1_all.ipk'
+find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.1-r1_all.ipk'
 ```
 
 SDK 可能联网下载依赖。使用下方 Docker 入口时，代码会自动挂载。旧双包容器需要重新执行 `create` 和 `init` 更新挂载，同名 SDK 卷会保留。更换目标时请在创建容器前设置 `OPENWRT_SDK_IMAGE`。
@@ -91,7 +103,7 @@ SDK 镜像本身以 `linux/amd64` 运行，为目标交叉编译；
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.0-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.1-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

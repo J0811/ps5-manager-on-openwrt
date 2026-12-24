@@ -17,7 +17,7 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.0-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.1-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Build and install
 
@@ -31,7 +31,7 @@ The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Ch
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.0-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.1-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 
@@ -72,6 +72,10 @@ After upgrading from 0.1, review existing UCI values, clear obsolete sample addr
 - **高级功能** provides NAS management with the console offline, PS5 and NAS libraries, manual and automatic save backups, version retention and restore. WebDAV and FTP are supported. SMB requires the optional Python `smbc` module. A writable NAS and reachable console are required for save backups.
 - **设置与自检** manages notifications, configuration backups and outbound HTTP or SOCKS5 proxy settings. PS5 and NAS connections remain direct. Upgrade the server, guide and LuCI interface together through `ps5-manage-full`.
 - Review policy and activity, export history by time range as CSV, download diagnostic logs as text, check repository updates and roll back individual files.
+
+If the connection fails, open **设置与自检 → 本地环境诊断**. Firmware, LuCI and service details remain available when the backend is down. Compare the local backend and API bridge checks and follow the E101–E108 hints. Run `logread | grep -F 'ps5-manage LuCI'` to see bridge errors and the stage where they occurred.
+
+If a gateway or OpenClash already manages the console's DNS and routing, leave `ps5_ip` blank under **网络与端口 → PS5 的固定 IPv4 地址** to avoid duplicate DNS and guide redirects or traffic filtering. Diagnostics only check for local firewall executables and the OpenClash init script. Their presence does not indicate which rules are active.
 
 Run `ps5-manage-doctor` on the router for diagnostics. Developers can compare the pinned revision with upstream tags using `./prepare.sh --check`.
 
