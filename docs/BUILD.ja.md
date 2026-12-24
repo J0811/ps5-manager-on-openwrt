@@ -10,7 +10,7 @@ macOS または Linux に Git、curl、Python 3.9 以降、pip を用意し、�
 ./build-ipk.sh
 ```
 
-生成されるファイルは `out/ps5-manage-full_0.3.1-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
+生成されるファイルは `out/ps5-manage-full_0.3.1-r2_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
 
 [インストール手順](../README.ja.md#ビルドとインストール)も参照してください。更新時は[最初にバックアップを取り](../README.ja.md#旧版から更新する場合の準備)、`ps5-manage-full` とその設定を残します。旧版の単体 LuCI パッケージがインストールされている場合に限り、新しい IPK をインストールする前に `opkg remove luci-app-ps5-manage` を実行します。
 
@@ -24,7 +24,17 @@ lua5.1 tests/luci_bridge.lua ucode
 node tests/luci_diagnostics.js
 ```
 
-`beta` へのプッシュ時は、構文と互換性のチェックに合格した後に GitHub Actions が両方の IPK をビルドして検証します。対象の実機でもログイン後の読み取り、セルフチェックの実行、サービス停止中の診断と復旧を確認してください。
+GitHub Actions は構文チェックと上記の模擬テストを実行し、両方の IPK をビルドして検証します。続いて QEMU で OpenWrt の公式イメージを起動します。各バージョンを x86_64 と ARM64 の両方でテストします。
+
+| OpenWrt | テスト範囲 | 公開条件 |
+|---|---|---|
+| 24.10.5、24.10.8 | IPK の全項目 | 4 通りすべての合格が必須 |
+| 23.05.6 | IPK の全項目 | 参考のみ |
+| 25.12.7 | 起動と APK パッケージマネージャーのみ。IPK の互換性は検証対象外 | 参考のみ |
+
+IPK のテストでは、opkg で本体と依存パッケージをインストールし、サービスの起動を確認します。LuCI にログインして、API の読み取り、セルフチェックの送信、不正な CSRF トークンの拒否を確認します。さらに、メインサービス停止中の独立診断、サービスの復旧、更新時の設定の引き継ぎ、アンインストールを検証します。
+
+プレリリースは `beta` へのプッシュ時に、すべての必須テストに合格した場合のみ自動で公開されます。参考項目の失敗は公開に影響しません。
 
 ## 上流の更新確認
 
@@ -103,7 +113,7 @@ SDK イメージ自体は `linux/amd64` で動作し、ターゲット向けに�
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.1-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.1-r2_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

@@ -17,6 +17,7 @@ local function copcall(fn, ...)
 	while ok and coroutine.status(co) == "suspended" do
 		ok, a, b, c = coroutine.resume(co, coroutine.yield(a, b, c))
 	end
+	if not ok then return false, debug.traceback(co, a) end
 	return ok, a, b, c
 end
 
@@ -135,7 +136,7 @@ local function exchange(opts, expected, error_code)
 	request.reply = opts.reply or ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" ..
 		"Content-Length: " .. #data .. "\r\nSet-Cookie: ignored\r\n\r\n" .. data)
 	local handler = opts.diagnostics and controller.diagnostics or controller.api
-	if legacy then
+	if legacy or opts.ucode_coroutine then
 		local co = coroutine.create(handler)
 		repeat
 			local ok, event, k, v = coroutine.resume(co)
@@ -187,6 +188,8 @@ assert(healthy.components.openclash == "present")
 assert(healthy.capabilities.runtime == (legacy and "Lua" or "ucode + Lua"))
 assert(exchange({diagnostics = true, data = "invalid"}, 200).json.backend.code == "E106")
 exchange({errno = 2}, 502, "E102")
+local stopped = exchange({errno = 2, ucode_coroutine = true}, 502, "E102")
+assert(not stopped.logs:find("traceback") and not stopped.json.error:find("traceback"))
 exchange({errno = 111}, 502, "E103")
 local timeout = exchange({timeout = true, upload = '{"marker":"private-test"}'}, 504, "E104")
 assert(timeout.logs:find("E104") and not timeout.logs:find("private-test", 1, true))

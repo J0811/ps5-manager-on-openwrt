@@ -137,8 +137,10 @@ local function request(req)
 	local ok, result = protect(forward, req, sock)
 	sock:close()
 	if ok then return true, result end
-	if type(result) ~= "string" or not result:match("^E10[1-8]$") then result = "E105" end
-	return false, result
+	-- LuCI's coroutine copcall appends a traceback to the original error.
+	-- Only the exact error code on the first line may leave the bridge.
+	local first = type(result) == "string" and result:match("^[^\r\n]+")
+	return false, first and first:match("^E10[1-8]$") or "E105"
 end
 
 function M.probe()

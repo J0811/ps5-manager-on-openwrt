@@ -17,13 +17,15 @@ OpenWrt 向けの [PS5 Manage](https://github.com/wujiezero/ps5-manage) クラ�
 
 ## はじめに
 
-LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.1-r1** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
+LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.1-r2** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
 
 ## ビルドとインストール
 
 対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables-nojson` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
 
-**テスト用 IPK のダウンロード**。[Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases) で最新の **Pre-release** を開き、**Assets** から IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。同じリリースの `SHA256SUMS` でファイルを検証できます。`beta` にプッシュするたびに、[両アーキテクチャのビルド](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)がチェックに合格するとプレリリースが自動で公開されます。
+**テスト用 IPK のダウンロード**。[Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases) で最新の **Pre-release** を開き、**Assets** から IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。同じリリースの `SHA256SUMS` でファイルを検証できます。
+
+プレリリースの自動公開は `beta` へのプッシュ時に限ります。[GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) で両方の IPK のビルドと検証に成功し、OpenWrt 24.10.5 と 24.10.8 を x86_64 と ARM64 で実行する計 4 通りの QEMU テストにすべて合格すると公開されます。他のバージョンのテスト範囲は[ビルドガイド](docs/BUILD.ja.md#luci-互換性テスト)を参照してください。
 
 **ローカルビルド**。macOS または Linux で Python 3.9 以降を用意し、プロジェクトのルートから実行します。準備済みのソースアーカイブならオフラインでビルドできます。Git から取得した場合は初回のダウンロードに Git、curl、pip も必要です。SDK やフィードの詳細は[ビルドガイド](docs/BUILD.ja.md)にあります。
 
@@ -31,7 +33,7 @@ LuCI から PS5、NAS、セーブデータ、アクセス制御を管理でき�
 ./build-ipk.sh
 ```
 
-ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.1-r1_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
+ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.1-r2_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
 
 ### 旧版から更新する場合の準備
 

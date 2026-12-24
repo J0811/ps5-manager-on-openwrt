@@ -1,0 +1,42 @@
+{
+  "24.10.8": {
+    "x86_64": {
+      "kernel.bin": "75e5ec1a12c6e253173cf51a2ae5ab13380931849ab4588407e72c51cac562f3",
+      "ext4-rootfs.img.gz": "cf39cd1043fbff86ad2936c951fd6afe607437acf3531082cf11b20febc95b03"
+    },
+    "arm64": {
+      "kernel.bin": "ccc97f1598224e73a5f75fb1612c284db037f02fa050d1a18b5b2ee93631e37e",
+      "ext4-rootfs.img.gz": "1d829b6087d561f9e278679a5525ae4fdd68716d8d2a4e1525500b247d99aada"
+    }
+  },
+  "24.10.5": {
+    "x86_64": {
+      "kernel.bin": "2453476e27bcc5716e84ece27630c3e494e3d45a4d3240d55b7c3d630d3289c8",
+      "ext4-rootfs.img.gz": "276facc5a3251940399cab9880305afe62c225825e73e093d8c3df090dd3220b"
+    },
+    "arm64": {
+      "kernel.bin": "c3c7276e8cf3108168323523cc58a0c9656e72f59e0014f440be0ab739efc90b",
+      "ext4-rootfs.img.gz": "455f771b09cbde824fafc1978f3056c21abd1189e9ba1d70d05db1fafe809b8d"
+    }
+  },
+  "23.05.6": {
+    "x86_64": {
+      "kernel.bin": "1e29a64350e357da4b665c249ad13ccfd46c108d41aab2a61a617ee98bb9a853",
+      "ext4-rootfs.img.gz": "34ed161650aca0219dee3a90283f6234e21cbdeb17a4cec66c48d6a0021e26fc"
+    },
+    "arm64": {
+      "kernel.bin": "243159d98fa1b42db9c0b3182386528e3041c41c40066b083f2c1099eca9b358",
+      "ext4-rootfs.img.gz": "b5ed1ac919e4096ef7e688734a9f7cfba38ea2b3c6e6a8fc37303c383b7eea18"
+    }
+  },
+  "25.12.7": {
+    "x86_64": {
+      "kernel.bin": "e8d544aff217850dfefda7eb653ea2840660d89cccabf36bf7100dc6bb98a487",
+      "ext4-rootfs.img.gz": "a10c45f527ec347f9751e997146e539bc8500c4c7adf2cbbb5925332877be9e2"
+    },
+    "arm64": {
+      "kernel.bin": "10380bc7e628ab16c5a946894b42739d8ed00eebdb41b963776e14e689ece711",
+      "ext4-rootfs.img.gz": "fcdb805b1679f9cfaa7924e81ddb50a20d534da76ca8723e26bd670e09ee7277"
+    }
+  }
+}

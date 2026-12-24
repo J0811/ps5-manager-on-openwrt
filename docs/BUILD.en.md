@@ -10,7 +10,7 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.1-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.1-r2_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
 
@@ -24,7 +24,17 @@ lua5.1 tests/luci_bridge.lua ucode
 node tests/luci_diagnostics.js
 ```
 
-On a push to `beta`, GitHub Actions requires syntax and compatibility checks to pass before it builds and validates both IPKs. On the target firmware, also verify authenticated reads, self-check submission, independent diagnostics during an outage and recovery.
+GitHub Actions runs syntax checks and the simulations above before building and validating both IPKs. It then boots official OpenWrt images in QEMU. Each version runs on both x86_64 and ARM64.
+
+| OpenWrt | Test coverage | Release requirement |
+|---|---|---|
+| 24.10.5 and 24.10.8 | Full IPK tests | All four combinations must pass |
+| 23.05.6 | Full IPK tests | Informational |
+| 25.12.7 | Boot and APK package manager checks only. IPK compatibility is untested. | Informational |
+
+The full tests install the IPK and its dependencies with opkg, check service startup, log in to LuCI, query the API, submit a self-check and verify that LuCI rejects invalid CSRF tokens. They check independent diagnostics while the main service is stopped and verify recovery after restarting it. Finally, they verify that an upgrade preserves the configuration and test package removal.
+
+Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
 ## Tracking upstream releases
 
@@ -102,7 +112,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.1-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.1-r2_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

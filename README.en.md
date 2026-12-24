@@ -17,13 +17,15 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.1-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.1-r2** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Build and install
 
 The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables-nojson`. Allow space for Python, logs and the repository.
 
-**Download a test build.** Open [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases), find the newest **Pre-release** and download one IPK under **Assets**. The `arm64-` and `x86_64-` prefixes identify the build runners. Both packages use `Architecture: all` and include the backend and LuCI. Verify the download against `SHA256SUMS` from the same release. Each push to `beta` publishes a pre-release once [both builds](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) pass their checks.
+**Download a test build.** Open [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases), find the newest **Pre-release** and download one IPK under **Assets**. The `arm64-` and `x86_64-` prefixes identify the build runners. Both packages use `Architecture: all` and include the backend and LuCI. Verify the download against `SHA256SUMS` from the same release.
+
+Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) requires both IPKs to build and pass validation, plus four successful QEMU tests covering OpenWrt 24.10.5 and 24.10.8 on x86_64 and ARM64. See the [build guide](docs/BUILD.en.md#luci-compatibility-tests) for coverage of other versions.
 
 **Build locally.** Run the following from the project root on Linux or macOS with Python 3.9 or later. The prepared source archive builds offline. The first build from a Git checkout also needs Git, curl and pip to fetch upstream sources and dependencies. See the [build guide](docs/BUILD.en.md) for SDK and feed options.
 
@@ -31,7 +33,7 @@ The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Ch
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.1-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.1-r2_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 

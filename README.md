@@ -17,7 +17,7 @@
 
 ## 简介
 
-在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.1-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
+在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.1-r2** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 
 ## 快速安装
 
@@ -25,7 +25,9 @@
 
 ### 准备安装包
 
-**下载测试包**。打开 [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases)，选择最新的 **Pre-release**，在 **Assets** 中下载一个以 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构，两个包都标记为 `Architecture: all`，均包含后端和 LuCI。可用同一版本的 `SHA256SUMS` 校验文件。每次推送到 `beta` 后，[两个架构的构建](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta)都通过检查才会自动发布预发布版。
+**下载测试包**。打开 [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases)，选择最新的 **Pre-release**，在 **Assets** 中下载一个以 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构，两个包都标记为 `Architecture: all`，均包含后端和 LuCI。可用同一版本的 `SHA256SUMS` 校验文件。
+
+只有推送到 `beta` 才会触发自动预发布。[GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) 要求两个架构的构建和验包都成功，且 OpenWrt 24.10.5、24.10.8 在 x86_64 和 ARM64 上的四组 QEMU 测试全部通过。其他版本的测试范围见[构建指南](docs/BUILD.md#luci-兼容性测试)。
 
 **自行打包**。使用预置源码包时，在 macOS 或 Linux 上解压，进入包含 `build-ipk.sh` 的目录，用 Python 3.9 或更新版本离线打包。从 Git 仓库首次构建还需要 Git、curl 和 pip 来准备上游源码。
 
@@ -33,7 +35,7 @@
 sh ./build-ipk.sh
 ```
 
-将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.1-r1_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
+将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.1-r2_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
 
 ### 从旧版升级
 
