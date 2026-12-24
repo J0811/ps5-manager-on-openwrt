@@ -2,7 +2,8 @@
 # Runs ONLY in a disposable QEMU guest. The second disk is a read-only tar.
 set -eu
 cd /tmp
-test -f /tmp/openwrt-guest.sh && test -b /dev/vdb
+test -f /tmp/openwrt-guest.sh
+test -b /dev/vdb
 . /etc/openwrt_release
 echo "OpenWrt $DISTRIB_RELEASE $DISTRIB_TARGET $(uname -m)"
 test "$DISTRIB_RELEASE" = "$1"
@@ -20,6 +21,10 @@ stage=boot
 failure() {
 	echo "FAILED at $stage"
 	df -h /
+	opkg list-installed ps5-manage-full
+	ls -l /etc/init.d/ps5-manage /usr/lib/lua/luci/controller/ps5manage.lua /var/run/ps5-manage/luci.sock 2>/dev/null || :
+	nft list tables | grep 'inet ps5guard' || :
+	netstat -lnt | grep -E ':(5353|8080|8443|9443) ' || :
 	# Never dump the root password, config, HTTP bodies or a complete system log.
 	logread | grep -E 'ps5-manage LuCI E10|crash loop|ModuleNotFoundError|ImportError|SyntaxError|Address already in use' | tail -20
 }
@@ -49,13 +54,22 @@ ready() {
 version_is() {
 	opkg list-installed ps5-manage-full | grep -Fx "ps5-manage-full - $1"
 }
+stopped() {
+	test ! -S /var/run/ps5-manage/luci.sock &&
+		! nft list table inet ps5guard >/dev/null 2>&1 &&
+		! netstat -lnt | grep -qE ':(5353|8443) '
+}
+removed() {
+	stopped && ! netstat -lnt | grep -qE ':(8080|9443) '
+}
 remove_package() {
 	opkg remove ps5-manage-full
 	test -z "$(opkg list-installed ps5-manage-full)"
 	test ! -e /usr/lib/lua/luci/controller/ps5manage.lua
 	test ! -e /etc/init.d/ps5-manage
-	test ! -S /var/run/ps5-manage/luci.sock
-	if nft list table inet ps5guard >/dev/null 2>&1; then return 1; fi
+	# procd returns while service processes may still be closing sockets.
+	wait_for removed
+	echo "Package removed, sockets closed and firewall table absent"
 }
 test_luci() {
 	stage="LuCI $1"
@@ -79,6 +93,7 @@ opkg install /tmp/candidate.ipk
 version_is "$4"
 wait_for ready
 echo "Three services and the admin API are ready"
+test_luci fresh
 stage="clean removal"
 remove_package
 
@@ -100,8 +115,7 @@ sleep 11
 test_luci online
 stage="stop service"
 /etc/init.d/ps5-manage stop
-sleep 2
-if nft list table inet ps5guard >/dev/null 2>&1; then exit 1; fi
+wait_for stopped
 test_luci offline
 stage="restart service"
 /etc/init.d/ps5-manage start

@@ -101,6 +101,8 @@ def exercise(client, mode):
     check(services["server"] == "running" and diag["socket"] == "present", "main service or socket")
     check(diag["backend"]["ok"] and diag["backend"]["status"] == 200, "backend version probe")
     check(client.api("version").get("version"), "missing backend version")
+    if mode == "fresh":
+        return
     for name in ("state", "selfcheck", "notify", "proxy", "updates", "host/updates", "saves/auto"):
         client.api(name)
     check(client.api("selfcheck", "invalid", 403).get("code") == "E107", "invalid CSRF token accepted")
@@ -113,8 +115,8 @@ def exercise(client, mode):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("online", "offline", "recovered"):
-        sys.exit("Usage: openwrt-luci.py online|offline|recovered < temporary-password")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("fresh", "online", "offline", "recovered"):
+        sys.exit("Usage: openwrt-luci.py fresh|online|offline|recovered < temporary-password")
     mode = sys.argv[1]
     client = LuCI()
     password = sys.stdin.readline().rstrip("\r\n")
