@@ -69,6 +69,7 @@ jobs:
         run: |
           test "$(uname -m)" = "$MACHINE"
           ./build-ipk.sh
+          python3 -B tests/network_modes.py
           cd out
           set -- *.ipk
           python3 ../.github/scripts/check-ipk.py "$@"

@@ -15,8 +15,21 @@ local function address(key, label, hint)
 	return field
 end
 
-local console = address("ps5_ip", "PS5 的固定 IPv4 地址",
-	"留空时关闭该设备的 DNS、手册重定向和 IPv4 访问限制。请先设置静态租约和访问白名单，启用后将拦截未放行的外网 IPv4 目标。")
+local mode = section:option(ListValue, "network_mode", "网络模式",
+	"在「PS5 主机」中添加管理地址。仅管理模式不会重定向主机流量，适合已有网关或 OpenClash 的网络。")
+mode:value("management", "仅管理")
+mode:value("gateway", "网关控制")
+mode.default = (config.ps5_ip and config.ps5_ip ~= "") and "gateway" or "management"
+mode.rmempty = false
+local console = address("ps5_ip", "网关策略目标 IPv4 地址",
+	"仅在网关控制模式生效。请先设置静态租约和白名单。启用后将重定向 DNS 和用户手册，并拦截未放行的外网 IPv4 目标。切回仅管理时可以保留此地址。")
+function mode.validate(self, value, sid)
+	if value ~= "management" and value ~= "gateway" then return nil, "请选择网络模式" end
+	if value == "gateway" and (console:formvalue(sid) or "") == "" then
+		return nil, "网关控制需要指定策略目标 IPv4 地址"
+	end
+	return value
+end
 local host = address("host_ip", "路由器 LAN 地址", "留空时使用 LAN 接口地址。")
 local subnet = section:option(Value, "subnet", "局域网网段", "留空时使用 LAN 接口的子网。")
 subnet.datatype = "cidr4"

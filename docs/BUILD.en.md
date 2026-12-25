@@ -10,7 +10,7 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.1-r2_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.2-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
 
@@ -114,7 +114,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.1-r2_all.ipk repo/
+cp out/ps5-manage-full_0.3.2-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

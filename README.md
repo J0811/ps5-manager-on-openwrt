@@ -17,7 +17,7 @@
 
 ## 简介
 
-在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.1-r2** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
+在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.2-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 
 ## 快速安装
 
@@ -35,7 +35,7 @@
 sh ./build-ipk.sh
 ```
 
-将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.1-r2_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
+将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.2-r1_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
 
 ### 从旧版升级
 
@@ -61,7 +61,7 @@ ps5-manage-doctor
 
 登录 **LuCI → 服务 → PS5 Manage → 网络与端口**。路由器 LAN 地址、网段和设备留空时，从逻辑接口 `lan` 自动获取。端口冲突时可在此修改。默认管理页、策略 DNS、仓库和用户手册端口依次为 `8443`、`5353`、`8080` 和 `9443`。
 
-需要访问限制时，先为 PS5 分配固定的 DHCP 租约，并在「访问策略」中设置允许的域名或目标网段。再填入 **PS5 的固定 IPv4 地址** 并保存应用。**留空时不启用 PS5 重定向和访问限制**。启用后，未在白名单中的外网 IPv4 目标会被拦截。规则只匹配经过本机的这台主机的 IPv4 流量，不覆盖 IPv6。路由器原有的防火墙仍然有效。
+需要访问限制时，先为 PS5 分配固定的 DHCP 租约，并在「访问策略」中设置允许的域名或目标网段。在「网络与端口」选择 **网关控制** 并填写 **网关策略目标 IPv4 地址**，然后保存应用。新安装默认选择 **仅管理**，可在「PS5 主机」添加主机地址。旧配置没有 `network_mode` 时沿用原设置，已填写 `ps5_ip` 的设备继续启用网关策略。启用后，未在白名单中的外网 IPv4 目标会被拦截。规则只匹配经过本机的这台主机的 IPv4 流量，不覆盖 IPv6。路由器原有的防火墙仍然有效。
 
 ### 登录与升级
 
@@ -94,7 +94,7 @@ LuCI 的账号页仅显示账号状态。需要修改账号或按具体插件、
 ## 配置与维护
 
 - 连接失败时先打开 **设置与自检 → 本地环境诊断**。即使后端停止，仍可查看固件版本、LuCI 运行环境和服务状态。对照本地后端与 API 桥的检测结果，按 E101–E108 提示排查。运行 `logread | grep -F 'ps5-manage LuCI'` 可查看桥接错误及发生阶段。
-- 如果已有网关或 OpenClash 管理 PS5 的 DNS 和分流，请先将 **网络与端口 → PS5 的固定 IPv4 地址**（`ps5_ip`） 留空，以免重复启用 DNS 重定向、手册端口转发和访问过滤。诊断页只检查本机的防火墙程序及 OpenClash 启动脚本是否存在，无法判断分流规则是否生效。
+- 如果已有网关或 OpenClash 管理 PS5 的 DNS 和分流，请在 **网络与端口 → 网络模式** 选择 **仅管理**，以免重复启用 DNS 重定向、手册端口转发和访问过滤。诊断页只检查本机的防火墙程序及 OpenClash 启动脚本是否存在，无法判断分流规则是否生效。
 - OpenWrt 服务从 `/etc/config/ps5-manage` 读取网络配置，优先于 `/etc/ps5-manage/config.toml`。数据和证书分别在 `/etc/ps5-manage/data/` 和 `/etc/ps5-manage/tls/`，仓库在 `/srv/ps5-manage/`。
 - 运行 `ps5-manage-doctor` 可查看依赖、监听端口、LuCI 套接字和服务状态。排查启动失败时先检查 `logread`、LAN 地址和端口占用。
 - 后端和手册服务通过 OpenWrt 软件包升级。开发者可用 `./prepare.sh --check` 对照上游发布标签，再按[构建指南](docs/BUILD.md)更新源码或使用 SDK。

@@ -19,7 +19,7 @@ start_service() {
 		--config /etc/ps5-manage/config.toml
 	procd_set_param env PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor \
 		PYTHONDONTWRITEBYTECODE=1 "PS5_MANAGE_HOST_IP=$host_ip" "PS5_MANAGE_SUBNET=$subnet" \
-		"PS5_MANAGE_INTERFACE=$interface" "PS5_MANAGE_CONSOLE_IP=$ps5_ip" \
+		"PS5_MANAGE_INTERFACE=$interface" "PS5_MANAGE_CONSOLE_IP=$policy_ip" \
 		"PS5_MANAGE_PORT_ADMIN=$admin_port" "PS5_MANAGE_PORT_DNS=$dns_port" \
 		"PS5_MANAGE_PORT_REPO=$repo_port" "PS5_MANAGE_PORT_HTTPS=$manual_port" PS5_MANAGE_PORT_HTTP=0
 	procd_set_param file /etc/config/ps5-manage /etc/ps5-manage/config.toml

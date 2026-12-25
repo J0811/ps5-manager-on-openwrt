@@ -4,7 +4,7 @@
 ps5_config || { echo "LAN is not ready. Check /etc/config/ps5-manage."; exit 1; }
 echo "== Upstream =="
 cat /usr/lib/ps5-manage/UPSTREAM
-echo "LAN: $host_ip ($interface), console: ${ps5_ip:-policy disabled}"
+echo "LAN: $host_ip ($interface), mode: $network_mode, policy target: ${policy_ip:-disabled}"
 export PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor
 echo "== Python modules =="
 python3 - <<'PY'

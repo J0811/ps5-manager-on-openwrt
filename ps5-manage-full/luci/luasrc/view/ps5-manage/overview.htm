@@ -63,13 +63,13 @@
 			row('本机地址', st.host_ip + ' · ' + st.interface);
 			row('运行时间', Math.floor(st.uptime / 3600) + ' 小时 ' + Math.floor(st.uptime / 60) % 60 + ' 分钟');
 			row('策略 DNS', (st.dns === 'running' ? '运行中' : st.dns) + ' · ' + ports.dns);
-			row('PS5 IPv4 访问策略', st.gateway !== 'active' ? '异常' : (svc.ps5_ip ? svc.ps5_ip + ' · 已启用' : '未指定主机'));
+			row('PS5 IPv4 访问策略', st.gateway !== 'active' ? '异常' : (svc.ps5_ip ? svc.ps5_ip + ' · 已启用' : '未启用'));
 			row('用户手册', unit(svc.units.host) + ' · ' + ports.https);
 			row('插件仓库', unit(svc.units.repo) + ' · ' + ports.repo);
 			$('admin').href = 'https://' + st.host_ip + ':' + ports.admin + '/';
 			$('admin').hidden = false;
 			$('message').textContent = st.gateway_error || (data.firewall && data.firewall.error) || (!svc.ps5_ip ?
-				'请在「网络与端口」填写 PS5 的固定 IPv4 地址来启用访问策略。' :
+				'可以在「PS5 主机」添加管理地址。仅当本机负责分流时才需要在「网络与端口」启用网关控制。' :
 				'上次刷新 ' + new Date().toLocaleTimeString());
 			const auto = saves && (saves.auto_status || saves);
 			$('backup').textContent = !auto ? '暂时无法读取自动备份状态' :

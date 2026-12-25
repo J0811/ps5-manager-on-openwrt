@@ -18,7 +18,7 @@
 		link.hidden = false;
 		status.textContent = '手册服务' + ({ active: '运行中', inactive: '已停止' }[st.host] || '状态未知');
 		document.getElementById('manual-route').textContent = st.gateway_error || (data.firewall && data.firewall.error) ||
-			(!svc.ps5_ip ? '尚未指定 PS5，当前仅可直接预览。' :
+			(!svc.ps5_ip ? '未启用网关重定向，当前仅可直接预览。' :
 			'当 ' + svc.ps5_ip + ' 通过本机访问用户手册时，443 端口会转到 ' + port + '。');
 	}).catch(function (e) { status.textContent = e.error || '读取手册服务状态失败'; });
 })();

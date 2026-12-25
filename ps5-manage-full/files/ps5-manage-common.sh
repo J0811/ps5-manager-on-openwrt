@@ -1,9 +1,25 @@
 # Shared by the three procd services and the CLI diagnostics.
+ps5_select_policy() {
+	# Before 0.3.2 a saved target was itself the opt-in. Read those configs
+	# without modifying them. Never infer a policy from the managed host list.
+	if [ -z "$network_mode" ]; then
+		if [ -n "$ps5_ip" ]; then network_mode=gateway; else network_mode=management; fi
+	fi
+	policy_ip=
+	case "$network_mode" in
+		gateway) policy_ip="$ps5_ip" ;;
+		management) ;;
+		*) logger -t ps5-manage 'Invalid network_mode. Console policy disabled.' ;;
+	esac
+}
+
 ps5_config() {
 	. /lib/functions/network.sh
 	config_load ps5-manage
 	config_get_bool enabled main enabled 1
 	config_get ps5_ip main ps5_ip
+	config_get network_mode main network_mode
+	ps5_select_policy
 	config_get host_ip main host_ip
 	config_get subnet main subnet
 	config_get interface main interface

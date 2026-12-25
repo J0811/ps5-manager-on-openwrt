@@ -17,7 +17,7 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.1-r2** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.2-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Build and install
 
@@ -33,7 +33,7 @@ Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://g
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.1-r2_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.2-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 
@@ -54,7 +54,7 @@ opkg install /tmp/ps5-manage-full.ipk
 
 In LuCI open **Services → PS5 Manage → 网络与端口**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. The default ports are 8443 for administration, 5353 for DNS, 8080 for the repository and 9443 for the guide.
 
-**Leaving the PS5 address empty disables redirection and access restrictions.** To enable them, reserve a fixed LAN IPv4 address for the PS5 and configure the allowed domains and destinations under **访问策略** before entering the PS5 address. The gateway blocks external IPv4 destinations outside the allowlist for this console. These rules apply only to IPv4 traffic passing through this router. IPv6 is outside their scope.
+New installations default to **仅管理** (management only). Add a console under **PS5 主机**. Legacy configurations without `network_mode` retain gateway control if `ps5_ip` is set. To enable gateway rules, reserve a fixed LAN IPv4 address for the PS5 and configure the allowed domains and destinations under **访问策略** before selecting **网关控制** and entering the policy target IPv4 address. The gateway blocks external IPv4 destinations outside the allowlist for this console. These rules apply only to IPv4 traffic passing through this router. IPv6 is outside their scope.
 
 ## Access and upgrades
 
@@ -77,7 +77,7 @@ After upgrading from 0.1, review existing UCI values, clear obsolete sample addr
 
 If the connection fails, open **设置与自检 → 本地环境诊断**. Firmware, LuCI and service details remain available when the backend is down. Compare the local backend and API bridge checks and follow the E101–E108 hints. Run `logread | grep -F 'ps5-manage LuCI'` to see bridge errors and the stage where they occurred.
 
-If a gateway or OpenClash already manages the console's DNS and routing, leave `ps5_ip` blank under **网络与端口 → PS5 的固定 IPv4 地址** to avoid duplicate DNS and guide redirects or traffic filtering. Diagnostics only check for local firewall executables and the OpenClash init script. Their presence does not indicate which rules are active.
+If a gateway or OpenClash already manages the console's DNS and routing, choose **仅管理** under **网络与端口 → 网络模式** to avoid duplicate DNS and guide redirects or traffic filtering. Diagnostics only check for local firewall executables and the OpenClash init script. Their presence does not indicate which rules are active.
 
 Run `ps5-manage-doctor` on the router for diagnostics. Developers can compare the pinned revision with upstream tags using `./prepare.sh --check`.
 

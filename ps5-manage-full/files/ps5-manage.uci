@@ -1,6 +1,8 @@
 config main 'main'
 	option enabled '1'
-	# Opt in with a reserved LAN IPv4 address to enable the console policy.
+	# Managed hosts are stored separately by the backend. This address only
+	# selects the target of an explicitly enabled gateway policy.
+	option network_mode 'management'
 	option ps5_ip ''
 	# Empty values follow OpenWrt's logical lan interface.
 	option host_ip ''

@@ -10,7 +10,7 @@
 sh ./build-ipk.sh
 ```
 
-唯一产物是 `out/ps5-manage-full_0.3.1-r2_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
+唯一产物是 `out/ps5-manage-full_0.3.2-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
 
 目标机器仍需从 OpenWrt 24.10 软件源安装相应架构的运行依赖。若装过独立的 LuCI 包，请先按[升级步骤](../README.md#从旧版升级)备份，再移除旧的 `luci-app-ps5-manage`，保留 `ps5-manage-full` 和配置。
 
@@ -72,7 +72,7 @@ SDK_DIR=/path/to/openwrt-sdk
 cp -R ps5-manage-full "$SDK_DIR/package/"
 make -C "$SDK_DIR" defconfig
 make -C "$SDK_DIR" package/ps5-manage-full/compile V=s
-find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.1-r2_all.ipk'
+find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.2-r1_all.ipk'
 ```
 
 SDK 可能联网下载依赖。使用下方 Docker 入口时，代码会自动挂载。旧双包容器需要重新执行 `create` 和 `init` 更新挂载，同名 SDK 卷会保留。更换目标时请在创建容器前设置 `OPENWRT_SDK_IMAGE`。
@@ -115,7 +115,7 @@ SDK 镜像本身以 `linux/amd64` 运行，为目标交叉编译；
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.1-r2_all.ipk repo/
+cp out/ps5-manage-full_0.3.2-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
