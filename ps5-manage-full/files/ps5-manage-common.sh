@@ -6,10 +6,13 @@ ps5_select_policy() {
 		if [ -n "$ps5_ip" ]; then network_mode=gateway; else network_mode=management; fi
 	fi
 	policy_ip=
+	observe_ip=
 	case "$network_mode" in
 		gateway) policy_ip="$ps5_ip" ;;
+		observe) observe_ip="$ps5_ip" ;;
 		management) ;;
-		*) logger -t ps5-manage 'Invalid network_mode. Console policy disabled.' ;;
+		*) logger -t ps5-manage 'Invalid network_mode. Console policy disabled.'
+		   network_mode=management ;;
 	esac
 }
 

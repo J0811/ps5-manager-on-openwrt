@@ -58,19 +58,33 @@
 				API.get('/api/saves/auto').catch(() => null)
 			]);
 			const st = data.status, svc = data.service, ports = svc.ports;
+			const mode = svc.network_mode, gateway = mode === 'gateway';
+			const modes = { management: '仅管理', observe: '只读检查', gateway: '网关控制' };
 			$('services').textContent = '';
 			row('上游版本', ver.version);
 			row('本机地址', st.host_ip + ' · ' + st.interface);
 			row('运行时间', Math.floor(st.uptime / 3600) + ' 小时 ' + Math.floor(st.uptime / 60) % 60 + ' 分钟');
-			row('策略 DNS', (st.dns === 'running' ? '运行中' : st.dns) + ' · ' + ports.dns);
-			row('PS5 IPv4 访问策略', st.gateway !== 'active' ? '异常' : (svc.ps5_ip ? svc.ps5_ip + ' · 已启用' : '未启用'));
+			row('网络模式', modes[mode] || '未知');
+			if (mode === 'observe') {
+				row('观察目标', svc.observe_ip || '未指定');
+				row('本机观测到的 IPv4 连接数', !svc.observe_ip ? '—' :
+					(svc.observed_connections == null ? '暂时无法读取' : svc.observed_connections));
+			}
+			row('策略 DNS', gateway ? (st.dns === 'running' ? '运行中' : '未运行') + ' · ' + ports.dns : '未启用');
+			row('PS5 IPv4 访问策略', !gateway ? '未启用' :
+				(st.gateway === 'active' && svc.ps5_ip ? svc.ps5_ip + ' · 已启用' : '未生效，请检查网关配置'));
 			row('用户手册', unit(svc.units.host) + ' · ' + ports.https);
 			row('插件仓库', unit(svc.units.repo) + ' · ' + ports.repo);
 			$('admin').href = 'https://' + st.host_ip + ':' + ports.admin + '/';
 			$('admin').hidden = false;
-			$('message').textContent = st.gateway_error || (data.firewall && data.firewall.error) || (!svc.ps5_ip ?
-				'可以在「PS5 主机」添加管理地址。仅当本机负责分流时才需要在「网络与端口」启用网关控制。' :
-				'上次刷新 ' + new Date().toLocaleTimeString());
+			const hint = {
+				management: '可在「PS5 主机」添加管理地址，预先保存的访问策略暂不生效。',
+				observe: svc.observe_ip ? '仅统计本机 conntrack 中目标发往局域网外的 IPv4 连接。无法据此判断 PS5 使用哪个网关或其他网关的处理情况。' :
+					'如需统计连接数，请在「网络与端口」填写观察目标的 IPv4 地址。',
+				gateway: '上次刷新 ' + new Date().toLocaleTimeString()
+			};
+			$('message').textContent = st.gateway_error || (gateway && data.firewall && data.firewall.error) ||
+				hint[mode] || '无法确认网络模式，请检查后端版本。';
 			const auto = saves && (saves.auto_status || saves);
 			$('backup').textContent = !auto ? '暂时无法读取自动备份状态' :
 				(auto.enabled ? '自动备份已开启，待备份 ' + (auto.pending || 0) + ' 个游戏' +

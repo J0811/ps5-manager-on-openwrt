@@ -16,15 +16,19 @@ sh ./build-ipk.sh
 
 ## LuCI 兼容性测试
 
-在项目根目录使用 Lua 5.1 和 Node.js 18 或更高版本运行以下命令。测试加载项目中的控制器，模拟传统 LuCI 的协程、ucode 的 HTTP 接口，以及浏览器中两条诊断请求的成功和失败。
+在项目根目录使用 Lua 5.1、Node.js 18 或更高版本和 Python 3 运行以下命令。测试覆盖传统 LuCI 的协程、ucode 的 HTTP 接口、本机网络诊断、浏览器请求异常和性能采样逻辑。
 
 ```sh
 lua5.1 tests/luci_bridge.lua legacy
 lua5.1 tests/luci_bridge.lua ucode
+lua5.1 tests/luci_network.lua
+python3 -B tests/benchmark_openwrt.py
 node tests/luci_diagnostics.js
 ```
 
-GitHub Actions 先运行语法检查和上述模拟测试，再构建并校验两个 IPK。随后在 QEMU 中启动官方 OpenWrt 镜像。每个版本都分别测试 x86_64 和 ARM64。
+构建后可在源码根目录执行 `python3 -B tests/network_modes.py`，离线核对各模式生成的防火墙规则。
+
+GitHub Actions 先检查语法并运行模拟测试，再在两个架构上分别构建单包、验证模式和校验 IPK。随后在 QEMU 中启动官方 OpenWrt 镜像。每个版本都分别测试 x86_64 和 ARM64。
 
 | OpenWrt | 测试范围 | 发布条件 |
 |---|---|---|
@@ -32,11 +36,25 @@ GitHub Actions 先运行语法检查和上述模拟测试，再构建并校验�
 | 23.05.6 | 完整 IPK 测试 | 仅供观察 |
 | 25.12.7 | 仅检查启动和 APK 包管理器，不验证 IPK 兼容性 | 仅供观察 |
 
-完整测试通过 opkg 安装 IPK 和依赖，检查服务启动，登录 LuCI 后读取 API、提交自检，并确认 LuCI 拒绝携带无效 CSRF 令牌的请求。随后停止主服务，检查独立诊断和服务恢复，验证升级后配置是否保留，最后测试卸载。
+完整测试通过 opkg 全新安装 IPK 和依赖，检查服务启动、LuCI 登录、API 读取、自检提交及无效 CSRF 令牌的拒绝，再卸载。升级测试检查配置保留、主服务停止时的独立诊断和重启后的恢复情况。最后依次切换到只读检查、网关控制和仅管理，验证策略 DNS 和防火墙规则随模式启停，再次卸载。
 
 仅当推送到 `beta` 且全部必测项通过时，工作流才会自动发布预发布版。观察项失败不阻止发布。
 
-升级测试使用 v0.3.1-beta.3 的旧包。旧版强制依赖 `nftables-nojson`，与官方 fw4 的 `nftables-json` 冲突。测试先校验旧包的 SHA-256，再仅将临时副本中的这项依赖改为 `nftables`。旧版安装内容和脚本保持原样。全新安装和升级时均使用本轮构建的原始候选 IPK。发布前再次核对四组必测记录中的包哈希。
+升级测试直接安装 [v0.3.1-beta.6](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.1-beta.6) 中经过 SHA-256 校验的 `0.3.1-r2` 原始 IPK。全新安装和升级均使用本轮构建的同一候选包。发布前再次核对四组必测结果中的候选包哈希。
+
+## 性能基线测量
+
+将源码仓库中的 [scripts/benchmark-openwrt.py](../scripts/benchmark-openwrt.py) 单独复制到路由器的 `/tmp/benchmark-openwrt.py`。确认三个服务均已运行，暂停传输，在路由器上以 root 身份执行以下命令。跨版本对比时，使用同一台路由器、相同固件和相近负载，重复测量几次。
+
+```sh
+python3 -B /tmp/benchmark-openwrt.py --seconds 10 --requests 30
+```
+
+结果以 JSON 输出。脚本只使用 Python 标准库和路由器自带的系统工具，不会启动或重启服务。
+
+- `services` 和 `total` 分别记录三个服务进程及其合计值。先测量 10 秒内的平均 CPU 使用率（单个逻辑核心为 100%），再读取内存快照（KiB）。RSS 求和会重复计算共享页。PSS 按共享比例分摊，任一进程缺少此数据时，合计 `pss_kib` 为 `null`。
+- `unix_version_http` 记录本地 Unix 套接字上 `GET /api/version` 的延时。预热一次后，逐次新建连接请求 30 次，按最近秩法报告第 50 和第 95 百分位数（`p50_ms`、`p95_ms`）。结果不涵盖 LuCI、局域网或 PS5 的传输性能。
+- 可选的 `--wait-ready 60` 在采样前最多等待 60 秒。`poll_to_ready_ms` 从开始轮询计至首次收到就绪响应。服务已启动时此值可能很小，不能直接作为冷启动耗时。
 
 ## 跟进上游
 
@@ -135,4 +153,4 @@ opkg install ps5-manage-full
 - SDK 找不到 LuCI 依赖时，检查 LuCI feed 和 SDK 目录中是否存在 `package/ps5-manage-full/luci/`。
 - 缺少 `python3-cryptography` 时先确认设备和软件源对应，避免跳过依赖检查。
 - 路由器上的更新检查失败时，先检查系统时间、CA 证书和 DNS，再在「设置与自检」中检测出站代理。
-- `ps5-manage-doctor` 会报告监听地址、端口和服务状态。策略使用 fw4 环境下的独立 nftables 表 `inet ps5guard`，支持没有 JSON 输出的 nft。
+- `ps5-manage-doctor` 会报告监听地址、端口和服务状态。网关控制模式在 fw4 环境下使用独立的 nftables 表 `inet ps5guard`，支持没有 JSON 输出的 nft。

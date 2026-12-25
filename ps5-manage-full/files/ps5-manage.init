@@ -10,6 +10,8 @@ start_service() {
 		service_stopped
 		return 0
 	fi
+	# procd reload can switch out of gateway mode without a stop callback.
+	if [ -z "$policy_ip" ]; then service_stopped || return 1; fi
 	ps5_cert /etc/ps5-manage/tls/admin.crt /etc/ps5-manage/tls/admin.key "$host_ip" "IP:$host_ip" || return 1
 	# netifd returns the interface address and prefix. Upstream expects the network CIDR.
 	subnet=$(python3 -c 'import ipaddress,sys; print(ipaddress.IPv4Network(sys.argv[1], strict=False))' "$subnet") || return 1
@@ -20,6 +22,7 @@ start_service() {
 	procd_set_param env PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor \
 		PYTHONDONTWRITEBYTECODE=1 "PS5_MANAGE_HOST_IP=$host_ip" "PS5_MANAGE_SUBNET=$subnet" \
 		"PS5_MANAGE_INTERFACE=$interface" "PS5_MANAGE_CONSOLE_IP=$policy_ip" \
+		"PS5_MANAGE_NETWORK_MODE=$network_mode" "PS5_MANAGE_OBSERVE_IP=$observe_ip" \
 		"PS5_MANAGE_PORT_ADMIN=$admin_port" "PS5_MANAGE_PORT_DNS=$dns_port" \
 		"PS5_MANAGE_PORT_REPO=$repo_port" "PS5_MANAGE_PORT_HTTPS=$manual_port" PS5_MANAGE_PORT_HTTP=0
 	procd_set_param file /etc/config/ps5-manage /etc/ps5-manage/config.toml
@@ -29,5 +32,10 @@ start_service() {
 }
 
 service_stopped() {
-	nft delete table inet ps5guard 2>/dev/null || true
+	# Only retire a table owned by this package, never the router's firewall.
+	local table
+	table="$(nft list table inet ps5guard 2>/dev/null)" || return 0
+	case "$table" in
+		*"set static_v4"*"set dynamic_v4"*) nft delete table inet ps5guard ;;
+	esac
 }

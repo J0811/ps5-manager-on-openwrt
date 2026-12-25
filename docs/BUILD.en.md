@@ -16,15 +16,19 @@ See the [installation guide](../README.en.md#build-and-install). When upgrading,
 
 ## LuCI compatibility tests
 
-Run these checks from the repository root with Lua 5.1 and Node.js 18 or later. They load the project controller, simulate classic LuCI coroutines and the ucode HTTP adapter, and exercise success and failure on both browser diagnostic requests.
+Run the following commands from the repository root with Lua 5.1, Node.js 18 or later and Python 3. They cover classic LuCI coroutines, the ucode HTTP adapter, local network checks, browser request failures and performance sampling logic.
 
 ```sh
 lua5.1 tests/luci_bridge.lua legacy
 lua5.1 tests/luci_bridge.lua ucode
+lua5.1 tests/luci_network.lua
+python3 -B tests/benchmark_openwrt.py
 node tests/luci_diagnostics.js
 ```
 
-GitHub Actions runs syntax checks and the simulations above before building and validating both IPKs. It then boots official OpenWrt images in QEMU. Each version runs on both x86_64 and ARM64.
+After building, run `python3 -B tests/network_modes.py` from the repository root to check the firewall rules generated for each mode offline.
+
+GitHub Actions checks syntax and runs simulations, then builds one combined IPK per architecture, tests the network modes and validates the packages. It boots official OpenWrt images in QEMU for each version on x86_64 and ARM64.
 
 | OpenWrt | Test coverage | Release requirement |
 |---|---|---|
@@ -32,11 +36,25 @@ GitHub Actions runs syntax checks and the simulations above before building and 
 | 23.05.6 | Full IPK tests | Informational |
 | 25.12.7 | Boot and APK package manager checks only. IPK compatibility is untested. | Informational |
 
-The full tests install the IPK and its dependencies with opkg, check service startup, log in to LuCI, query the API, submit a self-check and verify that LuCI rejects invalid CSRF tokens. They check independent diagnostics while the main service is stopped and verify recovery after restarting it. Finally, they verify that an upgrade preserves the configuration and test package removal.
+The full tests install the IPK and its dependencies with opkg on a clean system, check service startup, log in to LuCI, query the API, submit a self-check and verify rejection of invalid CSRF tokens before uninstalling. Upgrade tests check that configuration survives, diagnostics work with the main service stopped and services recover after restart. Finally, the tests switch to observation, gateway control and management in sequence, verify policy DNS and firewall rules in each mode and remove the package again.
 
 Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
-The upgrade fixture uses the pinned v0.3.1-beta.3 package. Its hard dependency on `nftables-nojson` conflicts with stock fw4. After verifying SHA-256, the test changes only this dependency to `nftables` in a temporary copy of the old package. Its payload and scripts are unchanged. Fresh installation and upgrade both use the original candidate IPK. Publication checks its digest against all four required results.
+Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.1-r2` IPK from [v0.3.1-beta.6](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.1-beta.6). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
+
+## Performance baseline
+
+Copy [scripts/benchmark-openwrt.py](../scripts/benchmark-openwrt.py) from the repository to `/tmp/benchmark-openwrt.py` on the router. Check that all three services are running, pause transfers and run the command below as root on the router. To compare versions, repeat the measurement on the same router and firmware under similar load.
+
+```sh
+python3 -B /tmp/benchmark-openwrt.py --seconds 10 --requests 30
+```
+
+The script prints JSON and uses only the Python standard library and system tools on the router. It never starts or restarts services.
+
+- `services` and `total` report individual and combined figures for the three service processes. The script measures average CPU usage over 10 seconds (one logical core is 100%), then samples memory in KiB. Summed RSS can count shared pages multiple times. PSS apportions shared pages across processes. If any process lacks PSS data, total `pss_kib` is `null`.
+- `unix_version_http` measures local `GET /api/version` latency over a Unix socket. After one warm-up, the script opens a fresh connection for each of 30 sequential requests and reports the 50th and 95th percentiles (`p50_ms` and `p95_ms`) using the nearest-rank method. The measurement excludes LuCI, LAN and PS5 transfers.
+- Optional `--wait-ready 60` waits up to 60 seconds before sampling. `poll_to_ready_ms` measures the interval from the start of polling to the first ready response. An already running service may respond immediately, so this value alone cannot establish cold start time.
 
 ## Tracking upstream releases
 
@@ -131,4 +149,4 @@ opkg install ps5-manage-full
 
 - If SDK feeds are unavailable, use the direct build script. Install `python3-cryptography` from the matching target feed.
 - For update errors, check the clock, certificates, DNS and proxy connectivity under **设置与自检**.
-- Run `ps5-manage-doctor` to inspect service status and listeners. The policy uses the independent nftables table `inet ps5guard` with support for builds without JSON output.
+- Run `ps5-manage-doctor` to inspect service status and listeners. Gateway mode uses the independent nftables table `inet ps5guard` with support for builds without JSON output.

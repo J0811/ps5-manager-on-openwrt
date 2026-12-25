@@ -16,15 +16,16 @@ local function address(key, label, hint)
 end
 
 local mode = section:option(ListValue, "network_mode", "网络模式",
-	"在「PS5 主机」中添加管理地址。仅管理模式不会重定向主机流量，适合已有网关或 OpenClash 的网络。")
+	"在「PS5 主机」中添加管理地址。仅管理和只读检查均不接管流量。只读检查可查看本机连接记录和网络冲突，禁止修改访问策略。")
 mode:value("management", "仅管理")
+mode:value("observe", "只读检查")
 mode:value("gateway", "网关控制")
 mode.default = (config.ps5_ip and config.ps5_ip ~= "") and "gateway" or "management"
 mode.rmempty = false
-local console = address("ps5_ip", "网关策略目标 IPv4 地址",
-	"仅在网关控制模式生效。请先设置静态租约和白名单。启用后将重定向 DNS 和用户手册，并拦截未放行的外网 IPv4 目标。切回仅管理时可以保留此地址。")
+local console = address("ps5_ip", "检查或策略目标 IPv4 地址",
+	"只读检查时可选，仅统计目标经过本机的连接。网关控制时必填，启用前请设置静态租约和白名单。启用后将重定向 DNS 和用户手册，并拦截未放行的外网 IPv4 目标。仅管理时忽略此地址。")
 function mode.validate(self, value, sid)
-	if value ~= "management" and value ~= "gateway" then return nil, "请选择网络模式" end
+	if value ~= "management" and value ~= "observe" and value ~= "gateway" then return nil, "请选择网络模式" end
 	if value == "gateway" and (console:formvalue(sid) or "") == "" then
 		return nil, "网关控制需要指定策略目标 IPv4 地址"
 	end
@@ -43,6 +44,9 @@ function interface.validate(self, value)
 end
 
 local function validate_address(self, value, sid)
+	if self == console and mode:formvalue(sid) == "management" and value == config.ps5_ip then
+		return value
+	end
 	local addr = value and ip.IPv4(value)
 	if not addr or value:find("/", 1, true) then return nil, "请填写 IPv4 地址，不包含前缀长度" end
 	local lan = require("luci.model.network").init():get_network("lan")

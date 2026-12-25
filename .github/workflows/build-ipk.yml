@@ -32,6 +32,8 @@ jobs:
         run: |
           lua5.1 tests/luci_bridge.lua legacy
           lua5.1 tests/luci_bridge.lua ucode
+          lua5.1 tests/luci_network.lua
+          python3 -B tests/benchmark_openwrt.py
 
       - name: Check that local diagnostics survive bridge failures
         run: node tests/luci_diagnostics.js
@@ -176,7 +178,7 @@ jobs:
             if [ "$TIER" = apk-preflight ]; then
               echo 'Boot and APK detection only. No IPK installation.'
             else
-              echo 'IPK installation, services, upgrade, configuration, LuCI, recovery and removal.'
+              echo 'IPK installation, services, upgrade, configuration, LuCI, recovery, network modes and removal.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -251,7 +253,8 @@ jobs:
           适用于 OpenWrt 24.10.x（opkg）。这是 beta 测试版，升级前请先备份配置。
 
           - 在 Assets 中下载 arm64 或 x86_64 开头的一个 IPK。两个构建均为通用包（Architecture: all），各自包含后端、Web 管理页和 LuCI。
-          - 两个 IPK 均已通过 OpenWrt 24.10.5 和 24.10.8 的 QEMU 安装、升级、LuCI 和服务恢复测试。请用 SHA256SUMS 核对文件。
+          - 在「网络与端口」选择仅管理、只读检查或网关控制。旧配置未指定模式且已填写 PS5 策略地址时，会沿用网关控制。网关策略仅覆盖 IPv4。
+          - 两个 IPK 均已通过 OpenWrt 24.10.5 和 24.10.8 的 QEMU 安装、升级、LuCI、网络模式切换和服务恢复测试。请用 SHA256SUMS 核对文件。
           - 23.05.6 仅供兼容性观察，25.12.7 只检查启动和 APK 环境。定制固件和实际 PS5 仍需单独验证。
           - [安装和升级说明]($repo/blob/$GITHUB_SHA/README.md) · [构建记录]($repo/actions/runs/$GITHUB_RUN_ID) · [第三方组件]($repo/blob/$GITHUB_SHA/NOTICE.md)
 

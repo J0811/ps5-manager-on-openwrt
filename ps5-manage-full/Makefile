@@ -51,6 +51,7 @@ Package/ps5-manage-full/postrm = $(Package/ps5-manage-full/postinst)
 
 define Build/Prepare
 	@[ -s ./src/UPSTREAM ] || { echo "Run ../prepare.sh to prepare the OpenWrt runtime first"; exit 1; }
+	@grep -qF "'network_mode': self.engine.firewall.mode" ./src/server/server.py || { echo "Run ../prepare.sh to refresh OpenWrt patches"; exit 1; }
 	mkdir -p $(PKG_BUILD_DIR)/vendor
 	$(CP) ./src/server ./src/web ./src/titledb ./src/rulesets ./src/LICENSES $(PKG_BUILD_DIR)/
 	$(CP) ./src/vendor/dns $(PKG_BUILD_DIR)/vendor/

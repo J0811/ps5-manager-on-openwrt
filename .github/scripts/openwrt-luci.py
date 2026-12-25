@@ -64,7 +64,8 @@ class LuCI:
         check(params.get("PS5_DIAGNOSTICS_URL") == ROOT + "/diagnostics", "diagnostics URL in settings")
         check(re.fullmatch(r"[\w-]+", params.get("PS5_CSRF", "")), "CSRF token in settings")
         script = re.search(r'src="(/[^"]*/ps5-manage/diagnostics\.js\?v=[\w.-]+)"', page)
-        check(script and 'id="diag-refresh"' in page, "diagnostics section in settings")
+        check(script and 'id="diag-refresh"' in page and 'id="diag-export"' in page
+              and '@PS5_VERSION@' not in page, "diagnostics section in settings")
         status, _, body = self.request(script[1])
         check(status == 200 and b"PS5_DIAGNOSTICS_URL" in body, f"diagnostics.js HTTP {status}")
         return params["PS5_CSRF"]
@@ -91,6 +92,16 @@ def exercise(client, mode):
     caps = diag["capabilities"]
     print("LuCI runtime:", caps["runtime"], caps["lua_version"])
     check(caps["nixio"] and caps["json"], "Lua runtime dependencies")
+    network = diag["network"]
+    expected = mode if mode in ("gateway", "observe") else "management"
+    check(network.get("mode") == expected, "network mode in local diagnostics")
+    for key in ("openclash", "port_dns", "port_admin", "port_manual", "port_repo", "policy"):
+        check(re.fullmatch("[a-z_]+", network.get(key, "")), f"invalid network field {key}")
+    print("Network:", expected, network["policy"], network["port_admin"], network["port_dns"])
+    if mode == "gateway":
+        check(network["policy"] in ("loaded", "matched"), "missing gateway rules in diagnostics")
+    else:
+        check(network["policy"] == "absent", "unexpected gateway rules")
     services = diag["services"]
     check(services["host"] == services["repo"] == "running", "guide or repository service down")
     if mode == "offline":
@@ -100,23 +111,60 @@ def exercise(client, mode):
         return
     check(services["server"] == "running" and diag["socket"] == "present", "main service or socket")
     check(diag["backend"]["ok"] and diag["backend"]["status"] == 200, "backend version probe")
-    check(client.api("version").get("version"), "missing backend version")
+    version = client.api("version")
+    check(version.get("version") and version.get("ready"), "backend not ready")
+    state = client.api("state")
+    service = state["service"]
+    check(service["network_mode"] == expected, "service and UCI network mode disagree")
+    gateway = expected == "gateway"
+    check(state["status"]["gateway"] == ("active" if gateway else "disabled"), "gateway state")
+    check(state["status"]["dns"] == ("running" if gateway else "disabled"), "policy DNS state")
+    check(bool(service["ps5_ip"]) == gateway, "policy target")
+    if mode == "observe":
+        check(bool(service["observe_ip"]) == (network["target"] == "configured"), "observe target")
+        count = service["observed_connections"]
+        check((type(count) is int and count >= 0) if service["observe_ip"] else count is None,
+              "connection count")
+        for name in ("config", "rollback", "allow", "backup/restore"):
+            error = client.api(name, token, expected=409)
+            check("只读检查" in error.get("error", ""), f"missing read-only response for {name}")
+    else:
+        check(not service["observe_ip"] and service["observed_connections"] is None, "unexpected observation")
+    if mode == "online":
+        for path, marker in (("network", "network_mode"), ("ps5", "ps5-add-form"),
+                             ("policy", "pol-mode"), ("overview", "network_mode")):
+            status, _, body = client.request(ROOT + "/" + path)
+            check(status == 200 and marker.encode() in body, f"{path} page HTTP {status}")
+            print("LuCI page", path, status)
     if mode == "fresh":
         return
-    for name in ("state", "selfcheck", "notify", "proxy", "updates", "host/updates", "saves/auto"):
+    for name in ("selfcheck", "notify", "proxy", "updates", "host/updates", "saves/auto"):
         client.api(name)
     check(client.api("selfcheck", "invalid", 403).get("code") == "E107", "invalid CSRF token accepted")
     rows = client.api("selfcheck", token)["last"]["results"]
     statuses = {row["id"]: row["status"] for row in rows}
     print("Self-check:", statuses)
-    for name in ("dns", "certificates", "repo", "conntrack", "resources"):
+    for name in ("certificates", "repo", "conntrack", "resources"):
         check(statuses.get(name) in ("ok", "warn"), f"missing or unsuccessful {name} self-check")
+    check(statuses.get("dns") == ("ok" if gateway else "skip"), "policy DNS self-check")
+    if not gateway:
+        check(all(statuses.get(k) == "skip" for k in ("gateway", "upstream", "ps5")),
+              "unexpected gateway self-check")
+    elif state["status"]["ipv6_forwarding"]:
+        # With IPv6 forwarding, the IPv4 policy must report this specific risk.
+        check(statuses.get("gateway") == "fail", "unreported IPv6 forwarding risk")
+        finding = next(row for row in rows if row["id"] == "gateway")
+        check(finding.get("detail") == "IPv6 转发开着，IPv6 流量不受策略控制", "gateway self-check")
+        print("Detected IPv6 forwarding outside the IPv4 policy")
+        rows = [row for row in rows if row["id"] != "gateway"]
+    else:
+        check(statuses.get("gateway") == "ok", "gateway self-check")
     check(all(row["status"] in ("ok", "warn", "skip") for row in rows), "self-check failures")
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("fresh", "online", "offline", "recovered"):
-        sys.exit("Usage: openwrt-luci.py fresh|online|offline|recovered < temporary-password")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("fresh", "online", "offline", "recovered", "observe", "gateway"):
+        sys.exit("Usage: openwrt-luci.py fresh|online|offline|recovered|observe|gateway < temporary-password")
     mode = sys.argv[1]
     client = LuCI()
     password = sys.stdin.readline().rstrip("\r\n")

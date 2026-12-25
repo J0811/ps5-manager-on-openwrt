@@ -54,7 +54,21 @@ opkg install /tmp/ps5-manage-full.ipk
 
 In LuCI open **Services → PS5 Manage → 网络与端口**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. The default ports are 8443 for administration, 5353 for DNS, 8080 for the repository and 9443 for the guide.
 
-New installations default to **仅管理** (management only). Add a console under **PS5 主机**. Legacy configurations without `network_mode` retain gateway control if `ps5_ip` is set. To enable gateway rules, reserve a fixed LAN IPv4 address for the PS5 and configure the allowed domains and destinations under **访问策略** before selecting **网关控制** and entering the policy target IPv4 address. The gateway blocks external IPv4 destinations outside the allowlist for this console. These rules apply only to IPv4 traffic passing through this router. IPv6 is outside their scope.
+### Choose a network mode
+
+Add a LAN management address manually under **PS5 主机**. Adding a console leaves the gateway policy unchanged. Select a mode under **网络与端口 → 网络模式**.
+
+| Mode | When to use it | Target IPv4 address (`ps5_ip`) |
+|---|---|---|
+| 仅管理 `management` | Default for new installations. Use it when another gateway or OpenClash manages traffic | Ignored |
+| 只读检查 `observe` | Check this router for conflicts without active scans. Policy changes, rollbacks and configuration restores are disabled | Optional. On demand, count this console's IPv4 connections outside the LAN in the router's local `conntrack` table |
+| 网关控制 `gateway` | This router handles policy DNS, guide redirects and IPv4 access control | Required. Reserve the console's DHCP address and configure the allowlist under **访问策略** first |
+
+Management and observation leave policy DNS off and install no gateway rules. In management mode you can save or roll back policies in advance. They take effect when you enable gateway control.
+
+In observation mode open **概览** to see the local connection count. A zero count does not prove the PS5 is offline. Local records alone cannot tell you which gateway the PS5 uses or whether another gateway enforces its rules.
+
+**Check the mode after upgrading.** If a legacy configuration omits `network_mode`, a nonempty `ps5_ip` retains gateway control. An empty address selects management. Gateway control blocks external destinations outside the allowlist for the specified console's IPv4 traffic through this router. Manage IPv6 separately.
 
 ## Access and upgrades
 
@@ -77,7 +91,9 @@ After upgrading from 0.1, review existing UCI values, clear obsolete sample addr
 
 If the connection fails, open **设置与自检 → 本地环境诊断**. Firmware, LuCI and service details remain available when the backend is down. Compare the local backend and API bridge checks and follow the E101–E108 hints. Run `logread | grep -F 'ps5-manage LuCI'` to see bridge errors and the stage where they occurred.
 
-If a gateway or OpenClash already manages the console's DNS and routing, choose **仅管理** under **网络与端口 → 网络模式** to avoid duplicate DNS and guide redirects or traffic filtering. Diagnostics only check for local firewall executables and the OpenClash init script. Their presence does not indicate which rules are active.
+The same page checks local OpenClash status, Fake-IP and DNS interception settings, port conflicts, firewall components, PS5 rules and kernel IPv6 support. Select **导出脱敏报告** to generate `ps5-manage-diagnostics.json` in the browser. The report includes versions, components and check results. It excludes addresses, accounts, keys, raw configuration and logs.
+
+To compare resource use across versions, follow the [performance baseline guide](docs/BUILD.en.md#performance-baseline) to sample CPU, memory and local API latency with `scripts/benchmark-openwrt.py`.
 
 Run `ps5-manage-doctor` on the router for diagnostics. Developers can compare the pinned revision with upstream tags using `./prepare.sh --check`.
 

@@ -58,6 +58,10 @@ function M.collect()
 		repo = service_status(ubus, "ps5-manage-repo")
 	}
 	local socket = path_status("/var/run/ps5-manage/luci.sock")
+	-- A missing optional probe on an older firmware must not hide other checks.
+	local network_ok, network = pcall(function()
+		return require("luci.ps5manage.network").collect()
+	end)
 	local backend = backend_status(socket)
 	if backend.ok then socket = "present" end
 	if backend.code == "E102" then
@@ -67,6 +71,7 @@ function M.collect()
 	return {
 		firmware = field("DESCRIPTION") or field("ID"),
 		release = field("RELEASE"),
+		network = network_ok and network or {mode = "unknown"},
 		architecture = field("ARCH"),
 		-- File presence alone does not tell us which rules or services are active.
 		components = {

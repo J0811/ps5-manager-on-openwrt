@@ -2,7 +2,6 @@
 import argparse
 import gzip
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -18,8 +17,8 @@ import time
 HERE = Path(__file__).resolve().parent
 IMAGES = json.loads((HERE / 'openwrt-images.json').read_text())
 BASELINE = ('https://github.com/J0811/ps5-manager-on-openwrt/releases/download/'
-            'v0.3.1-beta.3/{arch}-ps5-manage-full_0.3.1-r1_all.ipk')
-BASELINE_SHA256 = '272c07ae4beb3eee546eaa57c45abd81ea2eedf8322b4df6e2bd660a52c4dc17'
+            'v0.3.1-beta.6/{arch}-ps5-manage-full_0.3.1-r2_all.ipk')
+BASELINE_SHA256 = '92b26e3d260fc7e0ec7ae653ed0d18ad77b5f3f0cc76ee29b5021feabf7d6e9e'
 
 
 def digest(file):
@@ -33,34 +32,6 @@ def fetch(path, url, expected):
     if digest(path) != expected:
         raise ValueError(f'Incorrect SHA-256 for {path.name}')
     return path
-
-
-def upgrade_fixture(original, target):
-    """Install the r1 payload on stock fw4 without replacing its nftables-json."""
-    # The published r1 hard-depends on the conflicting nftables-nojson variant.
-    # Adapt only that dependency in a temporary copy of the pinned OLD package.
-    # Never alter the candidate or the old data.tar.gz and lifecycle scripts.
-    def replace(archive, member, change):
-        result = io.BytesIO()
-        with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as src, \
-                tarfile.open(fileobj=result, mode='w:gz', format=tarfile.GNU_FORMAT) as dst:
-            src.getmember(member)
-            for item in src:
-                data = src.extractfile(item).read()
-                if item.name == member:
-                    data = change(data)
-                    item.size = len(data)
-                dst.addfile(item, io.BytesIO(data))
-        return result.getvalue()
-
-    def dependency(control):
-        if control.count(b', nftables-nojson,') != 1:
-            raise ValueError('Unexpected baseline metadata')
-        return control.replace(b', nftables-nojson,', b', nftables,')
-
-    print('Upgrade fixture only: r1 dependency nftables-nojson -> nftables')
-    target.write_bytes(replace(original.read_bytes(), './control.tar.gz',
-                               lambda control: replace(control, './control', dependency)))
 
 
 def run_console(cmd, arguments):
@@ -141,8 +112,7 @@ def test(args, work):
             payload.add(args.package, arcname='candidate.ipk')
             baseline_url = BASELINE.format(arch=args.arch)
             original = fetch(cache / baseline_url.rsplit('/', 1)[1], baseline_url, BASELINE_SHA256)
-            upgrade_fixture(original, work / 'baseline.ipk')
-            payload.add(work / 'baseline.ipk', arcname='baseline.ipk')
+            payload.add(original, arcname='baseline.ipk')
             payload.add(HERE / 'openwrt-luci.py', arcname='openwrt-luci.py')
     cmd = [f'qemu-system-{cpu}', '-machine', 'virt' if arm else 'pc',
            '-cpu', 'cortex-a57' if arm else 'max', '-m', '1024', '-smp', '2',

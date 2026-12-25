@@ -34,6 +34,7 @@ def check(path):
                 "./usr/lib/lua/luci/ps5manage/compat.lua",
                 "./usr/lib/lua/luci/ps5manage/bridge.lua",
                 "./usr/lib/lua/luci/ps5manage/diagnostics.lua",
+                "./usr/lib/lua/luci/ps5manage/network.lua",
                 "./usr/lib/lua/luci/view/ps5-manage/common.htm",
                 "./usr/lib/lua/luci/view/ps5-manage/overview.htm",
                 "./usr/lib/lua/luci/view/ps5-manage/settings.htm",

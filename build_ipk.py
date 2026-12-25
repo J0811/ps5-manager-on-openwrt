@@ -92,6 +92,7 @@ def package_files(source, install, version):
                 'usr/lib/lua/luci/controller/ps5manage.lua', 'usr/lib/lua/luci/model/cbi/ps5manage.lua',
                 'usr/lib/lua/luci/ps5manage/compat.lua', 'usr/lib/lua/luci/ps5manage/bridge.lua',
                 'usr/lib/lua/luci/ps5manage/diagnostics.lua',
+                'usr/lib/lua/luci/ps5manage/network.lua',
                 'usr/lib/lua/luci/view/ps5-manage/settings.htm',
                 'www/luci-static/resources/ps5-manage/diagnostics.js',
                 'usr/lib/lua/luci/view/ps5-manage/overview.htm',
@@ -100,6 +101,8 @@ def package_files(source, install, version):
     missing = required.difference(payload)
     if missing:
         raise ValueError('Incomplete combined package: ' + ', '.join(sorted(missing)))
+    if b"'network_mode': self.engine.firewall.mode" not in payload['usr/lib/ps5-manage/server/server.py'][0]:
+        raise ValueError('Outdated OpenWrt integration. Run ./prepare.sh and rebuild.')
     return payload
 
 

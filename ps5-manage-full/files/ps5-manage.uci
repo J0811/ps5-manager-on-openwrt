@@ -1,7 +1,7 @@
 config main 'main'
 	option enabled '1'
 	# Managed hosts are stored separately by the backend. This address only
-	# selects the target of an explicitly enabled gateway policy.
+	# selects a target for observation or explicitly enabled gateway control.
 	option network_mode 'management'
 	option ps5_ip ''
 	# Empty values follow OpenWrt's logical lan interface.

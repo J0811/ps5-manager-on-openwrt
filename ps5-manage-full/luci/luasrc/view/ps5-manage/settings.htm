@@ -15,10 +15,13 @@
 		<h3>本地环境诊断</h3>
 		<div class="ps5-actions">
 			<button type="button" class="cbi-button" id="diag-refresh" disabled>重新检测</button>
+			<button type="button" class="cbi-button" id="diag-export" data-package="@PS5_VERSION@" disabled>导出脱敏报告</button>
 			<span id="diag-status" class="ps5-detail" role="status">正在加载诊断脚本，若长时间无响应请强制刷新页面。</span>
 		</div>
+		<p>只读检查本机环境，不修改网络规则。报告在浏览器中生成，仅包含版本、组件和检测状态，不含地址、账号、密钥、配置或日志。</p>
 		<details id="diag-details">
-			<summary>查看运行环境和连接状态</summary>
+			<summary>查看网络检查、运行环境和连接状态</summary>
+			<p>规则命中只代表本机曾处理匹配流量。其他网关上的分流规则和 PS5 当前使用的网关需要另行确认。</p>
 			<table class="table" id="diag-table"></table>
 		</details>
 	</div>
@@ -68,14 +71,16 @@
 	<div class="cbi-section">
 		<h3>配置</h3>
 		<pre id="set-config" style="max-height:220px;overflow:auto;white-space:pre-wrap"></pre>
-		<p><a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/policy")%>">编辑访问策略</a></p>
+		<p><a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/policy")%>">查看访问策略</a></p>
 	</div>
 
 	<div class="cbi-section">
 		<h3>备份与恢复</h3>
 		<p>备份包含访问策略、连接设置和插件文件，不含 NAS 密钥、管理密码和路由器配置。跨设备恢复后可能需要重新填写账号和令牌。</p>
 		<button class="cbi-button cbi-button-apply" id="set-backup">下载备份</button>
-		<label class="cbi-button" style="cursor:pointer;margin-left:8px">恢复备份<input id="set-restore" type="file" style="display:none"></label>
+		<button type="button" class="cbi-button" id="set-restore-button" disabled>恢复备份</button>
+		<input id="set-restore" type="file" hidden disabled>
+		<p id="set-restore-hint" role="status">正在确认网络模式…</p>
 		<p id="set-backup-info" class="ps5-detail" role="status"></p>
 	</div>
 
@@ -143,12 +148,30 @@
 	function toastErr(e) { UI.toast(reason(e), 'error'); }
 	function time(value) { return new Date(typeof value === 'number' ? value * 1000 : value).toLocaleString(); }
 
+	var restoreMode;
+	function setRestoreMode(mode) {
+		restoreMode = mode;
+		$('set-restore-button').disabled = $('set-restore').disabled = mode !== 'management' && mode !== 'gateway';
+		$('set-restore-hint').textContent = mode === 'observe' ? '只读检查模式下可下载备份。恢复会修改访问策略，已禁用。' :
+			mode === 'management' ? '仅管理模式下，恢复的访问策略会在启用网关控制后生效。' :
+			mode === 'gateway' ? '' : '无法确认网络模式，暂时无法恢复备份。';
+	}
+
 	function renderState(d) {
 		var st = (d && d.status) || {}, svc = (d && d.service) || {}, cfg = (d && d.config) || {}, ports = svc.ports || {};
-		$('set-status').innerHTML = row('本机地址', st.host_ip) + row('DNS', st.dns) +
-			row('策略主机', svc.ps5_ip || '未配置') + row('网关', st.gateway_error || (svc.ps5_ip ? st.gateway : '未启用')) +
+		var mode = svc.network_mode, gateway = mode === 'gateway';
+		var modes = { management: '仅管理', observe: '只读检查', gateway: '网关控制' };
+		setRestoreMode(mode);
+		$('set-status').innerHTML = row('本机地址', st.host_ip) + row('网络模式', modes[mode] || '未知') +
+			(mode === 'observe' ? row('观察目标', svc.observe_ip || '未指定') +
+				row('本机 conntrack 对外 IPv4 连接数', !svc.observe_ip ? '—' :
+					(svc.observed_connections == null ? '暂时无法读取' : svc.observed_connections)) :
+				(gateway ? row('策略主机', svc.ps5_ip || '未配置') : '')) +
+			row('策略 DNS', gateway ? (st.dns === 'running' ? '运行中' : '未运行') : '未启用') +
+			row('网关控制', st.gateway_error || (!gateway ? '未启用' : (st.gateway === 'active' && svc.ps5_ip ? '已启用' : '未生效'))) +
 			row('网卡', st.interface) + row('运行时间', st.uptime == null ? '—' : st.uptime + ' 秒') +
-			row('端口', 'DNS ' + (ports.dns || '-') + ' / 管理 ' + (ports.admin || '-') + ' / 手册 ' + (ports.https || '-') + ' / 仓库 ' + (ports.repo || '-'));
+			row('配置端口', (gateway ? 'DNS ' + (ports.dns || '-') + ' / ' : '') +
+				'管理 ' + (ports.admin || '-') + ' / 手册 ' + (ports.https || '-') + ' / 仓库 ' + (ports.repo || '-'));
 		$('set-config').textContent = JSON.stringify(cfg, null, 2);
 		var logs = (d && d.logs) || [];
 		var lh = '<tr><th>时间</th><th>客户端</th><th>域名</th><th>动作</th></tr>';
@@ -210,7 +233,10 @@
 	}
 
 	function refresh() {
-		API.get('/api/state').then(renderState).catch(toastErr);
+		API.get('/api/state').then(renderState).catch(function (e) {
+			setRestoreMode(null);
+			toastErr(e);
+		});
 		loadNotify();
 	}
 
@@ -231,24 +257,30 @@
 	$('set-backup').addEventListener('click', function () {
 		API.download('/api/backup?payloads=1');
 	});
+	$('set-restore-button').addEventListener('click', function () { $('set-restore').click(); });
 	$('set-restore').addEventListener('change', async function () {
 		var f = this.files && this.files[0];
 		this.value = '';
-		if (!f || !confirm('从 “' + f.name + '” 恢复？这可能覆盖当前的访问策略、NAS 连接及通知设置。')) return;
+		if (this.disabled || !f || !confirm('从 “' + f.name + '” 恢复？这可能覆盖当前的访问策略、NAS 连接及通知设置。')) return;
 		var info = $('set-backup-info');
-		this.disabled = true;
-		info.textContent = '正在恢复…';
+		$('set-restore-button').disabled = this.disabled = true;
+		info.textContent = '正在确认网络模式…';
 		try {
+			var latest = await API.get('/api/state');
+			if (!latest.service || latest.service.network_mode !== restoreMode) {
+				info.textContent = '网络模式已变化，已取消恢复。请确认当前模式。';
+				return;
+			}
+			info.textContent = '正在恢复…';
 			var restored = await API.upload('/api/backup/restore', f);
 			var labels = { restored: '已恢复', skipped: '已跳过', failed: '失败' };
 			info.textContent = (restored.items || []).map(function (item) {
 				return item.title + ' · ' + (labels[item.state] || item.state) + ' ' + item.detail;
 			}).join('\n') || '备份中没有可恢复的项目。';
-			refresh();
 		} catch (e) {
 			info.textContent = reason(e);
 		} finally {
-			this.disabled = false;
+			refresh();
 		}
 	});
 

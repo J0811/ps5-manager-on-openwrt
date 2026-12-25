@@ -1,9 +1,10 @@
 <%+header%>
 <h2 name="content">访问策略</h2>
-<div class="cbi-map-descr">在「网络与端口」启用网关控制后，策略仅对指定的 IPv4 地址生效。在仅管理模式下保存白名单不会启用分流。</div>
+<div class="cbi-map-descr">在「网络与端口」启用网关控制后，策略仅对指定的 IPv4 地址生效。</div>
 
 <div id="policy-app">
 	<div class="cbi-section">
+		<p id="pol-mode" role="status"></p>
 		<p id="pol-info" role="status"></p>
 		<p id="pol-local"></p>
 		<h3><label for="pol-domains">允许的域名</label></h3>
@@ -41,7 +42,21 @@
 
 	const fields = { domains: '域名', networks: '目标地址', upstream_dns: '上游 DNS' };
 	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-	let baseline = null, busy = false;
+	let baseline = null, busy = false, mode;
+
+	function setMode(value) {
+		mode = value;
+		$('pol-save').textContent = mode === 'gateway' ? '保存并应用' : '保存策略';
+		$('pol-mode').textContent = mode === 'observe' ? '只读检查模式下仅可查看策略，不能保存或回滚。' :
+			mode === 'management' ? '仅管理模式下可预先保存或回滚策略，启用网关控制后才会生效。' :
+			mode === 'gateway' ? '网关控制模式下保存或回滚会立即更新本机策略。' :
+			'无法确认网络模式，暂时只能查看策略。请检查后端版本并重新读取。';
+	}
+
+	function writable() {
+		return baseline && baseline.service && baseline.service.network_mode === mode &&
+			(mode === 'management' || mode === 'gateway');
+	}
 
 	function read() {
 		return {
@@ -57,9 +72,10 @@
 	}
 
 	function controls() {
-		for (const id of ['pol-domains', 'pol-networks', 'pol-upstream']) $(id).disabled = busy || !baseline;
-		$('pol-save').disabled = busy || !dirty();
-		$('pol-rollback').disabled = busy || !baseline || !baseline.status.has_previous;
+		const locked = busy || !writable();
+		for (const id of ['pol-domains', 'pol-networks', 'pol-upstream']) $(id).disabled = locked;
+		$('pol-save').disabled = locked || !dirty();
+		$('pol-rollback').disabled = locked || !baseline.status.has_previous;
 		$('pol-reload').disabled = busy;
 	}
 
@@ -76,10 +92,11 @@
 
 	function fill(data) {
 		const c = data.config, s = data.status;
+		setMode(data.service && data.service.network_mode);
 		$('pol-domains').value = c.domains.join('\n');
 		$('pol-networks').value = c.networks.join('\n');
 		$('pol-upstream').value = c.upstream_dns;
-		$('pol-info').textContent = ['最近应用 ' + (s.last_applied ? new Date(s.last_applied).toLocaleString() : '—'),
+		$('pol-info').textContent = ['最近更新 ' + (s.last_applied ? new Date(s.last_applied).toLocaleString() : '—'),
 			s.gateway_error || s.last_error].filter(Boolean).join(' · ');
 		$('pol-local').textContent = data.local_domains && data.local_domains.length
 			? '由本机直接应答的内置域名有 ' + data.local_domains.join('、') + '。' : '';
@@ -101,7 +118,7 @@
 	}
 
 	async function apply(action) {
-		if (busy) return;
+		if (busy || (action !== 'reload' && !writable())) return;
 		if (action === 'reload' && dirty() && !confirm('放弃未保存的修改并重新读取策略？')) return;
 		if (action === 'rollback' && !confirm('回滚到上一版策略？当前未保存的修改将被丢弃。')) return;
 		busy = true;
@@ -115,24 +132,30 @@
 				$('pol-message').textContent = '';
 				return;
 			}
+			const latestMode = latest.service && latest.service.network_mode;
+			if (latestMode !== mode) {
+				setMode(latestMode);
+				throw new Error('网络模式已变化。当前编辑已保留，请先复制修改，再重新读取策略。');
+			}
 			const rollback = action === 'rollback';
 			if (rollback && (!latest.status.has_previous || latest.status.last_applied !== baseline.status.last_applied))
 				throw new Error('策略已变化，请重新读取后再选择回滚。');
 			const body = rollback ? {} : merge(latest.config);
 			if (!rollback && Object.keys(fields).every(k => same(body[k], latest.config[k]))) {
 				fill(latest);
-				$('pol-message').textContent = '当前策略已经生效。';
+				$('pol-message').textContent = '当前策略已保存。';
 				return;
 			}
-			$('pol-message').textContent = '正在应用策略…';
+			$('pol-message').textContent = rollback ? '正在回滚策略…' : '正在保存策略…';
 			const result = await API.post(rollback ? '/api/rollback' : '/api/config', body);
 			if (result.ok !== true) throw new Error(result.error || '未收到成功确认，请重新读取策略。');
 			applied = true;
 			baseline = null;
 			fill(await state());
-			$('pol-message').textContent = rollback ? '已回滚到上一版策略。' : '已保存并应用。';
+			$('pol-message').textContent = (rollback ? '已回滚到上一版策略。' : '已保存策略。') +
+				(mode === 'management' ? '当前仅管理，策略尚未生效。' : '');
 		} catch (e) {
-			$('pol-message').textContent = (applied ? '策略已应用，但刷新状态失败。请重新读取。' : '') +
+			$('pol-message').textContent = (applied ? '策略已更新，但刷新状态失败。请重新读取。' : '') +
 				(e.error || e.detail || e.message || String(e));
 			UI.toast($('pol-message').textContent, 'error');
 		} finally {

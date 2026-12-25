@@ -40,7 +40,16 @@ replace_function('    def units(self):', '    def service_info(self):',
                  '    units = openwrt_runtime.units\n\n')
 replace("            'subnet': get('subnet', ''),",
         "            'subnet': get('subnet', ''),\n"
+        "            'network_mode': self.engine.firewall.mode,\n"
+        "            'observe_ip': self.engine.firewall.observe_ip,\n"
+        "            'observed_connections': self.engine.firewall.observed_connections(),\n"
         "            'ps5_ip': self.engine.firewall.console,")
+replace("gateway = 'error' if self.engine.gateway_error else 'active'",
+        "gateway = 'error' if self.engine.gateway_error else "
+        "('active' if self.engine.firewall.console else 'disabled')")
+replace("'dns': 'running', 'gateway': gateway",
+        "'dns': 'running' if self.engine.firewall.console else 'disabled', 'gateway': gateway")
+replace("autoscan=True)", "autoscan=engine.firewall.mode != 'observe')")
 replace("json.loads((data / 'credentials.json').read_text())",
         "openwrt_runtime.credentials(data, AuthManager.make_credentials)")
 replace("    return credentials\n", "    (path.parent / 'initial-password').unlink(missing_ok=True)\n"
@@ -56,13 +65,37 @@ replace("        route = _lookup(POST_ROUTES, POST_PREFIXES, self.path)",
         "            self.send_body(409, {'error': '请通过 OpenWrt 软件包管理器升级'})\n"
         "            return\n"
         "        route = _lookup(POST_ROUTES, POST_PREFIXES, self.path)")
+# Enforce the same access-policy restriction on the direct API and LuCI.
+# The raw backup handler normally checks its own session before reading the upload.
+auth = "        if route.auth and not self.require_session(write=route.auth == 'write'):\n            return\n"
+replace(auth, auth +
+        "        if (path in ('/api/config', '/api/rollback', '/api/allow', '/api/backup/restore')\n"
+        "                and self.server.app.engine.firewall.mode == 'observe'):\n"
+        "            if route.auth or self.require_session(write=True):\n"
+        "                self.send_body(409, {'error': '只读检查模式禁止修改或恢复访问策略'})\n"
+        "            return\n")
 replace("    initialize_engine(engine)\n", "")
 replace("    dns_servers = start_dns(engine, '0.0.0.0', dns_port)",
         "    with store.lock:\n"
-        "        dns_servers = start_dns(engine, host_ip, dns_port)\n"
+        "        dns_servers = start_dns(engine, host_ip, dns_port) if engine.firewall.console else []\n"
         "        bridge = openwrt_runtime.start_bridge(admin, AdminHandler)\n"
         "        initialize_engine(engine)")
 replace('    for server in [admin] + dns_servers:', '    for server in [bridge, admin] + dns_servers:')
+replace("logging.info('DNS and gateway active; admin https://%s:%d', host_ip, admin_port)",
+        "logging.info('Network mode %s, admin https://%s:%d', engine.firewall.mode, host_ip, admin_port)")
+path.write_text(source, encoding='utf-8')
+
+# A LuCI hostname may differ from the router's LAN address. Also check here
+# before the manual add operation records a host or initiates a connection.
+path = root / 'server/ps5.py'
+source = path.read_text(encoding='utf-8')
+replace("        if address not in ipaddress.ip_network(self.config.subnet, strict=False):",
+        "        lan = ipaddress.ip_network(self.config.subnet, strict=False)\n"
+        "        if (address in (lan.network_address, lan.broadcast_address) or address.is_loopback\n"
+        "                or address.is_multicast or address.is_reserved or address.packed[0] == 0\n"
+        "                or str(address) == self.config.host_ip):\n"
+        "            raise ValueError('请输入可用的 PS5 地址，不能使用路由器或保留地址')\n"
+        "        if address not in lan:")
 path.write_text(source, encoding='utf-8')
 
 # Rebase local links on the actual listener, never on the request Host header.
@@ -88,12 +121,20 @@ path.write_text(source, encoding='utf-8')
 # Keep diagnostics actionable on OpenWrt. Gateway policy is opt-in.
 path = root / 'server/selfcheck.py'
 source = path.read_text(encoding='utf-8')
+for name in ('dns', 'upstream'):
+    header = f'def check_{name}(ctx):\n'
+    replace(header, header +
+            "    if not ctx.engine.firewall.console:\n"
+            "        return result('skip', '当前未启用策略 DNS')\n")
 replace('def check_gateway(ctx):\n',
         "def check_gateway(ctx):\n"
+        "    if ctx.engine.firewall.console_error:\n"
+        "        return result('fail', ctx.engine.firewall.console_error)\n"
         "    if not ctx.engine.firewall.console:\n"
-        "        return result('skip', '未指定 PS5，请在「网络与端口」填写固定 IPv4 地址')\n")
+        "        return result('skip', '当前未启用网关控制')\n")
 replace("    hosts = _known_ps5(ctx)\n",
         "    hosts = [ctx.engine.firewall.console] if ctx.engine.firewall.console else []\n")
+replace("return result('skip', '还没有发现过 PS5')", "return result('skip', '当前未启用网关控制')")
 replace('sudo apt install conntrack', 'opkg install conntrack')
 replace('sudo apt install python3-smbc', '需要适用于本机的 Python smbc 模块')
 replace("'install.sh --with-extract'", "'需要 libarchive'")
