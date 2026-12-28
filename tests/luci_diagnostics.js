@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const button = { addEventListener(event, callback) { this[event] = callback; } };
-const download = { ...button, getAttribute(name) { assert.equal(name, 'data-package'); return '0.3.3-r1'; } };
+const download = { ...button, getAttribute(name) { assert.equal(name, 'data-package'); return '0.3.3-r2'; } };
 let blob, clicks = 0;
 const link = {
 	click() {
@@ -135,7 +135,7 @@ async function test() {
 	assert.equal(blob.type, 'application/json');
 	const exported = JSON.parse(await blob.text());
 	assert.deepEqual(exported.network, network);
-	assert.equal(exported.package, '0.3.3-r1');
+	assert.equal(exported.package, '0.3.3-r2');
 	assert.equal(exported.version, 'v1.19.1');
 	assert(!Object.hasOwn(exported, 'firmware'));
 

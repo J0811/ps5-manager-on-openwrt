@@ -198,10 +198,20 @@ if ! opkg list-installed luci-base | grep -q '^luci-base '; then opkg install lu
 wait_for /etc/init.d/uhttpd running
 stage="clean install"
 echo "Installing candidate on clean OpenWrt"
-# Leave dependency selection to opkg. No forced installs or package overrides.
-opkg install /tmp/candidate.ipk
+# Retry only a feed download failure, never a failing installation script.
+if ! opkg install /tmp/candidate.ipk > /tmp/ps5-install.log 2>&1; then
+	cat /tmp/ps5-install.log
+	grep -q 'opkg_download: Failed to download' /tmp/ps5-install.log || exit 1
+	sleep 5
+	opkg install /tmp/candidate.ipk
+else
+	cat /tmp/ps5-install.log
+fi
 version_is "$4"
 test "$(uci get ps5-manage.main.dns_port)" = 15353
+# Reproduce the restricted command path of the LuCI worker on 23.05.
+PATH=/bin:/usr/bin python3 -B /usr/lib/ps5-manage/server/openwrt_network.py ports 15353 |
+	python3 -c 'import json,sys; assert json.load(sys.stdin)["ok"] is True'
 for feature in gateway_dns gateway_manual gateway_filter; do
 	test "$(uci get "ps5-manage.main.$feature")" = 1
 done

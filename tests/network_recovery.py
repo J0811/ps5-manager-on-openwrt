@@ -111,6 +111,14 @@ class Gateway(unittest.TestCase):
                     server.shutdown()
                     server.server_close()
 
+    def test_luci_without_sbin(self):
+        with patch.dict(os.environ, {'PATH': '/bin:/usr/bin'}, clear=True), \
+                patch.object(subprocess, 'check_output', return_value='15353\n') as call:
+            self.assertEqual(net.option('dns_port'), '15353')
+            self.assertEqual(call.call_args.args[0][0], 'uci')
+            self.assertIn('/sbin', call.call_args.kwargs['env']['PATH'].split(':'))
+            self.assertEqual(os.environ['PATH'], '/bin:/usr/bin')
+
     def test_port_recommendation(self):
         opts = {'host_ip':'192.0.2.1', 'manual_port':'15354', 'dns_port':'5353'}
         with patch.object(net, 'option', side_effect=lambda k, default='': opts.get(k, default)), \

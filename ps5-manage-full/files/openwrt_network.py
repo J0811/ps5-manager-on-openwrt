@@ -22,7 +22,10 @@ ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.Subpr
 
 
 def run(*cmd):
-    return subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL, timeout=4).strip()
+    # Older LuCI workers can omit /sbin from PATH. Only use OpenWrt system
+    # directories, independent of the web server's environment.
+    return subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL, timeout=4,
+                                   env={'PATH': '/sbin:/usr/sbin:/bin:/usr/bin'}).strip()
 
 
 def option(key, default=''):

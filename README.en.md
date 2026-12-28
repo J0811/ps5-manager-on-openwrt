@@ -17,7 +17,7 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.3-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.3-r2** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Interface language
 
@@ -39,7 +39,7 @@ Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://g
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.3-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.3-r2_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 

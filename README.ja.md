@@ -17,7 +17,7 @@ OpenWrt 向けの [PS5 Manage](https://github.com/wujiezero/ps5-manage) クラ�
 
 ## はじめに
 
-LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.3-r1** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
+LuCI から PS5、NAS、セーブデータ、アクセス制御を管理できます。**ps5-manage-full 0.3.3-r2** は LuCI 画面、ローカル API ブリッジ、[wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) を 1 つにまとめた OpenWrt パッケージです。上流とは独立して開発しています。第三者のコンポーネントについては [NOTICE.md](NOTICE.md) を参照してください。
 
 ## 表示言語
 
@@ -39,7 +39,7 @@ PS5 Manage の LuCI 画面と独立した Web 管理画面は、簡体字中国�
 ./build-ipk.sh
 ```
 
-ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.3-r1_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
+ダウンロードした IPK またはローカルで生成した `out/ps5-manage-full_0.3.3-r2_all.ipk` をルーターにコピーし、`/tmp/ps5-manage-full.ipk` として保存します。以降のコマンドはルーター上で root として実行します。
 
 ### 旧版から更新する場合の準備
 

@@ -17,7 +17,7 @@
 
 ## 简介
 
-在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.3-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
+在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.3-r2** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 
 ## 界面语言
 
@@ -41,7 +41,7 @@ PS5 Manage 的 LuCI 页面和独立 Web 管理页支持简体中文、英语和�
 sh ./build-ipk.sh
 ```
 
-将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.3-r1_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
+将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.3-r2_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
 
 ### 从旧版升级
 
