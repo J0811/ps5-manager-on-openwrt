@@ -24,6 +24,14 @@ def replace_function(start, following, replacement):
 replace('from policy import ConfigStore, Firewall, LOCAL_DOMAINS',
         'from policy import ConfigStore, LOCAL_DOMAINS\n'
         'import openwrt_runtime\nfrom openwrt_runtime import RouterFirewall as Firewall')
+replace('        name = static_name(self.path)',
+        '        name = static_name(self.path)\n'
+        '        if name in ("index.html", "index.en.html", "index.ja.html"):\n'
+        '            name = openwrt_runtime.web_index(self.headers)')
+vary = "self.send_header('Vary', 'Accept-Encoding')"
+if source.count(vary) != 2:
+    raise SystemExit("Expected cache variation for static files and 304 replies")
+source = source.replace(vary, "self.send_header('Vary', 'Accept-Encoding, Cookie, Accept-Language')")
 replace("def _read_conntrack():\n    result = subprocess.run(['conntrack', '-L'],",
         "def _read_conntrack(console):\n"
         "    if not console:\n"
@@ -41,6 +49,9 @@ replace_function('    def units(self):', '    def service_info(self):',
 replace("            'subnet': get('subnet', ''),",
         "            'subnet': get('subnet', ''),\n"
         "            'network_mode': self.engine.firewall.mode,\n"
+        "            'gateway_dns': self.engine.firewall.gateway_dns,\n"
+        "            'gateway_manual': self.engine.firewall.gateway_manual,\n"
+        "            'gateway_filter': self.engine.firewall.gateway_filter,\n"
         "            'observe_ip': self.engine.firewall.observe_ip,\n"
         "            'observed_connections': self.engine.firewall.observed_connections(),\n"
         "            'ps5_ip': self.engine.firewall.console,")
@@ -48,7 +59,7 @@ replace("gateway = 'error' if self.engine.gateway_error else 'active'",
         "gateway = 'error' if self.engine.gateway_error else "
         "('active' if self.engine.firewall.console else 'disabled')")
 replace("'dns': 'running', 'gateway': gateway",
-        "'dns': 'running' if self.engine.firewall.console else 'disabled', 'gateway': gateway")
+        "'dns': self.engine.firewall.dns_state, 'gateway': gateway")
 replace("autoscan=True)", "autoscan=engine.firewall.mode != 'observe')")
 replace("json.loads((data / 'credentials.json').read_text())",
         "openwrt_runtime.credentials(data, AuthManager.make_credentials)")
@@ -76,10 +87,8 @@ replace(auth, auth +
         "            return\n")
 replace("    initialize_engine(engine)\n", "")
 replace("    dns_servers = start_dns(engine, '0.0.0.0', dns_port)",
-        "    with store.lock:\n"
-        "        dns_servers = start_dns(engine, host_ip, dns_port) if engine.firewall.console else []\n"
-        "        bridge = openwrt_runtime.start_bridge(admin, AdminHandler)\n"
-        "        initialize_engine(engine)")
+        "    dns_servers = openwrt_runtime.start_gateway(engine, start_dns, initialize_engine)\n"
+        "    bridge = openwrt_runtime.start_bridge(admin, AdminHandler)")
 replace('    for server in [admin] + dns_servers:', '    for server in [bridge, admin] + dns_servers:')
 replace("logging.info('DNS and gateway active; admin https://%s:%d', host_ip, admin_port)",
         "logging.info('Network mode %s, admin https://%s:%d', engine.firewall.mode, host_ip, admin_port)")
@@ -113,6 +122,9 @@ path.write_text(source, encoding='utf-8')
 # Accept policy DNS only from the selected console and the router's self-check.
 path = root / 'server/dns_service.py'
 source = path.read_text(encoding='utf-8')
+# Do not share a UDP socket with another responder (especially an mDNS service).
+replace("class UDPServer(LimitedThreads, socketserver.UDPServer):\n    allow_reuse_address = True",
+        "class UDPServer(LimitedThreads, socketserver.UDPServer):\n    allow_reuse_address = False")
 replace('            server.engine = engine\n',
         '            server.engine = engine\n'
         '            server.verify_request = lambda request, address: address[0] in (ip, engine.firewall.console)\n')
@@ -121,20 +133,40 @@ path.write_text(source, encoding='utf-8')
 # Keep diagnostics actionable on OpenWrt. Gateway policy is opt-in.
 path = root / 'server/selfcheck.py'
 source = path.read_text(encoding='utf-8')
+replace('from policy import LOCAL_DOMAINS', 'from policy import LOCAL_DOMAINS\nimport openwrt_runtime')
 for name in ('dns', 'upstream'):
     header = f'def check_{name}(ctx):\n'
     replace(header, header +
-            "    if not ctx.engine.firewall.console:\n"
-            "        return result('skip', '当前未启用策略 DNS')\n")
+            "    if not ctx.engine.firewall.gateway_dns:\n"
+            "        return result('skip', '当前未启用策略 DNS')\n"
+            "    if ctx.engine.firewall.dns_state != 'running':\n"
+            "        return result('fail', '策略 DNS 未启动，请检查 TCP 和 UDP 端口占用')\n")
+replace("    wrong = []\n    for name in LOCAL_DOMAINS:",
+        "    wrong = []\n"
+        "    try:\n"
+        "        openwrt_runtime.dns_check(host, port)\n"
+        "    except Exception:\n"
+        "        return result('fail', '策略 DNS 的 TCP 或 UDP 本地应答异常')\n"
+        "    for name in LOCAL_DOMAINS:")
 replace('def check_gateway(ctx):\n',
         "def check_gateway(ctx):\n"
         "    if ctx.engine.firewall.console_error:\n"
         "        return result('fail', ctx.engine.firewall.console_error)\n"
         "    if not ctx.engine.firewall.console:\n"
         "        return result('skip', '当前未启用网关控制')\n")
+replace_function("    try:\n        if probes.read_text('/proc/sys/net/ipv6/conf/all/forwarding')",
+                 "    if problems:\n        return result('fail', '；'.join(problems)", "")
+replace_function("def check_ipv6(ctx):", "def check_components(ctx):",
+                 "def check_ipv6(ctx):\n    return openwrt_runtime.ipv6_risk(ctx)\n\n\n")
 replace("    hosts = _known_ps5(ctx)\n",
         "    hosts = [ctx.engine.firewall.console] if ctx.engine.firewall.console else []\n")
 replace("return result('skip', '还没有发现过 PS5')", "return result('skip', '当前未启用网关控制')")
+replace("    asked = {str(row.get('client'))",
+        "    if not ctx.engine.firewall.gateway_dns:\n"
+        "        return result('skip', '策略 DNS 未启用，请在网络诊断中核对本机转发计数')\n"
+        "    asked = {str(row.get('client'))")
+replace('DNS 与网关都指向本机', '本机见到 DNS 和连接记录，其他出口未验证')
+replace('PS5 网络指向', 'PS5 本机流量线索')
 replace('sudo apt install conntrack', 'opkg install conntrack')
 replace('sudo apt install python3-smbc', '需要适用于本机的 Python smbc 模块')
 replace("'install.sh --with-extract'", "'需要 libarchive'")

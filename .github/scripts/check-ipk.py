@@ -29,6 +29,7 @@ def check(path):
             for name in (
                 "./etc/init.d/ps5-manage",
                 "./usr/lib/ps5-manage/server/server.py",
+                "./usr/lib/ps5-manage/server/openwrt_network.py",
                 "./usr/lib/ps5-manage/web/index.html",
                 "./usr/lib/lua/luci/controller/ps5manage.lua",
                 "./usr/lib/lua/luci/ps5manage/compat.lua",
@@ -38,6 +39,10 @@ def check(path):
                 "./usr/lib/lua/luci/view/ps5-manage/common.htm",
                 "./usr/lib/lua/luci/view/ps5-manage/overview.htm",
                 "./usr/lib/lua/luci/view/ps5-manage/settings.htm",
+                "./usr/lib/lua/luci/view/ps5-manage/network_diag.htm",
+                "./usr/lib/lua/luci/view/ps5-manage/network_preview.htm",
+                "./usr/lib/lua/luci/view/ps5-manage/diagnostics_panel.htm",
+                "./www/luci-static/resources/ps5-manage/network_preview.js",
                 "./www/luci-static/resources/ps5-manage/api.js",
                 "./www/luci-static/resources/ps5-manage/diagnostics.js",
                 "./usr/share/rpcd/acl.d/luci-app-ps5-manage.json",

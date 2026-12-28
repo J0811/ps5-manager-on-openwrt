@@ -12,9 +12,20 @@ import threading
 import time
 
 from dns_service import LimitedThreads
-from policy import Firewall, validate_config
+from policy import Firewall, LOCAL_DOMAINS, validate_config
 
 SOCKET = Path('/var/run/ps5-manage/luci.sock')
+
+
+def web_index(headers):
+    """Use only fixed file names. Share the preference with LuCI on the same host."""
+    pages = {'zh': 'index.html', 'en': 'index.en.html', 'ja': 'index.ja.html'}
+    for entry in headers.get('Cookie', '').split(';'):
+        key, _, value = entry.strip().partition('=')
+        if key == 'ps5_language' and value in pages:
+            return pages[value]
+    language = headers.get('Accept-Language', '').strip().lower()[:2]
+    return pages.get(language, 'index.html')
 
 
 def _secret(path, value):
@@ -46,7 +57,7 @@ def units(app):
             query = subprocess.run(['ubus', 'call', 'service', 'list', json.dumps({'name': name})],
                                    capture_output=True, text=True, check=True, timeout=3)
             instances = json.loads(query.stdout).get(name, {}).get('instances', {})
-            active = any(item.get('running') for item in instances.values())
+            active = any(item.get('running') for key, item in instances.items() if key != 'network_check')
             state = 'active' if active else 'inactive'
         except (OSError, subprocess.SubprocessError, ValueError):
             state = 'unknown'
@@ -67,6 +78,20 @@ def start_bridge(admin, handler):
     # Use a separate handler on a root-only local socket. The public HTTPS
     # handler always requires upstream's own credentials and session.
     class LuCIHandler(handler):
+        def do_GET(self):
+            # Never expose the network revision on the unauthenticated HTTPS endpoint.
+            if self.path == '/api/openwrt/health':
+                engine = self.server.app.engine
+                fw = engine.firewall
+                settings = self.server.app.settings
+                return self.send_body(200, {
+                    'revision': os.getenv('PS5_MANAGE_REVISION', ''),
+                    'ok': not (engine.gateway_error or fw.console_error),
+                    'host': fw.host_ip,
+                    'ports': [settings.admin_port, settings.repo_port, settings.https_port],
+                })
+            return super().do_GET()
+
         def guard(self):
             return self.path.startswith('/api/')
 
@@ -89,6 +114,82 @@ def start_bridge(admin, handler):
     SOCKET.chmod(0o600)
     threading.Thread(target=bridge.serve_forever, daemon=True).start()
     return bridge
+
+
+def dns_check(host, port):
+    """Check both real listeners before routing even one client packet to them."""
+    import dns.message
+    import dns.query
+    import dns.rdatatype
+    for ask in (dns.query.udp, dns.query.tcp):
+        reply = ask(dns.message.make_query(LOCAL_DOMAINS[0], 'A'), host, port=port, timeout=2)
+        if not any(item.address == host for rr in reply.answer
+                   if rr.rdtype == dns.rdatatype.A for item in rr):
+            raise ValueError('incorrect policy DNS answer')
+
+
+def start_gateway(engine, start_dns, initialize):
+    """Failure here must never prevent LuCI or the admin HTTPS service starting."""
+    fw = engine.firewall
+    servers = []
+    try:
+        if fw.console_error:
+            raise ValueError(fw.console_error)
+        if fw.gateway_dns:
+            fw.dns_state = 'error'
+            servers = start_dns(engine, fw.host_ip, fw.dns)
+            # The DNS handlers take the policy lock. Do not hold it while probing.
+            dns_check(fw.host_ip, fw.dns)
+            fw.dns_state = 'running'
+        with engine.store.lock:
+            if initialize(engine):
+                return servers
+        message = engine.gateway_error or '网关初始化失败'
+    except Exception as exc:
+        message = fw.console_error or (
+            f'策略 DNS {fw.dns} 启动失败，请检查 TCP 和 UDP 占用或更换端口（{type(exc).__name__}）')
+    for server in servers:
+        server.shutdown()
+        server.server_close()
+    if fw.gateway_dns:
+        fw.dns_state = 'error'
+    if fw.mode == 'gateway':
+        try:
+            fw.retire()
+        except Exception:
+            message += '。旧规则清理失败，请核对 ps5guard'
+    engine.last_error = engine.gateway_error = message
+    logging.error('%s', message)
+    return []
+
+
+def ipv6_risk(ctx):
+    """Only report evidence local to this router. Another RA can select a different gateway."""
+    evidence = []
+    unknown = False
+    try:
+        forwarding = ctx.probes.read_text('/proc/sys/net/ipv6/conf/all/forwarding').strip()
+        if forwarding == '1':
+            evidence.append('本机已开启 IPv6 转发')
+        elif forwarding != '0':
+            unknown = True
+    except OSError:
+        unknown = True
+    try:
+        code, routes = ctx.probes.run(['ip', '-6', 'route', 'show', 'default'])
+        if code:
+            unknown = True
+        elif routes.strip():
+            evidence.append('本机存在 IPv6 默认路由')
+    except (OSError, subprocess.SubprocessError):
+        unknown = True
+    if evidence:
+        return dict(status='warn', code='ipv6_possible', detail='；'.join(evidence) +
+                    '。IPv4 策略不覆盖 IPv6，尚未确认 PS5 的实际路径。',
+                    fix='请核对主路由的 RA 通告和设备级 IPv6 设置。')
+    return dict(status='skip', code='ipv6_unknown' if unknown else 'ipv6_unseen',
+                detail=('无法完整读取本机 IPv6 状态' if unknown else '本机未见 IPv6 转发或默认路由') +
+                '。其他网关路径未验证。', fix='')
 
 
 class RouterFirewall(Firewall):
@@ -128,6 +229,14 @@ class RouterFirewall(Firewall):
         self.manual = int(os.environ['PS5_MANAGE_PORT_HTTPS'])
         if not all(1 <= port <= 65535 for port in (self.dns, self.manual)):
             raise ValueError('invalid DNS or manual port')
+        def enabled(name):
+            return bool(self.console) and os.getenv('PS5_MANAGE_GATEWAY_' + name, '1') == '1'
+        self.gateway_dns = enabled('DNS')
+        self.gateway_manual = enabled('MANUAL')
+        self.gateway_filter = enabled('FILTER')
+        self.dns_state = 'disabled'
+        if self.console and not any((self.gateway_dns, self.gateway_manual, self.gateway_filter)):
+            self.console_error = '网关控制至少需要启用一项功能。'
 
     def observed_connections(self):
         """Count only this router's original-direction IPv4 flows. Never probe a host."""
@@ -153,7 +262,7 @@ class RouterFirewall(Firewall):
         return count
 
     def render(self, config, leases):
-        if self.mode != 'gateway' or not self.console:
+        if self.mode != 'gateway' or not self.console or self.console_error:
             return ''
         static = ', '.join(validate_config(config)['networks'])
         dynamic = ', '.join(item for _, item in sorted(self._lease_elements(leases)))
@@ -165,31 +274,41 @@ class RouterFirewall(Firewall):
                 lines.append(f'    elements = {{ {values} }}')
             lines.append('  }')
         match = f'iifname "{self.interface}" ip saddr {self.console}'
-        lines += [
-            '  chain prerouting {',
-            '    type nat hook prerouting priority dstnat - 5; policy accept;',
-            f'    {match} udp dport 53 counter dnat ip to {self.host_ip}:{self.dns}',
-            f'    {match} tcp dport 53 counter dnat ip to {self.host_ip}:{self.dns}',
-            f'    {match} ip daddr {self.host_ip} tcp dport 443 counter dnat ip to {self.host_ip}:{self.manual}',
-            '  }',
-            '  chain console_v4 {',
-            f'    ip daddr {self.lan} return',
-            '    meta l4proto { tcp, udp } th dport { 53, 853 } counter drop',
-            '    ip daddr @static_v4 counter return',
-            '    ip daddr @dynamic_v4 counter return',
-            '    counter drop',
-            '  }',
-            '  chain forward {',
-            '    type filter hook forward priority filter - 5; policy accept;',
-            f'    {match} jump console_v4',
-            '  }',
-        ]
+        if self.gateway_dns or self.gateway_manual:
+            lines += ['  chain prerouting {', '    type nat hook prerouting priority dstnat - 5; policy accept;']
+            if self.gateway_dns:
+                for proto in ('udp', 'tcp'):
+                    lines.append(f'    {match} {proto} dport 53 counter dnat ip to {self.host_ip}:{self.dns}')
+            if self.gateway_manual:
+                lines.append(f'    {match} ip daddr {self.host_ip} tcp dport 443 counter dnat ip to {self.host_ip}:{self.manual}')
+            lines.append('  }')
+        if self.gateway_filter:
+            lines += [
+                '  chain console_v4 {',
+                f'    ip daddr {self.lan} return',
+                '    meta l4proto { tcp, udp } th dport { 53, 853 } counter drop',
+                '    ip daddr @static_v4 counter return',
+                '    ip daddr @dynamic_v4 counter return',
+                '    counter drop',
+                '  }',
+                '  chain forward {',
+                '    type filter hook forward priority filter - 5; policy accept;',
+                f'    {match} counter jump console_v4',
+                '  }',
+            ]
         return '\n'.join(lines + ['}', ''])
 
     def apply(self, config, leases):
-        rules = self.render(config, leases)
         if self.mode != 'gateway':
             return
+        if self.gateway_dns and self.dns_state != 'running':
+            raise ValueError('策略 DNS 不可用，不能安装重定向')
+        self._replace(self.render(config, leases))
+
+    def retire(self):
+        self._replace('')
+
+    def _replace(self, rules):
         with self.lock:
             # A LAN change can invalidate a saved target on procd reload.
             # Retire stale rules, but leave a foreign table of the same name alone.
@@ -209,7 +328,7 @@ class RouterFirewall(Firewall):
             self._run(['nft', '-f', '-'], input=script)
 
     def add_leases(self, leases, refresh=()):
-        if self.console:
+        if self.gateway_filter and self.gateway_dns and self.dns_state == 'running':
             return super().add_leases(leases, refresh)
 
     def counters(self):

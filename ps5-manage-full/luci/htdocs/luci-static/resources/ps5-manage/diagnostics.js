@@ -6,6 +6,7 @@
 	var status = document.getElementById('diag-status');
 	var details = document.getElementById('diag-details');
 	var table = document.getElementById('diag-table');
+	var runtime = document.getElementById('diag-runtime');
 	var hints = {
 		E101: '主服务未运行，请检查启动项和系统日志',
 		E102: '本地套接字不存在，请检查后端是否已启动',
@@ -29,7 +30,9 @@
 
 	var installed = { present: '存在', absent: '未检测到' };
 	var toggle = { enabled: '已启用', disabled: '未启用' };
-	var port = { own: '本服务监听', conflict: '被其他进程占用', free: '未监听' };
+	var port = { own: '本服务监听', conflict: '被其他进程占用', free: '未发现占用冲突' };
+	var bind = { lan: 'LAN 地址', wildcard: '通配地址', loopback: '仅回环', other: '其他地址', none: '无监听' };
+	var hits = { matched: '已命中', idle: '尚未命中', disabled: '未启用' };
 	// The same field-specific allowlist drives display and the exported JSON.
 	var fields = {
 		mode: { management: '仅管理', observe: '只读检查', gateway: '网关控制' },
@@ -37,8 +40,12 @@
 		policy: { absent: '未发现策略表', inactive: '未挂接规则', loaded: '已加载，尚无命中',
 			matched: '已记录匹配流量', mismatch: '与当前配置不符' },
 		openclash: { running: '运行中', stopped: '未运行', absent: '未检测到', other_clash: '检测到其他 Clash 进程' },
-		fake_ip: toggle, dns_hijack: toggle, dns53: { listening: '有监听', free: '未监听' },
+		fake_ip: toggle, dns_hijack: toggle, transparent_proxy: toggle, dns53: { listening: '有监听', free: '未监听' },
 		fw3: installed, fw4: installed, nftables: installed, iptables: installed, ipv6: toggle,
+		ipv6_forwarding: toggle, ipv6_default_route: { enabled: '存在', disabled: '未发现' }, ipv6_ra: toggle,
+		gateway_dns: toggle, gateway_manual: toggle, gateway_filter: toggle,
+		dns_hits: hits, manual_hits: hits, forward_hits: hits,
+		port_dns_tcp: port, port_dns_udp: port, port_dns_tcp_bind: bind, port_dns_udp_bind: bind,
 		port_dns: port, port_admin: port, port_manual: port, port_repo: port
 	};
 	var ports = { port_dns: '策略 DNS 端口', port_admin: '管理接口端口', port_manual: '用户手册端口', port_repo: '插件仓库端口' };
@@ -56,34 +63,56 @@
 	function networkRows(source) {
 		var n = networkData(source), warnings = [];
 		function label(key) { return fields[key][n[key]] || '未知'; }
+		function evidence(prefix) {
+			var packets = source[prefix + '_packets'], key = prefix + '_hits';
+			var counted = n[key] === 'matched' || n[key] === 'idle';
+			return label(key) + (counted && Number.isSafeInteger(packets) && packets >= 0 ? ' · ' + packets + ' 个包' : '');
+		}
+		var needsDNS = n.mode === 'gateway' && n.gateway_dns !== 'disabled';
+		var dnsPorts = [n.port_dns, n.port_dns_tcp, n.port_dns_udp];
 		row('网络模式', label('mode'));
 		row('策略目标', label('target'));
+		row('已配置的网关开关', '策略 DNS ' + label('gateway_dns') + ' / 手册 ' + label('gateway_manual') +
+			' / IPv4 限制 ' + label('gateway_filter') + '（仅网关控制模式生效）');
 		row('本机 PS5 规则', label('policy'));
+		row('DNS 重定向', evidence('dns'));
+		row('手册重定向', evidence('manual'));
+		row('IPv4 转发规则', evidence('forward'));
 		row('OpenClash', label('openclash'));
 		row('OpenClash 配置', 'Fake-IP ' + label('fake_ip') + ' / DNS 接管 ' + label('dns_hijack'));
+		row('透明代理配置线索', label('transparent_proxy') + '，实际分流路径需另行确认');
 		row('本机 DNS 端口 53', label('dns53'));
 		row('防火墙程序', 'fw3 ' + label('fw3') + ' / fw4 ' + label('fw4'));
 		row('规则工具', 'nftables ' + label('nftables') + ' / iptables ' + label('iptables'));
 		row('本机 IPv6 内核支持', label('ipv6'));
+		row('本机 IPv6 转发', label('ipv6_forwarding'));
+		row('本机 IPv6 默认路由', label('ipv6_default_route'));
+		row('本机 LAN 路由器通告（RA）配置', label('ipv6_ra'));
+		row('IPv6 覆盖范围', '本插件不限制 IPv6。无法仅凭本机状态推断 PS5 能否出网，其他路径未验证。');
+		row('策略 DNS · TCP', label('port_dns_tcp') + ' · ' + label('port_dns_tcp_bind'));
+		row('策略 DNS · UDP', label('port_dns_udp') + ' · ' + label('port_dns_udp_bind'));
 		Object.keys(ports).forEach(function (key) {
-			if (key === 'port_dns' && (n.mode === 'observe' || n.mode === 'management')) {
-				row(ports[key], '当前模式无需监听' + (n[key] === 'conflict' ? '，切换到网关控制前请检查端口占用。' : ''));
+			if (key === 'port_dns' && !needsDNS && n.mode !== 'unknown') {
+				row(ports[key], (n.mode === 'gateway' ? '策略 DNS 已关闭' : '当前模式无需监听') +
+					(dnsPorts.includes('conflict') ? (n.mode === 'gateway' ? '，启用前请检查端口占用。' : '，切换到网关控制前请检查端口占用。') : ''));
 				return;
 			}
 			row(ports[key], label(key));
-			if (n[key] === 'conflict') warnings.push(ports[key] + '可能冲突，请核对「网络与端口」及其他服务的监听设置。');
+			if (key === 'port_dns' ? dnsPorts.includes('conflict') : n[key] === 'conflict')
+				warnings.push(ports[key] + '可能冲突，请核对「网络与端口」及其他服务的监听设置。');
 		});
 		if (n.policy === 'mismatch') warnings.push('本机 PS5 规则与配置不符，请核对网络模式、策略目标和主服务状态。');
 		if (n.mode === 'gateway') {
 			if (n.target === 'missing' || n.target === 'invalid') warnings.push('请在「网络与端口」填写有效的策略目标地址。');
-			if (n.port_dns === 'free') warnings.push('策略 DNS 端口未监听，请检查主服务，避免重定向后无法解析域名。');
+			if (needsDNS && dnsPorts.includes('free')) warnings.push('策略 DNS 需要同时监听 TCP 和 UDP，请检查主服务，避免重定向后无法解析域名。');
+			if (!needsDNS && n.gateway_filter === 'enabled') warnings.push('策略 DNS 已关闭，IPv4 限制只能使用静态白名单。');
 			if (n.nftables === 'absent') warnings.push('未检测到 nftables，无法应用网关访问策略。');
 			if (n.policy === 'absent' || n.policy === 'inactive') warnings.push('尚未检测到本机 PS5 网关规则，请检查主服务和防火墙。');
 			if (n.openclash === 'running' || n.openclash === 'other_clash')
 				warnings.push('若 Clash 已接管 PS5 的流量，请避免重复分流，必要时选用仅管理模式。');
-			if (n.dns_hijack === 'enabled' || n.fake_ip === 'enabled')
+			if (needsDNS && (n.dns_hijack === 'enabled' || n.fake_ip === 'enabled'))
 				warnings.push('请核对 PS5 的 DNS 路径，避免重复接管或将 Fake-IP 用作真实目标地址。');
-			if (n.ipv6 === 'enabled') warnings.push('当前网关策略仅覆盖 IPv4，请单独确认 PS5 的 IPv6 路径。');
+			if (n.gateway_filter !== 'disabled') warnings.push('当前网关策略仅覆盖 IPv4，请单独确认 PS5 的 IPv6 路径。');
 		}
 		warnings.forEach(function (warning) { row('网络提示', warning); });
 		return warnings.length;
@@ -173,7 +202,7 @@
 		if (api && api.error && !problem) {
 			problem = (d ? '本地后端可用，' : '') + 'LuCI API 桥检测失败，' + api.error;
 		}
-		if (problem || warningCount) details.open = true;
+		if (runtime || problem || warningCount) details.open = true;
 		status.classList.toggle('ps5-error', !!problem);
 		status.textContent = problem || (d && version ? 'LuCI 已连接本地后端。' : '正在检测…');
 		if (warningCount) status.textContent += ' 有 ' + warningCount + ' 条网络提示。';
@@ -195,6 +224,15 @@
 		var data = await window.PS5API.get('/api/version', signal);
 		if (!data || typeof data.version !== 'string' || !data.version) throw { code: 'E106' };
 		return data.version;
+	}
+
+	async function runtimeCheck(signal) {
+		if (!window.PS5API || !window.PS5UI) throw { scriptMissing: true };
+		var data = await window.PS5API.get('/api/state', signal);
+		if (!data || !data.service || !data.status) throw { code: 'E106' };
+		var net = window.PS5UI.gatewayStatus(data);
+		return [net.mode, '网关状态 ' + net.gateway, '策略 DNS ' + net.dns, '手册重定向 ' + net.manual,
+			'IPv4 限制 ' + net.filter, net.error].filter(Boolean).join(' · ');
 	}
 
 	// Always finish the other check, including when one route fails or stalls.
@@ -223,10 +261,17 @@
 		var local, api;
 		render();
 		try {
-			await Promise.all([
+			var checks = [
 				check(localCheck).then(function (result) { local = result; render(local, api); }),
 				check(apiCheck).then(function (result) { api = result; render(local, api); })
-			]);
+			];
+			if (runtime) {
+				runtime.textContent = '正在读取主服务状态…';
+				checks.push(check(runtimeCheck).then(function (result) {
+					runtime.textContent = result.data || '无法读取网关运行状态，' + result.error + '。可继续查看本地检查结果。';
+				}));
+			}
+			await Promise.all(checks);
 			if (download && local.data) {
 				report = buildReport(local.data, api);
 				download.disabled = false;

@@ -18,9 +18,9 @@ local function service_status(ubus, name)
 	local service = reply[name]
 	if not service and not next(reply) then return "stopped" end
 	if type(service) ~= "table" or type(service.instances) ~= "table" then return "unknown" end
-	for _, instance in pairs(service.instances) do
+	for key, instance in pairs(service.instances) do
 		if type(instance) ~= "table" then return "unknown" end
-		if instance.running == true or instance.running == 1 then return "running" end
+		if key ~= "network_check" and (instance.running == true or instance.running == 1) then return "running" end
 	end
 	return "stopped"
 end

@@ -1,0 +1,611 @@
+将选中项传到	Send selected items to	選択項目の転送先
+请先连接 PS5	Connect to a PS5 first	先に PS5 に接続してください
+还没有 NAS 连接，请先添加。	Add a NAS connection to get started.	まず NAS 接続を追加してください。
+写入权限待检测	Write access not checked	書き込み権限は未確認
+可写	Writable	書き込み可
+只读	Read-only	読み取り専用
+无法解密，请重新填写登录信息	Unable to decrypt credentials. Enter them again.	認証情報を復号できません。もう一度入力してください
+留空保留原密码	Leave blank to keep the current password	空欄にすると現在のパスワードを保持
+编辑 NAS 连接	Edit NAS connection	NAS 接続を編集
+添加 NAS 连接	Add NAS connection	NAS 接続を追加
+请填写服务器地址和有效的端口。	Enter the server address and a valid port.	サーバーアドレスと有効なポート番号を入力してください。
+连接地址或协议已变更，请重新填写或清除密码。	The address or protocol changed. Enter the password again or clear it.	接続先またはプロトコルが変更されました。パスワードを再入力するか、削除してください。
+连接成功，可读写	Connected with read and write access	接続しました。読み書き可能です
+可读，写入失败	Read access confirmed. Write test failed.	読み取り可能ですが、書き込みに失敗しました
+已保存连接，稍后可刷新查看写入权限。	Connection saved. Refresh later to check write access.	接続を保存しました。後で更新して書き込み権限を確認できます。
+删除连接「	Remove the connection “	接続「
+」？NAS 上的文件会保留。	”? Files on the NAS will be kept.	」を削除しますか？ NAS 上のファイルは残ります。
+正在读取连接…	Loading connections…	接続情報を読み込み中…
+正在检测 NAS 读写权限…	Checking read and write access on the NAS…	NAS の読み書き権限を確認中…
+请输入有效的名称。	Enter a valid name.	有効な名前を入力してください。
+正在处理…	Working…	処理中…
+选择	Select	選択
+目录	Directory	ディレクトリ
+文件	File	ファイル
+计算大小	Calculate size	サイズを計算
+下载	Download	ダウンロード
+重命名	Rename	名前を変更
+新名称	New name	新しい名前
+复制	Copy	コピー
+移动	Move	移動
+将「	For 「	対象「
+到当前 NAS 的目录	 to this NAS directory	先のディレクトリをこの NAS 上で指定してください
+目标目录应以 / 开头。	The destination directory must start with /.	転送先のディレクトリは / で始めてください。
+删除	Delete	削除
+及其全部内容	 and all its contents	とその内容すべて
+永久删除「	Permanently delete 「	完全に削除しますか · 「
+正在读取目录…	Loading directory…	ディレクトリを読み込み中…
+名称	Name	名前
+类型	Type	種類
+大小	Size	サイズ
+操作	Actions	操作
+项	items	件
+· 空目录	· Empty directory	· 空のディレクトリ
+新目录名	New directory name	新しいディレクトリ名
+已加入传输队列，可在「PS5 文件」查看进度。	Queued for transfer. Track progress under PS5 files.	転送キューに追加しました。「PS5 ファイル」で進捗を確認できます。
+上传至「	Upload to “	「
+」并覆盖同名文件？	” and overwrite files with the same name?	」にアップロードし、同名のファイルを上書きしますか？
+上传中	Uploading	アップロード中
+已上传	Uploaded	アップロード済み
+项，跳过	items, skipped	件、スキップ
+项。	items.	件。
+文件夹	Folder	フォルダー
+镜像	Disc image	ディスクイメージ
+安装包	Package	インストールパッケージ
+卷	parts	分割ファイル
+打开所在目录	Open containing directory	保存先のディレクトリを開く
+请先完成 NAS 中的操作。	Finish the current NAS operation first.	先に NAS での操作を完了してください。
+请先添加 NAS 连接。	Add a NAS connection first.	先に NAS 接続を追加してください。
+点击「扫描游戏库」读取游戏。	Select Scan library to load games.	「ライブラリをスキャン」を選択してゲームを読み込んでください。
+扫描中…	Scanning…	スキャン中…
+个游戏	games	タイトル
+该目录中未发现游戏。	No games found in this directory.	このディレクトリにゲームはありません。
+未发现游戏，请检查主机的扫描路径。	No games found. Check the scan path on the console.	ゲームが見つかりません。本体のスキャン先を確認してください。
+已达扫描上限，请缩小扫描范围	Scan limit reached. Narrow the search.	スキャンの上限に達しました。対象範囲を絞ってください
+封面	Cover	カバー
+游戏与路径	Game and path	ゲームとパス
+标题 ID	Title ID	タイトル ID
+大小与操作	Size and actions	サイズと操作
+代理配置不可用，	Proxy settings unavailable. 	プロキシ設定を利用できません。
+直连（未设置环境变量）	Direct connection (no environment variables set)	直接接続（環境変数なし）
+直连（页面设置）	Direct connection (set here)	直接接続（画面で設定）
+环境变量	Environment variables	環境変数
+页面设置	Page settings	画面の設定
+代理	Proxy	プロキシ
+默认	Default	既定値
+将清除密码	Password will be cleared	パスワードを削除します
+留空保留已保存的密码	Leave blank to keep the saved password	空欄にすると保存済みのパスワードを保持
+可选	Optional	任意
+按服务的环境变量选择代理，例如 HTTPS_PROXY。	Use the proxy specified by service environment variables such as HTTPS_PROXY.	HTTPS_PROXY など、サービスの環境変数で指定されたプロキシを使います。
+忽略服务中的代理环境变量。	Ignore proxy environment variables for this service.	サービスのプロキシ環境変数を無視します。
+只填域名或 IP。测试使用当前表单，不会保存。	Enter only a domain or IP address. The test uses this form without saving it.	ドメインまたは IP アドレスのみ入力してください。テストでは入力内容を保存しません。
+保存后会删除原代理地址和账号。	 Saving will remove the previous proxy address and account.	保存すると以前のプロキシアドレスとアカウントが削除されます。
+服务器或账号已更改，如需认证请重新输入密码。	 The server or account changed. Enter the password again if authentication is required.	サーバーまたはアカウントが変更されました。認証が必要な場合はパスワードを再入力してください。
+当前后端未提供代理配置，请检查服务版本。	Proxy settings are unavailable. Check the backend version.	プロキシ設定を取得できません。バックエンドのバージョンを確認してください。
+当前使用	Current connection · 	現在の接続 ·
+检查更新时使用	Update checks · 	更新確認時の接続 ·
+正在尝试访问 GitHub…	Connecting to GitHub…	GitHub に接続中…
+无法访问 GitHub	Cannot reach GitHub	GitHub に接続できません
+可访问 GitHub，耗时	GitHub responded in	GitHub の応答時間
+毫秒。本次测试未更改配置。	ms. No settings were changed.	ミリ秒。設定は変更されていません。
+正在保存…	Saving…	保存中…
+已保存，请修正上方的配置错误。	Saved. Correct the settings above.	保存しました。上記の設定エラーを修正してください。
+代理设置已生效。	Proxy settings applied.	プロキシ設定を適用しました。
+无法读取网络代理配置，请确认后端支持 v1.19.0 或更高版本。	Cannot read proxy settings. Verify that the backend is v1.19.0 or later.	プロキシ設定を読み込めません。バックエンドが v1.19.0 以降か確認してください。
+请求失败，请重试。	Request failed. Try again.	リクエストに失敗しました。もう一度お試しください。
+排队中	Queued	待機中
+进行中	In progress	実行中
+已完成	Completed	完了
+失败	Failed	失敗
+已取消	Canceled	キャンセル済み
+已跳过	Skipped	スキップ済み
+任务记录已过期	Task record expired	タスク履歴の保存期限が切れました
+当前备份位置	Current backup location	現在のバックアップ先
+请选择 NAS 连接并保存。可以在 NAS 页添加连接。	Select a NAS connection and save. You can add a connection on the NAS tab.	NAS 接続を選んで保存してください。接続は「NAS」タブで追加できます。
+正在读取备份设置…	Loading backup settings…	バックアップ設定を読み込み中…
+自动备份需要 1.19.0 或更高版本的后端	Automatic backups require backend version 1.19.0 or later	自動バックアップにはバージョン 1.19.0 以降のバックエンドが必要です
+未选择	None selected	未選択
+（待检测）	(check pending)	（未確認）
+（只读）	(read-only)	（読み取り専用）
+连接已失效	Connection no longer available	無効な接続
+设置有改动，保存后生效。	Save your changes to apply them.	変更内容は保存後に反映されます。
+读取备份设置失败 ·	Could not load backup settings ·	バックアップ設定の読み込みに失敗しました ·
+请先选择 NAS 连接	Select a NAS connection first	先に NAS 接続を選択してください
+请勾选游戏退出备份或选择定时方式	Enable backups on game exit or choose a schedule	ゲーム終了時のバックアップを有効にするか、スケジュールを選択してください
+存档备份设置已保存	Your save data backup settings have been saved	セーブデータのバックアップ設定を保存しました
+自动备份已启用	Automatic backups enabled	自動バックアップは有効です
+自动备份未启用	Automatic backups disabled	自動バックアップは無効です
+等待选择主机	Waiting for console selection	本体の選択待ち
+暂时无法连接	Temporarily unavailable	一時的に接続できません
+待机中	In rest mode	レストモード中
+离线	Offline	オフライン
+定时任务等待主机空闲	Scheduled backup waiting for the console to be idle	本体がアイドル状態になるまで定期バックアップを待機中
+下次定时备份	Next scheduled backup	次回の定期バックアップ
+待备份游戏	Pending backups for	バックアップ待ちのゲーム
+个	games	タイトル
+上次自动备份	Last automatic backup	前回の自動バックアップ
+游戏退出	Game exit	ゲーム終了時
+定时	Scheduled	定期実行
+暂无任务	No tasks yet	タスクはありません
+保护副本	Safety copy	保護用コピー
+取消	Cancel	キャンセル
+取消任务「	Cancel task 「	次のタスクをキャンセルしますか · 「
+无法刷新任务 ·	Could not refresh tasks ·	タスクを更新できません ·
+备份选中项（	Back up selected items （	選択項目をバックアップ（
+备份选中项	Back up selected items	選択項目をバックアップ
+请读取当前主机的存档。	Load save data from the current console.	現在の本体からセーブデータを読み込んでください。
+正在读取主机存档…	Loading save data from the console…	本体のセーブデータを読み込み中…
+未发现主机。可以输入 PS5 地址，或直接查看 NAS 备份历史。	No console found. Enter a PS5 address or view the NAS backup history directly.	本体が見つかりません。PS5 のアドレスを入力するか、NAS のバックアップ履歴を直接確認してください。
+个存档	saves	件のセーブデータ
+（列表已截断）	(list truncated)	（一覧は一部のみ表示）
+· 未开启 FTP，无法备份、下载或恢复	· FTP is off. Backup, download and restore are unavailable.	· FTP が無効なため、バックアップ、ダウンロード、復元はできません
+永久删除	Permanently delete	完全に削除しますか ·
+上用户	· user	のユーザー
+的	·	の
+存档？	save data?	のセーブデータ？
+读取主机存档失败 ·	Could not load console save data ·	本体のセーブデータを読み込めません ·
+存档任务已加入队列	Save data task queued	セーブデータのタスクをキューに追加しました
+每次最多备份 500 个存档	Back up at most 500 saves at a time	一度にバックアップできるセーブデータは 500 件までです
+正在读取 NAS 备份…	Loading NAS backups…	NAS バックアップを読み込み中…
+个备份	backups	件のバックアップ
+（保护副本）	(safety copy)	（保護用コピー）
+恢复	Restore	復元
+到	to	の復元先は
+的哪个用户？请输入 8 位十六进制用户 ID。	. Enter the destination user ID as 8 hexadecimal digits.	のどのユーザーですか？ 8 桁の 16 進数でユーザー ID を入力してください。
+用户 ID 格式有误	Invalid user ID format	ユーザー ID の形式が正しくありません
+将	For	対象 ·
+恢复到	· restore to	の復元先 ·
+的用户	for user	のユーザー
+，会覆盖同名文件。服务会尝试创建保护副本，失败时仍可能继续恢复。确定继续？	. Files with the same name will be overwritten. The service will try to make a safety copy, but restoration may continue even if that fails. Continue?	。同名のファイルは上書きされます。保護用コピーの作成に失敗しても復元が続行される場合があります。続けますか？
+读取备份失败 ·	Could not load backups ·	バックアップを読み込めません ·
+查看 DNS 查询、网关连接、本机服务访问和服务日志。	View DNS queries, gateway connections, access to local services and service logs.	DNS クエリ、ゲートウェイ経由の接続、ローカルサービスへのアクセス、サービスログを確認できます。
+按天统计	Daily statistics	日別統計
+统计范围	Date range	集計期間
+最近 7 天	Last 7 days	過去 7 日間
+最近 30 天	Last 30 days	過去 30 日間
+刷新统计	Refresh statistics	統計を更新
+访问次数最多的目标	Most visited destinations	アクセスの多い宛先
+统计结果	Statistics	集計結果
+拦截	Blocked	ブロック
+放行	Allowed	許可
+历史事件	Event history	イベント履歴
+时间范围	Time range	対象期間
+全部时间	All time	全期間
+最近一小时	Last hour	過去 1 時間
+最近 24 小时	Last 24 hours	過去 24 時間
+事件类型	Event type	イベントの種類
+全部类型	All types	すべての種類
+DNS 查询	DNS queries	DNS クエリ
+网关连接	Gateway connections	ゲートウェイ経由の接続
+本机服务	Local services	ローカルサービス
+处理结果	Result	処理結果
+全部结果	All results	すべての結果
+域名、目标 IP 或客户端	Domain, destination IP or client	ドメイン、宛先 IP またはクライアント
+查询	Search	検索
+按时间导出 CSV	Export CSV by time range	指定期間の CSV を出力
+CSV 只按时间范围导出，最多包含该时段内最早的 50,000 条事件。	CSV export uses only the time range and includes the earliest 50,000 events at most.	CSV 出力には期間指定のみが適用され、期間内の古いイベントから最大 50,000 件が含まれます。
+读取更早的记录	Load older records	以前の記録を読み込む
+服务日志	Service logs	サービスログ
+最低级别	Minimum level	最低ログレベル
+信息	Info	情報
+警告	Warning	警告
+错误	Error	エラー
+严重错误	Critical	重大なエラー
+日志来源或消息	Log source or message	ログの出力元またはメッセージ
+查询日志	Search logs	ログを検索
+导出诊断报告和服务日志	Export diagnostic report and service logs	診断レポートとサービスログを出力
+暂无记录	No records	記録はありません
+目标	Destination	宛先
+分类	Category	分類
+次数	Count	回数
+客户端数	Clients	クライアント数
+最近访问	Last access	最終アクセス
+当前策略	Current policy	現在のポリシー
+正在读取统计…	Loading statistics…	統計を読み込み中…
+未收到统计数据	No statistics received	統計データを取得できませんでした
+日期	Date	日付
+最近	Last	過去
+天共	days ·	日間で計
+条记录，拦截	records · blocked	件、ブロック
+条。历史库共	records. History contains	件。履歴全体で
+条。	records.	件。
+读取统计失败 ·	Could not load statistics ·	統計を読み込めません ·
+本机应答	Answered locally	ローカル応答
+正在读取历史事件…	Loading event history…	イベント履歴を読み込み中…
+未收到历史事件	No event history received	イベント履歴を取得できませんでした
+时间	Time	日時
+客户端	Client	クライアント
+当时结果	Result at the time	当時の処理結果
+已显示	Showing	表示中
+条事件。	events.	件のイベント。
+未找到符合条件的事件。	No matching events.	条件に一致するイベントはありません。
+读取历史失败 ·	Could not load history ·	履歴を読み込めません ·
+正在读取服务日志…	Loading service logs…	サービスログを読み込み中…
+未收到服务日志	No service logs received	サービスログを取得できませんでした
+级别	Level	レベル
+来源	Source	出力元
+消息	Message	メッセージ
+共匹配	Matched	一致した記録は
+条，显示最近	records. Showing the latest	件、表示中の最新記録は
+读取日志失败 ·	Could not load logs ·	ログを読み込めません ·
+未收到诊断报告	No diagnostic report received	診断レポートを取得できませんでした
+导出失败 ·	Export failed ·	出力に失敗しました ·
+PS5 文件、NAS、游戏库、金手指、存档与账号。	PS5 files, NAS, game library, cheats, save data and accounts.	PS5 ファイル、NAS、ゲームライブラリ、チート、セーブデータ、アカウントを管理します。
+PS5 文件	PS5 files	PS5 ファイル
+游戏库	Game library	ゲームライブラリ
+金手指	Cheats	チート
+存档	Save data	セーブデータ
+账号	Accounts	アカウント
+连接	Connect	接続
+打开	Open	開く
+上一级	Up one level	上の階層へ
+跳转	Go	移動
+新建目录	New directory	ディレクトリを作成
+上传	Upload	アップロード
+传输任务	Transfers	転送タスク
+NAS 连接	NAS connections	NAS 接続
+PS5 离线时也能管理 NAS 文件。要传输到主机，请先在「PS5 文件」中连接主机。	You can manage NAS files while the PS5 is offline. To transfer files to the console, connect to it under PS5 files first.	PS5 がオフラインでも NAS ファイルを管理できます。本体に転送するには、先に「PS5 ファイル」で本体に接続してください。
+添加连接	Add connection	接続を追加
+编辑连接	Edit connection	接続を編集
+刷新权限	Refresh permissions	権限を再確認
+协议	Protocol	プロトコル
+服务器	Server	サーバー
+IP 或主机名	IP address or hostname	IP アドレスまたはホスト名
+端口	Port	ポート
+共享名	Share name	共有名
+工作组	Workgroup	ワークグループ
+起始目录	Starting directory	開始ディレクトリ
+使用 TLS	Use TLS	TLS を使用
+验证证书	Verify certificate	証明書を検証
+用户名	Username	ユーザー名
+密码	Password	パスワード
+清除已存密码	Clear saved password	保存済みパスワードを削除
+测试读写	Test read and write access	読み書きをテスト
+保存	Save	保存
+删除连接	Remove connection	接続を削除
+NAS 文件	NAS files	NAS ファイル
+NAS 路径	NAS path	NAS パス
+扫描此目录的游戏	Scan this directory for games	このディレクトリのゲームをスキャン
+上传文件	Upload files	ファイルをアップロード
+同名文件处理	Existing files	同名ファイルの処理
+跳过同名文件	Skip existing files	同名ファイルをスキップ
+覆盖同名文件	Overwrite existing files	同名ファイルを上書き
+也可拖放文件到此处	You can also drop files here	ここにファイルをドラッグ＆ドロップすることもできます
+PS5 目标目录	PS5 destination directory	PS5 の転送先ディレクトリ
+PS5 目标目录 /data	PS5 destination directory /data	PS5 の転送先ディレクトリ /data
+将选中项传到 PS5	Send selected items to PS5	選択項目を PS5 に転送
+游戏库来源	Library source	ライブラリの場所
+NAS 游戏库	NAS game library	NAS ゲームライブラリ
+PS5 游戏库	PS5 game library	PS5 ゲームライブラリ
+扫描目录	Directory to scan	スキャン対象のディレクトリ
+扫描游戏库	Scan library	ライブラリをスキャン
+刷新	Refresh	更新
+NAS 备份设置	NAS backup settings	NAS バックアップ設定
+备份目录	Backup directory	バックアップ先のディレクトリ
+目录结构	Directory layout	ディレクトリ構成
+按游戏	By game	ゲーム別
+按用户	By user	ユーザー別
+保留版本数	Versions to keep	保持する世代数
+手动与自动备份共用保留数量，每个用户的每款游戏分别保留最近 1–50 个版本。恢复前的保护副本单独保留。	Keep the latest 1–50 versions per game for each user. Manual and automatic backups share this limit. Safety copies made before restoring are kept separately.	ユーザーごとに各ゲームの最新 1～50 世代を保持します。手動と自動のバックアップは合計で数えます。復元前の保護用コピーは別に保管します。
+启用自动备份	Enable automatic backups	自動バックアップを有効にする
+游戏退出后备份该游戏的所有用户存档	Back up all users’ saves for a game when it closes	ゲーム終了時にそのゲームの全ユーザーのセーブデータをバックアップ
+定时备份全部存档	Schedule backups of all save data	すべてのセーブデータを定期的にバックアップ
+关闭	Off	オフ
+每天	Daily	毎日
+按小时	At hourly intervals	時間間隔で指定
+路由器本地时间	Router local time	ルーターの現地時刻
+间隔小时数	Interval in hours	間隔（時間）
+自动备份跟随文件服务配置的主机，未指定时由服务自动选择。备份和恢复需要主机开启 FTP，定时任务会等到主机在线且游戏退出后再执行。	Automatic backups use the console set for the file service or select one automatically if none is set. Backup and restore require FTP on the console. Scheduled tasks wait until the console is online and no game is running.	自動バックアップにはファイルサービスで指定した本体を使います。未指定の場合は自動で選択します。バックアップと復元には本体で FTP を有効にしてください。定期タスクは本体がオンラインでゲームを実行していないときに開始します。
+保存备份设置	Save backup settings	バックアップ設定を保存
+存档任务	Save data tasks	セーブデータのタスク
+任务	Task	タスク
+主机	Console	本体
+状态	Status	状態
+进度	Progress	進捗
+主机存档	Console save data	本体のセーブデータ
+手动操作主机	Console for manual operations	手動操作の対象本体
+自动选择	Select automatically	自動選択
+读取存档	Load save data	セーブデータを読み込む
+全选存档	Select all saves	すべてのセーブデータを選択
+游戏	Game	ゲーム
+用户	User	ユーザー
+上次备份	Last backup	前回のバックアップ
+NAS 备份历史	NAS backup history	NAS バックアップ履歴
+读取已保存目录	Load saved directory	保存済みのディレクトリを読み込む
+备份时间	Backup time	バックアップ日時
+读取	Load	読み込む
+这里仅显示账号状态。需要修改账号时，请从概览进入后端管理页，核对目标用户后再操作。	This page only shows account status. To edit an account, open the backend admin page from Overview and verify the target user before making changes.	ここではアカウントの状態のみ確認できます。変更するには「概要」からバックエンド管理画面を開き、対象のユーザーを確認してから操作してください。
+空目录	Empty directory	空のディレクトリ
+下载 TAR	Download TAR	TAR をダウンロード
+正在查询主机…	Checking the console…	本体を確認中…
+请连接主机	Connect to a console	本体に接続してください
+请先在「PS5 主机」中添加主机	Add a console under PS5 consoles first	先に「PS5 本体」で本体を追加してください
+已连接	Connected	接続済み
+读取失败	Could not load data	読み込みに失敗しました
+上传完成	Upload complete	アップロード完了
+个游戏 /	games /	タイトル /
+个文件	files	ファイル
+未发现金手指	No cheats found	チートが見つかりません
+详情	Details	詳細
+正在获取主机…	Loading consoles…	本体情報を取得中…
+请先在「PS5 主机」中添加主机。	Add a console under PS5 consoles first.	先に「PS5 本体」で本体を追加してください。
+读取主机失败	Could not load consoles	本体情報を取得できません
+正在读取	Loading	読み込み中
+当前用户	Current user	現在のユーザー
+个账号槽位	account slots	アカウントスロット
+槽位	Slot	スロット
+已激活	Activated	有効化済み
+未激活	Not activated	未有効化
+手册服务	User guide service	ユーザーズガイドサービス
+正在读取…	Loading…	読み込み中…
+已停止	Stopped	停止中
+状态未知	Unknown status	状態不明
+未启用手册重定向，当前仅可直接预览。	Guide redirection is off. Only direct previews are available.	ユーザーズガイドのリダイレクトは無効です。直接プレビューのみ利用できます。
+当	When	対象の
+通过本机访问用户手册时，443 端口会转到	opens the user guide through this router, port 443 redirects to	がこのルーター経由でユーザーズガイドを開くと、ポート 443 の転送先は
+读取手册服务状态失败	Could not read the guide service status	ユーザーズガイドサービスの状態を取得できません
+查看本机服务、PS5 访问策略和存档备份状态。	Check local services, PS5 access policy and save data backups.	ローカルサービス、PS5 のアクセスポリシー、セーブデータのバックアップ状況を確認できます。
+服务概览	Service overview	サービス概要
+正在连接服务…	Connecting to the service…	サービスに接続中…
+自动刷新	Auto-refresh	自動更新
+5 秒	5 seconds	5 秒
+10 秒	10 seconds	10 秒
+30 秒	30 seconds	30 秒
+60 秒	60 seconds	60 秒
+后端管理页	Backend admin page	バックエンド管理画面
+存储与备份	Storage and backups	ストレージとバックアップ
+存档与自动备份	Save data and automatic backups	セーブデータと自動バックアップ
+主机与网络	Consoles and network	本体とネットワーク
+本机地址	Local address	ローカルアドレス
+运行时间	Uptime	稼働時間
+小时	h	時間
+分钟	min	分
+观察目标	Monitoring target	監視対象
+未指定	Not specified	未指定
+本机观测到的 IPv4 连接数	IPv4 connections seen on this router	このルーターで確認した IPv4 接続数
+暂时无法读取	Temporarily unavailable	現在取得できません
+PS5 IPv4 访问策略	PS5 IPv4 access policy	PS5 の IPv4 アクセスポリシー
+可在「PS5 主机」添加管理地址，预先保存的访问策略暂不生效。	Add a management address under PS5 consoles. Saved access policies are not yet in effect.	「PS5 本体」で管理用アドレスを追加できます。保存したアクセスポリシーはまだ適用されません。
+仅统计本机 conntrack 中目标发往局域网外的 IPv4 连接。无法据此判断 PS5 使用哪个网关或其他网关的处理情况。	Only outbound IPv4 connections from the target to destinations outside the LAN in this router’s conntrack table are counted. This cannot identify the PS5 gateway or show how other gateways handle traffic.	このルーターの conntrack に記録された、対象から LAN 外への IPv4 接続のみ集計します。PS5 が使うゲートウェイや、他のゲートウェイでの処理は判断できません。
+如需统计连接数，请在「网络与端口」填写观察目标的 IPv4 地址。	To count connections, enter the IPv4 address to monitor under Network and ports.	接続数を集計するには「ネットワークとポート」で監視対象の IPv4 アドレスを入力してください。
+上次刷新	Last refreshed	最終更新
+无法确认网络模式，请检查后端版本。	Cannot determine the network mode. Check the backend version.	ネットワークモードを確認できません。バックエンドのバージョンを確認してください。
+暂时无法读取自动备份状态	Automatic backup status is temporarily unavailable	現在、自動バックアップの状態を取得できません
+自动备份已开启，待备份	Automatic backups enabled. Pending backups for	自動バックアップは有効です。バックアップ待ち
+，下次定时备份	. Next scheduled backup	、次回の定期バックアップ
+自动备份未开启	Automatic backups are off	自動バックアップは無効です
+连接失败	Connection failed	接続に失敗しました
+。可在「网络与端口」检查配置。	. Check the settings under Network and ports.	。「ネットワークとポート」で設定を確認してください。
+在「网络与端口」启用网关控制和 IPv4 白名单限制后，策略仅对指定的 IPv4 地址生效。域名放行还需开启策略 DNS。	In Network and ports, enable Gateway control and the IPv4 allowlist. The policy applies only to the specified IPv4 address. Domain rules also require Policy DNS.	「ネットワークとポート」で「ゲートウェイ制御」と「IPv4 許可リストによる制限」を有効にすると、指定した IPv4 アドレスだけにポリシーが適用されます。ドメインで許可するにはポリシー DNS も有効にしてください。
+允许的域名	Allowed domains	許可するドメイン
+每行一个域名，最多 200 项。	Enter one domain per line, up to 200 domains. 	ドメインを 1 行に 1 件、最大 200 件まで入力できます。
+只匹配子域名。如需放行根域名，请另写一行	 matches subdomains only. To allow the root domain, add a separate line for 	 はサブドメインのみに一致します。ルートドメインを許可するには別の行に次のように記入します ·
+允许访问的目标 IPv4 地址或网段	Allowed destination IPv4 addresses or networks	許可する宛先の IPv4 アドレスまたはネットワーク
+每行一个 IPv4 地址或 CIDR 网段，最多 200 项。直接连接这些目标时，无需先通过域名解析。	Enter one IPv4 address or CIDR block per line, up to 200 entries. Direct connections to these destinations do not require DNS resolution.	IPv4 アドレスまたは CIDR ブロックを 1 行に 1 件、最大 200 件まで入力できます。これらの宛先に直接接続する場合、名前解決は不要です。
+上游 DNS	Upstream DNS	上流 DNS
+填写 DNS 服务器的 IPv4 地址。使用本机地址会造成查询回环。	Enter the IPv4 address of the DNS server. Using this router’s address would create a DNS loop.	DNS サーバーの IPv4 アドレスを入力してください。このルーターのアドレスを使うと問い合わせがループします。
+保存并应用	Save and apply	保存して適用
+回滚到上一版	Revert to previous version	前のバージョンに戻す
+重新读取	Reload	再読み込み
+域名	Domain	ドメイン
+目标地址	Destination address	宛先アドレス
+保存策略	Save policy	ポリシーを保存
+只读检查模式下仅可查看策略，不能保存或回滚。	In Read-only checks mode you can view policies, but cannot save or revert them.	「読み取り専用チェック」ではポリシーの表示のみ可能です。保存やロールバックはできません。
+仅管理模式下可预先保存或回滚策略，启用网关控制后才会生效。	In Management only mode, you can save or revert policies. They take effect when Gateway control is enabled.	「管理のみ」ではポリシーをあらかじめ保存したり、前の状態に戻したりできます。「ゲートウェイ制御」を有効にすると反映されます。
+网关控制模式下保存或回滚会更新本机策略。	In Gateway control mode, saving or reverting updates the local policy.	「ゲートウェイ制御」では、保存やロールバックで本機のポリシーが更新されます。
+无法确认网络模式，暂时只能查看策略。请检查后端版本并重新读取。	Network mode unknown. Policies are read-only until you check the backend version and reload.	ネットワークモードを確認できないため、ポリシーは閲覧のみ可能です。バックエンドのバージョンを確認し、再読み込みしてください。
+未收到完整、兼容的策略，请检查后端版本并重新读取。	The policy is incomplete or incompatible. Check the backend version and reload.	ポリシーが不完全か、互換性がありません。バックエンドのバージョンを確認し、再読み込みしてください。
+当前未启用 IPv4 白名单限制，保存只会更新配置。	The IPv4 allowlist is off. Saving only updates the configuration.	IPv4 許可リストによる制限は無効です。保存しても設定のみが更新されます。
+策略 DNS 已关闭，只有静态 IPv4 地址和网段能生效，域名白名单无法生效。	Policy DNS is off. Only static IPv4 addresses and networks apply. Domain rules are inactive.	ポリシー DNS が無効です。静的な IPv4 アドレスとネットワークのみ有効で、ドメインの許可リストは機能しません。
+最近更新	Last updated	最終更新
+由本机直接应答的内置域名有	Built-in domains answered locally ·	本機が直接応答する組み込みドメイン ·
+已在其他页面更改。当前编辑已保留，请先复制修改，再重新读取并合并。	 changed on another page. Your edits are still here. Copy them before reloading, then merge the changes.	が他のページで変更されました。編集中の内容は残っています。変更をコピーしてから再読み込みし、統合してください。
+域名和目标地址列表各限 200 项。	Each list can contain up to 200 domains or destination addresses.	ドメインと宛先アドレスはそれぞれ 200 件まで登録できます。
+请填写上游 DNS 地址。	Enter the upstream DNS address.	上流 DNS のアドレスを入力してください。
+放弃未保存的修改并重新读取策略？	Discard unsaved changes and reload the policy?	未保存の変更を破棄してポリシーを再読み込みしますか？
+回滚到上一版策略？当前未保存的修改将被丢弃。	Revert to the previous policy? Unsaved changes will be lost.	前のポリシーに戻しますか？ 未保存の変更は失われます。
+正在读取策略…	Loading policy…	ポリシーを読み込み中…
+网络模式已变化。当前编辑已保留，请先复制修改，再重新读取策略。	Network mode changed. Your edits are still here. Copy them before reloading the policy.	ネットワークモードが変更されました。編集中の内容をコピーしてからポリシーを再読み込みしてください。
+策略已变化，请重新读取后再选择回滚。	The policy changed. Reload it before reverting.	ポリシーが変更されました。再読み込みしてからロールバックしてください。
+当前策略已保存。	Current policy saved.	現在のポリシーは保存済みです。
+正在回滚策略…	Reverting policy…	ポリシーをロールバック中…
+正在保存策略…	Saving policy…	ポリシーを保存中…
+未收到成功确认，请重新读取策略。	No confirmation received. Reload the policy.	成功を確認できませんでした。ポリシーを再読み込みしてください。
+已回滚到上一版策略。	Previous policy restored.	前のポリシーに戻しました。
+已保存策略。	Policy saved.	ポリシーを保存しました。
+当前仅管理，策略尚未生效。	 Management only mode is active. The policy is not yet in effect.	「管理のみ」のためポリシーはまだ適用されません。
+策略已更新，但刷新状态失败。请重新读取。	Policy updated, but the status could not be refreshed. Reload the policy. 	ポリシーは更新されましたが、状態を取得できません。再読み込みしてください。
+有未保存的修改。	You have unsaved changes.	未保存の変更があります。
+查看主机与电源状态。需要选择具体插件或进程时，请从概览进入后端管理页。	View console and power status. To select a specific plugin or process, open the backend admin page from Overview.	本体と電源の状態を確認できます。プラグインやプロセスを指定する場合は、「概要」からバックエンド管理画面を開いてください。
+手动添加主机	Add console manually	本体を手動で追加
+输入同一局域网内的 PS5 地址。添加时仅探测该主机，离线也可保存，不会修改 DNS 或网关访问策略。	Enter the address of a PS5 on the same LAN. Only that console is checked. Offline consoles can be saved. DNS and gateway policies stay unchanged.	同じ LAN 内の PS5 のアドレスを入力してください。追加時はその本体のみを確認します。オフラインでも保存でき、DNS やゲートウェイのポリシーは変更されません。
+管理 IPv4 地址	Management IPv4 address	管理用 IPv4 アドレス
+添加管理	Add to managed consoles	管理対象に追加
+扫描主机	Scan for consoles	本体をスキャン
+发现	Discovered consoles	検出した本体
+已管理主机	Managed consoles	管理中の本体
+请输入有效的 IPv4 主机地址，不含端口或网段前缀。	Enter a valid IPv4 host address without a port or network prefix.	ポートやネットワークプレフィックスを含まない有効な IPv4 ホストアドレスを入力してください。
+请输入 PS5 地址，不能使用路由器地址。	Enter the PS5 address. The router address cannot be used.	PS5 のアドレスを入力してください。ルーターのアドレスは使用できません。
+请填写	Enter a valid PS5 address within	指定範囲
+内有效的 PS5 主机地址。	for this console.	内の有効な PS5 本体のアドレスを入力してください。
+正在添加并探测	Adding and checking	追加と接続確認を実行中
+添加结果异常，请刷新后检查主机列表。	Unexpected response. Refresh and check the console list.	予期しない応答です。更新して本体一覧を確認してください。
+已添加	Added	追加しました
+添加失败，请检查地址和服务状态。	Could not add the console. Check the address and service status.	本体を追加できません。アドレスとサービスの状態を確認してください。
+完成	complete	完了
+接入仓库	Connect to repository	リポジトリに接続
+是	Yes	はい
+否	No	いいえ
+开机	Powered on	電源オン
+待机	Rest mode	レストモード
+在线	Online	オンライン
+关闭自动加载	Disable autoload	自動読み込みを無効にする
+开启自动加载	Enable autoload	自動読み込みを有効にする
+唤醒	Wake	起動
+移除	Remove	削除
+开	On	オン
+关	Off	オフ
+主机控制已关闭。	Console control is disabled.	本体の制御は無効です。
+上次扫描：	Last scan · 	前回のスキャン日時
+，扫描	, scanned	、スキャン対象
+个地址，耗时	addresses in	アドレス、所要時間
+机型	Model	モデル
+电源	Power	電源
+没有发现主机	No consoles found	本体が見つかりません
+版本	Version	バージョン
+自动加载	Autoload	自動読み込み
+还没有管理主机	No managed consoles yet	管理中の本体はありません
+扫描完成	Scan complete	スキャン完了
+扫描失败	Scan failed	スキャン失敗
+接入	Connect	接続
+添加	Add	追加
+让	Put	対象の本体
+进入待机？	in rest mode?	をレストモードにしますか？
+从管理列表中移除	Remove from managed consoles ·	管理対象から削除しますか ·
+PS5 源地址	Repository URL for PS5	PS5 用リポジトリ URL
+读取中…	Loading…	読み込み中…
+刷新目录	Refresh catalog	カタログを更新
+上游镜像	Upstream mirror	上流ミラー
+检查上游	Check upstream	上流を確認
+上传插件	Upload plugin	プラグインをアップロード
+版本（可选）	Version (optional)	バージョン（任意）
+编辑	Edit	編集
+作者	Author	作者
+描述	Description	説明
+的历史版本	version history	のバージョン履歴
+回滚	Roll back	ロールバック
+回滚到	· roll back to	を次のバージョンに戻しますか ·
+无匹配	No match	一致なし
+可更新至	Update available ·	更新可能なバージョン ·
+仅目录匹配	Catalog match only	カタログのみ一致
+一致	Up to date	一致
+本地版本较新	Local version is newer	ローカル版の方が新しい
+已由	Already supplied by	すでに
+提供	(duplicate)	が提供しています
+文件缺失	File missing	ファイルが見つかりません
+更新	Update	更新
+最近检查失败，将使用上次成功的索引。	Last check failed. Using the last successful index.	前回の確認に失敗したため、最後に取得できたインデックスを使用します。
+更新为	· update to	を次のファイルに更新しますか ·
+和该插件的所有历史版本？	and all previous versions of this plugin?	とこのプラグインのすべての旧バージョン？
+未获取到仓库地址	Repository URL unavailable	リポジトリ URL を取得できません
+共	Total	合計
+项，合计	items, total size	件、合計サイズ
+单个文件上限	Maximum file size	ファイルごとの上限
+索引来源	Index source	インデックスの取得元
+后端未启用上游检查。	Upstream checks are disabled on the backend.	バックエンドで上流の確認が無効になっています。
+尚无可用索引。检查只比对已有插件。	No index available yet. Checks only compare existing plugins.	インデックスはまだありません。確認では既存のプラグインのみ比較します。
+上次成功检查	Last successful check	前回の確認成功日時
+· 已索引	· Indexed	· 登録済み
+项 ·	items ·	件 ·
+项可更新	updates available	件を更新可能
+检查失败	Check failed	確認失敗
+列表沿用上次成功的索引。	The list uses the last successful index.	最後に取得できたインデックスを一覧に使用します。
+上游	Upstream	上流
+目录为空，请先上传 .elf 或 .bin 文件。	The catalog is empty. Upload an .elf or .bin file first.	カタログは空です。先に .elf または .bin ファイルをアップロードしてください。
+无法读取仓库目录。	Cannot load the repository catalog.	リポジトリのカタログを読み込めません。
+正在	In progress · 	実行中 ·
+请求失败。	Request failed.	リクエストに失敗しました。
+请刷新目录	Refresh the catalog	カタログを更新してください
+操作未获确认，请刷新目录核对。	Action unconfirmed. Refresh the catalog to verify.	操作の完了を確認できません。カタログを更新して確認してください。
+后端未返回索引状态。	The backend did not return the index status.	バックエンドからインデックスの状態が返されませんでした。
+检查完成，	Check complete. 	確認完了。
+项可更新。	updates available.	件を更新できます。
+请填写插件名称。	Enter the plugin name.	プラグイン名を入力してください。
+请选择 .elf 或 .bin 文件。	Select an .elf or .bin file.	.elf または .bin ファイルを選択してください。
+文件为空或超过上传上限。	The file is empty or exceeds the upload limit.	ファイルが空か、アップロード上限を超えています。
+读取目录	Load catalog	カタログを読み込む
+查看服务状态，管理网络代理、备份、通知和密码。	Check service status and manage the network proxy, backups, notifications and password.	サービスの状態を確認し、ネットワークプロキシ、バックアップ、通知、パスワードを管理します。
+打开网络诊断	Open network diagnostics	ネットワーク診断を開く
+服务状态	Service status	サービスの状態
+自检	Self-check	セルフチェック
+运行自检	Run self-check	セルフチェックを実行
+网络代理	Network proxy	ネットワークプロキシ
+正在读取当前配置…	Loading current settings…	現在の設定を読み込み中…
+代理用于检查更新、同步插件和发送外网通知。访问 PS5、NAS 和本机仓库时始终直连。	The proxy is used for update checks, plugin sync and external notifications. Connections to the PS5, NAS and local repository are always direct.	プロキシは更新の確認、プラグインの同期、外部への通知に使われます。PS5、NAS、ローカルリポジトリには常に直接接続します。
+连接方式	Connection method	接続方法
+跟随环境变量	Use environment variables	環境変数に従う
+直连	Direct connection	直接接続
+HTTP 代理	HTTP proxy	HTTP プロキシ
+SOCKS5 代理	SOCKS5 proxy	SOCKS5 プロキシ
+服务器地址	Server address	サーバーアドレス
+主机名或 IP	Hostname or IP address	ホスト名または IP アドレス
+清除已保存的密码	Clear saved password	保存済みパスワードを削除
+测试连接	Test connection	接続をテスト
+保存并生效	Save and apply	保存して適用
+配置	Configuration	設定
+查看访问策略	View access policy	アクセスポリシーを表示
+备份与恢复	Backup and restore	バックアップと復元
+备份包含访问策略、连接设置和插件文件，不含 NAS 密钥、管理密码和路由器配置。跨设备恢复后可能需要重新填写账号和令牌。	Backups include the access policy, connection settings and plugin files. They exclude NAS keys, the admin password and router settings. After restoring to another device, you may need to enter accounts and tokens again.	バックアップにはアクセスポリシー、接続設定、プラグインファイルが含まれます。NAS の鍵、管理パスワード、ルーター設定は含まれません。別の機器に復元した後はアカウントやトークンの再入力が必要な場合があります。
+下载备份	Download backup	バックアップをダウンロード
+恢复备份	Restore backup	バックアップを復元
+正在确认网络模式…	Checking network mode…	ネットワークモードを確認中…
+这里只检查上游版本。升级时请通过 OpenWrt 软件包管理器更新 ps5-manage-full 单包。	This page only checks upstream versions. To upgrade, update the ps5-manage-full package using the OpenWrt package manager.	このページでは上流のバージョンのみ確認できます。アップグレードするには OpenWrt のパッケージマネージャーで統合パッケージ ps5-manage-full を更新してください。
+检查服务版本	Check service version	サービスのバージョンを確認
+检查手册宿主版本	Check user guide host version	ユーザーズガイドホストのバージョンを確認
+通知渠道	Notification channels	通知チャンネル
+渠道	Channel	チャンネル
+默认服务器	Default server	既定のサーバー
+设备密钥	Device key	デバイスキー
+选择通知事件	Choose notification events	通知するイベントを選択
+使用上方网络代理设置	Use the proxy settings above	上記のプロキシ設定を使用
+添加渠道	Add channel	チャンネルを追加
+管理密码	Admin password	管理パスワード
+修改后，所有设备都需要重新登录后端管理页。LuCI 的登录密码不受影响。	After changing the password, sign in to the backend admin page again on all devices. Your LuCI password stays the same.	変更後は、すべての端末でバックエンド管理画面に再度ログインしてください。LuCI のログインパスワードは変わりません。
+当前密码	Current password	現在のパスワード
+新密码（10 至 256 个字符）	New password (10–256 characters)	新しいパスワード（10～256 文字）
+更新密码	Update password	パスワードを更新
+最近 DNS 日志	Recent DNS logs	最近の DNS ログ
+只读检查模式下可下载备份。恢复会修改访问策略，已禁用。	In Read-only checks mode you can download backups. Restore is disabled because it changes the access policy.	「読み取り専用チェック」ではバックアップをダウンロードできます。復元はアクセスポリシーを変更するため無効です。
+仅管理模式下，恢复的访问策略会在启用网关控制后生效。	In Management only mode, restored access policies take effect when Gateway control is enabled.	「管理のみ」で復元したアクセスポリシーは「ゲートウェイ制御」を有効にすると反映されます。
+无法确认网络模式，暂时无法恢复备份。	Network mode unknown. Backup restore is temporarily unavailable.	ネットワークモードを確認できないため、現在バックアップを復元できません。
+本机 conntrack 对外 IPv4 连接数	Outbound IPv4 connections in local conntrack	本機の conntrack にある外向き IPv4 接続数
+策略主机	Policy target console	ポリシーの対象本体
+未配置	Not configured	未設定
+网卡	Network interface	ネットワークインターフェース
+秒	seconds	秒
+配置端口	Configured ports	設定済みポート
+管理	Admin	管理
+动作	Action	動作
+暂无日志	No logs yet	ログはありません
+正常	OK	正常
+注意	Warning	注意
+异常	Failed	異常
+跳过	Skipped	スキップ
+上次检查于	Last checked	前回の確認日時
+项目	Check	項目
+建议	Recommendation	推奨対応
+还没有自检结果	No self-check results yet	セルフチェックの結果はまだありません
+检查并更新对应证书和私钥，然后在 LuCI 启动项中重启对应服务。	Check and update the certificate and private key, then restart the service under Startup in LuCI.	証明書と秘密鍵を確認して更新し、LuCI の「スタートアップ」から該当サービスを再起動してください。
+通过 OpenWrt 软件包管理器安装 conntrack。	Install conntrack using the OpenWrt package manager.	OpenWrt のパッケージマネージャーで conntrack をインストールしてください。
+在 OpenWrt 软件源中检查所需的解压引擎和 Python SMB 支持。	Check the OpenWrt package feeds for the required extraction tools and Python SMB support.	OpenWrt のパッケージフィードで必要な展開ツールと Python の SMB サポートを確認してください。
+请在 LuCI 的启动项和系统日志中查看服务状态。	Check the service status under Startup and System Log in LuCI.	LuCI の「スタートアップ」と「システムログ」でサービスの状態を確認してください。
+事件	Events	イベント
+未配置通知	No notifications configured	通知は未設定です
+（缺少有效密钥）	(missing or invalid key)	（有効なキーがありません）
+（停用）	(disabled)	（無効）
+测试	Test	テスト
+读取通知渠道失败	Could not load notification channels	通知チャンネルを取得できません
+正在检查…	Checking…	確認中…
+从 “	Restore from “	「
+” 恢复？这可能覆盖当前的访问策略、NAS 连接及通知设置。	”? This may overwrite the current access policy, NAS connections and notification settings.	」から復元しますか？ 現在のアクセスポリシー、NAS 接続、通知設定が上書きされる場合があります。
+网络模式已变化，已取消恢复。请确认当前模式。	Network mode changed. Restore canceled. Check the current mode.	ネットワークモードが変更されたため、復元をキャンセルしました。現在のモードを確認してください。
+正在恢复…	Restoring…	復元中…
+已恢复	Restored	復元済み
+备份中没有可恢复的项目。	No items to restore in this backup.	このバックアップには復元できる項目がありません。
+正在检查上游…	Checking upstream…	上流を確認中…
+当前版本	Current version	現在のバージョン
+有新版本	New version available	新しいバージョンあり
+暂无发布	No releases yet	リリースはまだありません
+尚未检查	Not checked yet	未確認
+Webhook 地址	Webhook URL	Webhook URL
+主题	Topic	トピック
+机器人令牌	Bot token	ボットトークン
+聊天 ID 或 @频道名	Chat ID or @channel	チャット ID または @チャンネル名
+令牌（可选）	Token (optional)	トークン（任意）
+请至少选择一个通知事件。	Select at least one notification event.	通知するイベントを 1 つ以上選択してください。
+已添加通知渠道。	Notification channel added.	通知チャンネルを追加しました。
+删除该通知渠道？	Delete this notification channel?	この通知チャンネルを削除しますか？
+测试已发送	Test notification sent	テスト通知を送信しました
+已删除	Deleted	削除済み
+当前密码必填，新密码应为 10 至 256 个字符。	Enter your current password and a new password of 10–256 characters.	現在のパスワードを入力し、新しいパスワードは 10～256 文字で設定してください。
+密码已更新	Password updated	パスワードを更新しました

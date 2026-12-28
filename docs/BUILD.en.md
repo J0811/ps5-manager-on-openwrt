@@ -10,9 +10,13 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.2-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.3-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
+
+## Maintaining translations
+
+At build time, `ps5-manage-full/patches/localize.py` reads `ps5-manage-full/i18n/*.tsv` and bundles translations for LuCI and the standalone web interface into the IPK. Each line contains the **Simplified Chinese source text**, its **English** translation and its **Japanese** translation, separated by tabs. Update the matching entry when the source text changes, preserving spaces and punctuation around variables. Rebuild with `./build-ipk.sh` and check manual and automatic language selection in both interfaces.
 
 ## LuCI compatibility tests
 
@@ -22,11 +26,17 @@ Run the following commands from the repository root with Lua 5.1, Node.js 18 or 
 lua5.1 tests/luci_bridge.lua legacy
 lua5.1 tests/luci_bridge.lua ucode
 lua5.1 tests/luci_network.lua
+lua5.1 tests/luci_cbi.lua
 python3 -B tests/benchmark_openwrt.py
 node tests/luci_diagnostics.js
 ```
 
-After building, run `python3 -B tests/network_modes.py` from the repository root to check the firewall rules generated for each mode offline.
+After building, run these offline checks from the repository root to verify firewall rules and configuration recovery.
+
+```sh
+python3 -B tests/network_modes.py
+python3 -B tests/network_recovery.py
+```
 
 GitHub Actions checks syntax and runs simulations, then builds one combined IPK per architecture, tests the network modes and validates the packages. It boots official OpenWrt images in QEMU for each version on x86_64 and ARM64.
 
@@ -36,11 +46,19 @@ GitHub Actions checks syntax and runs simulations, then builds one combined IPK 
 | 23.05.6 | Full IPK tests | Informational |
 | 25.12.7 | Boot and APK package manager checks only. IPK compatibility is untested. | Informational |
 
-The full tests install the IPK and its dependencies with opkg on a clean system, check service startup, log in to LuCI, query the API, submit a self-check and verify rejection of invalid CSRF tokens before uninstalling. Upgrade tests check that configuration survives, diagnostics work with the main service stopped and services recover after restart. Finally, the tests switch to observation, gateway control and management in sequence, verify policy DNS and firewall rules in each mode and remove the package again.
+Full tests cover opkg installation and dependencies, startup, LuCI login, API calls, self-checks, CSRF validation, diagnostics with the backend stopped, restart and removal. A fresh install must default to policy DNS port `15353`. An upgrade must preserve `5353` in a locally modified UCI configuration. Tests cover all three modes, filtering alone, redirects alone and recovery from separate TCP and UDP port conflicts.
+
+On an isolated QEMU LAN, a second VM queries the router on port 53 over both UDP and TCP. It uses two source addresses in turn. An ordinary client must get the dnsmasq answer and the selected console must get the policy DNS answer. The test checks both DNAT counters. This verifies DNS routing in the test LAN. Check the actual console's default gateway and IPv6 path separately.
 
 Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
-Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.1-r2` IPK from [v0.3.1-beta.6](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.1-beta.6). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
+Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.2-r1` IPK from [v0.3.2-beta.7](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.2-beta.7). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
+
+## Network configuration recovery
+
+When the service starts or reloads, procd runs a one-time check of backend health and the processes listening on the admin, repository and guide ports. After successful verification, the plugin saves `/etc/config/ps5-manage` to `/etc/ps5-manage/.network/last-good`. When the settings change, it keeps the prior verified copy as `previous` in the same directory.
+
+If a gateway error persists for 20 seconds or services are still unavailable after about 75 seconds, the check attempts to restore the last verified settings. It skips recovery if the file has changed during verification or UCI edits are pending. Management and observation cannot switch back to gateway control automatically. See [network modes](../README.en.md#choose-a-network-mode) for the three switches and manual recovery. Restoration covers only the plugin's UCI settings. Configure traffic protection during outages separately.
 
 ## Performance baseline
 
@@ -132,7 +150,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.2-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.3-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

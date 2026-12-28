@@ -21,9 +21,10 @@ local function respond(status, data)
 end
 
 local function fail(code, message)
-	if type(code) == "number" then return respond(code, { error = message }) end
+	local tr = require("luci.ps5manage.language").translator()
+	if type(code) == "number" then return respond(code, { error = tr(message) }) end
 	local info = errors[code]
-	return respond(info[1], { code = code, error = code .. " · " .. info[2] })
+	return respond(info[1], { code = code, error = code .. " · " .. tr(info[2]) })
 end
 
 function diagnostics()
@@ -34,6 +35,47 @@ function diagnostics()
 	if not ok then
 		compat.log("E108", "diagnostics")
 		return fail("E108")
+	end
+	return respond(200, data)
+end
+
+function network_action()
+	local ctx = require("luci.dispatcher").context
+	if not compat.authorized(ctx) then return fail("E107") end
+	if http.getenv("REQUEST_METHOD") ~= "POST" then return fail(405, "仅支持 POST") end
+	local token, raw = compat.token(ctx), http.getenv("CONTENT_TYPE") or ""
+	if token == "" or raw:match("^application/json;%s*csrf=([%w_%-]+)$") ~= token then
+		return fail("E107")
+	end
+	local action = http.formvalue("action", true)
+	local cmd = "/usr/bin/python3 -B /usr/lib/ps5-manage/server/openwrt_network.py "
+	local port
+	if action == "ports" then
+		local value = http.formvalue("port", true)
+		if type(value) ~= "string" or #value > 5 or not value:match("^%d+$") then
+			return fail(400, "请输入有效端口")
+		end
+		port = tonumber(value)
+		if port < 1 or port > 65535 then return fail(400, "端口范围为 1 到 65535") end
+		cmd = cmd .. "ports " .. string.format("%d", port)
+	elseif action == "rollback" then
+		cmd = cmd .. "rollback"
+	else
+		return fail(400, "未知网络操作")
+	end
+	local pipe = io.popen(cmd .. " 2>/dev/null")
+	if not pipe then return fail("E108") end
+	local body = pipe:read(4096)
+	pipe:close()
+	local data = compat.parse_json(body)
+	if not data then return fail("E106") end
+	if port and data.ok and data.configured == port then
+		local ok, state = pcall(function() return require("luci.ps5manage.network").collect() end)
+		if ok then
+			for _, proto in ipairs({"tcp", "udp"}) do
+				if state["port_dns_" .. proto] == "own" then data[proto] = "own" end
+			end
+		end
 	end
 	return respond(200, data)
 end
@@ -78,6 +120,8 @@ function index()
 
 	entry({"admin", "services", "ps5-manage", "api"},
 		call("api")).leaf = true
+	entry({"admin", "services", "ps5-manage", "network_action"},
+		call("network_action")).leaf = true
 
 	entry({"admin", "services", "ps5-manage", "diagnostics"},
 		call("diagnostics")).leaf = true
@@ -105,6 +149,9 @@ function index()
 
 	entry({"admin", "services", "ps5-manage", "network"},
 		cbi("ps5manage"), _("网络与端口"), 48).leaf = true
+
+	entry({"admin", "services", "ps5-manage", "network_diag"},
+		template("ps5-manage/network_diag"), _("网络诊断"), 49).leaf = true
 
 	entry({"admin", "services", "ps5-manage", "settings"},
 		template("ps5-manage/settings"), _("设置与自检"), 50).leaf = true

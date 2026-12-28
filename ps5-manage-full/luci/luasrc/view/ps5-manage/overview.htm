@@ -17,6 +17,7 @@
 			</select>
 		</label>
 		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/network")%>">网络与端口</a>
+		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/network_diag")%>">网络诊断</a>
 		<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/settings")%>">设置与自检</a>
 		<a class="cbi-button" id="summary-admin" hidden rel="noopener" target="_blank">后端管理页</a>
 	</p>
@@ -59,20 +60,21 @@
 			]);
 			const st = data.status, svc = data.service, ports = svc.ports;
 			const mode = svc.network_mode, gateway = mode === 'gateway';
-			const modes = { management: '仅管理', observe: '只读检查', gateway: '网关控制' };
+			const net = window.PS5UI.gatewayStatus(data);
 			$('services').textContent = '';
 			row('上游版本', ver.version);
 			row('本机地址', st.host_ip + ' · ' + st.interface);
 			row('运行时间', Math.floor(st.uptime / 3600) + ' 小时 ' + Math.floor(st.uptime / 60) % 60 + ' 分钟');
-			row('网络模式', modes[mode] || '未知');
+			row('网络模式', net.mode);
 			if (mode === 'observe') {
 				row('观察目标', svc.observe_ip || '未指定');
 				row('本机观测到的 IPv4 连接数', !svc.observe_ip ? '—' :
 					(svc.observed_connections == null ? '暂时无法读取' : svc.observed_connections));
 			}
-			row('策略 DNS', gateway ? (st.dns === 'running' ? '运行中' : '未运行') + ' · ' + ports.dns : '未启用');
-			row('PS5 IPv4 访问策略', !gateway ? '未启用' :
-				(st.gateway === 'active' && svc.ps5_ip ? svc.ps5_ip + ' · 已启用' : '未生效，请检查网关配置'));
+			if (gateway) row('网关控制', (svc.ps5_ip ? svc.ps5_ip + ' · ' : '') + net.gateway);
+			row('策略 DNS', net.dns + (gateway && svc.gateway_dns !== false ? ' · ' + ports.dns : ''));
+			row('PS5 IPv4 访问策略', net.filter);
+			row('用户手册重定向', net.manual);
 			row('用户手册', unit(svc.units.host) + ' · ' + ports.https);
 			row('插件仓库', unit(svc.units.repo) + ' · ' + ports.repo);
 			$('admin').href = 'https://' + st.host_ip + ':' + ports.admin + '/';
@@ -83,8 +85,7 @@
 					'如需统计连接数，请在「网络与端口」填写观察目标的 IPv4 地址。',
 				gateway: '上次刷新 ' + new Date().toLocaleTimeString()
 			};
-			$('message').textContent = st.gateway_error || (gateway && data.firewall && data.firewall.error) ||
-				hint[mode] || '无法确认网络模式，请检查后端版本。';
+			$('message').textContent = window.PS5Locale.message(net.error) || hint[mode] || '无法确认网络模式，请检查后端版本。';
 			const auto = saves && (saves.auto_status || saves);
 			$('backup').textContent = !auto ? '暂时无法读取自动备份状态' :
 				(auto.enabled ? '自动备份已开启，待备份 ' + (auto.pending || 0) + ' 个游戏' +

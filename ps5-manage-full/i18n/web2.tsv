@@ -1,0 +1,449 @@
+按勾选顺序串行执行选中的	Process the selected items in order, one at a time ·	選択した順番に 1 件ずつ実行
+勾选一个或多个 .pkg / .fpkg（或金手指 .zip）后可按顺序安装	Select one or more .pkg / .fpkg files or cheat .zip files to install them in order	.pkg / .fpkg またはチートの .zip を選択すると、選択順にインストールできます
+解压安装（	Extract and install (	展開してインストール（
+服务器没有安装解压库（python3-libarchive-c）	The server is missing the extraction library (python3-libarchive-c)	サーバーに展開ライブラリ（python3-libarchive-c）がありません
+按勾选顺序依次解压安装	Extract and install in selection order	選択した順番に展開してインストール
+勾选一个或多个 .rar / .partNN.rar 分卷后可以解压安装	Select one or more .rar / .partNN.rar volumes to extract and install	.rar または分割された .partNN.rar を選択すると展開してインストールできます
+NAS 操作失败。	NAS operation failed.	NAS の操作に失敗しました。
+选择 NAS「	Choose a destination folder on NAS “	NAS「
+」上的目标文件夹。	”.	」で保存先フォルダーを選択してください。
+只会显示当前 NAS 连接里的文件夹；同名目标已存在时会拒绝。	Only folders on the current NAS connection are shown. Existing items with the same name cannot be overwritten.	現在の NAS 接続のフォルダーのみ表示します。保存先に同名の項目がある場合は実行できません。
+已复制到	Copied to	コピー先
+已移动到	Moved to	移動先
+请先在左侧选择 NAS 连接。	Select a NAS connection on the left first.	先に左側で NAS 接続を選択してください。
+传到 PS5…	Transfer to PS5…	PS5 に転送…
+上选中的	· Selected	で選択した
+项（文件夹会连同内容）传到所选的 PS5 文件夹。传输由服务器执行，可以关闭页面。	items, including folder contents, will be transferred to the selected PS5 folder. The server handles the transfer, so you can close this page.	項目をフォルダーの中身も含めて、選択した PS5 フォルダーに転送します。サーバーが転送するため、このページは閉じてもかまいません。
+开始传输	Start transfer	転送を開始
+开始把 NAS 文件传到所选的 PS5 文件夹	Start transferring NAS files to the selected PS5 folder	選択した PS5 フォルダーへの NAS ファイルの転送を開始
+按以下顺序依次把	Apply the following	以下の順に
+个压缩包覆盖进所选的游戏文件夹（例如	archives in order to the selected game folder (e.g.	件の圧縮ファイルを選択したゲームフォルダー（例
+），适合按顺序应用补丁或 DLC。每个包校验通过后才会替换。	). Use this for sequential patches or DLC. Files are replaced only after each archive passes verification.	）に上書きします。パッチや DLC の順次適用に便利です。各ファイルの検証に成功してから置き換えます。
+按以下顺序依次在所选文件夹（例如 /mnt/ext0/games）下解压安装	Extract and install in the selected folder (e.g. /mnt/ext0/games) in the order below ·	選択したフォルダー（例 /mnt/ext0/games）に次の順番で展開し、インストールします。合計
+个压缩包。服务器逐个边读 NAS 边写入 PS5，不占服务器磁盘；可以关闭页面。	archives. The server streams each archive from NAS to PS5 without using server disk space. You can close this page.	件の圧縮ファイルを NAS から順に読み、PS5 へ直接書き込みます。サーバーのディスクは使いません。このページは閉じてもかまいません。
+把压缩包里的文件覆盖进所选的游戏文件夹（例如	Overwrite files in the selected game folder (e.g.	圧縮ファイルの内容を選択したゲームフォルダー（例
+），用于补丁或 DLC。全部解压并校验通过后才会替换，失败不会改动原游戏。	) to apply a patch or DLC. Files are replaced only after extraction and verification succeed. A failure leaves the original game intact.	）に上書きし、パッチや DLC を適用します。すべての展開と検証に成功してから置き換えるため、失敗しても元のゲームは変わりません。
+在所选文件夹（例如 /mnt/ext0/games）下新建以游戏编号命名的文件夹。服务器边读 NAS 边解压，直接写进 PS5，不占服务器磁盘；可以关闭页面。	Create a folder named after the title ID under the selected folder (e.g. /mnt/ext0/games). The server extracts directly from NAS to PS5 without using server disk space. You can close this page.	選択したフォルダー（例 /mnt/ext0/games）に、タイトル ID を名前にしたフォルダーを作成します。サーバーのディスクを使わずに NAS から PS5 へ直接展開します。このページは閉じてもかまいません。
+等待检查…	Waiting for checks…	確認待ち…
+检查失败：	Check failed —	確認に失敗 —
+个分卷	volumes	分割ファイル
+单个压缩包	Single archive	単一の圧縮ファイル
+解压后	Extracted size	展開後
+含	Includes	内訳
+个金手指	cheats	件のチート
+上移	Move up	上へ
+下移	Move down	下へ
+按顺序解压安装	Extract and install in order ·	順番に展開してインストール
+个压缩包到 PS5…	archives to PS5…	件の圧縮ファイルを PS5 に…
+解压安装到 PS5…	Extract and install on PS5…	PS5 に展開してインストール…
+同时导入金手指（	Also import cheats (	チートもインポート（
+同时导入金手指（共	Also import cheats (total	チートもインポート（合計
+个 ZIP）	ZIP files)	件の ZIP）
+正在检查压缩包（	Checking archives (	圧縮ファイルを確認中（
+正在检查压缩包…	Checking archive…	圧縮ファイルを確認中…
+游戏编号	Title ID	タイトル ID
+unrar 引擎	unrar engine	unrar エンジン
+（约需	(needs about	（必要なメモリは約
+内存）	of memory)	）
+压缩包合计	Total archive size	圧縮ファイルの合計サイズ
+解压后约	Estimated extracted size	展開後の推定サイズ
+一次最多选择	Select up to	一度に選択できる上限は
+个压缩包，请先移除多余项。	archives at once. Remove extra items first.	件の圧縮ファイルです。余分な項目を削除してください。
+压缩包列表为空，请取消后重新选择。	No archives in the list. Cancel and select them again.	圧縮ファイルの一覧が空です。キャンセルして選択し直してください。
+开始解压安装	Start extraction and installation	展開とインストールを開始
+开始把压缩包按顺序解压安装到所选的 PS5 文件夹	Start extracting and installing archives in order to the selected PS5 folder	選択した PS5 フォルダーに順番に展開し、インストールを開始
+请选择 PS5 上的目标文件夹。	Select a destination folder on the PS5.	PS5 で保存先フォルダーを選択してください。
+已按顺序加入	Queued in order ·	順番にキューに追加
+个解压安装任务 →	extraction and installation tasks →	件の展開・インストールタスク →
+已开始解压安装	Started extracting and installing	展開とインストールを開始
+已解出	Extracted	展開済み
+已导入	Imported	インポート済み
+个金手指文件，需要在 etaHEN 里重新加载金手指	cheat files. Reload cheats in etaHEN	件のチートファイルをインポートしました。etaHEN でチートを再読み込みしてください
+排队中，等待前一个任务完成后自动解压安装	Queued. Extraction and installation will start after the previous task finishes.	待機中です。前のタスクが終わると、自動で展開とインストールを開始します
+可在文件管理页手动删除临时文件夹	You can delete the temporary folder manually in Files	ファイル管理で一時フォルダーを手動削除できます
+已安装到	Installed to	インストール先
+（合并）	(merged)	（統合）
+准备	Prepare	準備
+传输	Transfer	転送
+安装	Install	インストール
+确认	Confirm	確認
+排队中，等待前一个任务完成后自动安装	Queued. Installation will start after the previous task finishes.	待機中です。前のタスクが終わると、自動でインストールを開始します
+已安装到 PS5	Installed on PS5	PS5 にインストール済み
+PS5 上的 tom-ps5-usbnet 正忙，等另一个任务结束后点「重试」	tom-ps5-usbnet on the PS5 is busy. Select “Retry” after the other task finishes.	PS5 の tom-ps5-usbnet は使用中です。ほかのタスクが終わったら「再試行」を選んでください
+按顺序安装选中项目（	Install selected items in order (	選択した項目を順番にインストール（
+项）	items)	件）
+将先按顺序把金手指写入 PS5 /data/etaHEN/cheats，再按列表顺序串行安装	Cheats will be written in order to /data/etaHEN/cheats on the PS5, followed by	先に PS5 の /data/etaHEN/cheats にチートを順番に書き込んでから、リスト順に
+个 PKG 到 PS5	PKG files installed on the PS5 in list order	件の PKG を PS5 にインストールします
+（例如本体 → 升级补丁 → DLC）。需要运行 tom-ps5-usbnet 0.4.0+，安装期间请保持 PS5 开机。	(e.g. base game → update → DLC). Run tom-ps5-usbnet 0.4.0+ and keep the PS5 on during installation.	（例 ゲーム本編 → 更新パッチ → DLC）。tom-ps5-usbnet 0.4.0 以降を起動し、インストール中は PS5 の電源を入れたままにしてください。
+按顺序安装	Install in order	順番にインストール
+将按以下顺序串行安装到 PS5	Install on PS5 in the following order	次の順番で PS5 にインストールします
+（先安装排在前面的文件，例如本体 → 升级补丁 → DLC）。由主机的 tom-ps5-usbnet 逐个从本服务读取 NAS 上的 PKG，不占服务器磁盘；需要运行 tom-ps5-usbnet 0.4.0+，安装期间请保持 PS5 开机。	(first item first, e.g. base game → update → DLC). The console reads each NAS package through this service without using server disk space. Run tom-ps5-usbnet 0.4.0+ and keep the PS5 on during installation.	（例 ゲーム本編 → 更新パッチ → DLC の順に上から処理）。本体の tom-ps5-usbnet がサービス経由で NAS の PKG を順次読み取り、サーバーのディスクは使いません。tom-ps5-usbnet 0.4.0 以降を起動し、インストール中は PS5 の電源を入れたままにしてください。
+将安装到 PS5	Will install on PS5	PS5 にインストールします
+。由主机的 tom-ps5-usbnet 经本服务直接读取 NAS 上的 PKG，不在服务器磁盘落盘；需要运行 tom-ps5-usbnet 0.4.0+，安装期间请保持 PS5 开机。	. The console reads the NAS package directly through this service without saving it to the server disk. Run tom-ps5-usbnet 0.4.0+ and keep the PS5 on during installation.	。本体の tom-ps5-usbnet がサービス経由で NAS の PKG を直接読み取るため、サーバーのディスクには保存しません。tom-ps5-usbnet 0.4.0 以降を起動し、インストール中は PS5 の電源を入れたままにしてください。
+按顺序导入	Import in order	順番にインポート
+将按以下顺序把金手指写入 PS5 的 /data/etaHEN/cheats，后导入的同名文件会覆盖前面的。导入后需要在 etaHEN 里重新加载金手指。	Cheats will be written to /data/etaHEN/cheats on the PS5 in the order below. Later files overwrite earlier ones with the same name. Reload cheats in etaHEN after import.	次の順番で PS5 の /data/etaHEN/cheats にチートを書き込みます。同名のファイルは後のものが上書きします。完了後に etaHEN でチートを再読み込みしてください。
+将把金手指写入 PS5 的 /data/etaHEN/cheats，同名文件会被覆盖。导入后需要在 etaHEN 里重新加载金手指。	Cheats will be written to /data/etaHEN/cheats on the PS5, overwriting files with matching names. Reload cheats in etaHEN after import.	PS5 の /data/etaHEN/cheats にチートを書き込みます。同名のファイルは上書きされます。完了後に etaHEN でチートを再読み込みしてください。
+列表为空，请取消后重新勾选要安装的文件。	The list is empty. Cancel and select the files to install again.	一覧が空です。キャンセルしてインストールするファイルを選択し直してください。
+个 PKG（共	PKG files (total	件の PKG（合計
+个金手指（共	cheats (total	件のチート（合計
+合计：	Total ·	合計 ·
+已自动忽略	Skipped	自動的にスキップ
+个非 PKG / 金手指项（文件夹或其它文件请使用「传到 PS5」或「解压安装」）。	items other than PKG files or cheats. Use “Transfer to PS5” or “Extract and install” for folders and other files.	件の PKG・チート以外の項目。フォルダーやほかのファイルには「PS5 に転送」か「展開してインストール」を使ってください。
+个 PKG 文件，请先移除多余项。	PKG files. Remove extra items first.	件の PKG ファイルです。余分な項目を削除してください。
+个金手指 ZIP 文件，请先移除多余项。	cheat ZIP files. Remove extra items first.	件のチート ZIP ファイルです。余分な項目を削除してください。
+开始导入	Start import	インポートを開始
+请先连接 PS5 主机。	Connect to a PS5 first.	先に PS5 に接続してください。
+个金手指文件，并按顺序加入	cheat files and queued	件のチートファイルを取り込み、順番に追加したのは
+个 PKG 安装任务。	PKG installation tasks in order.	件の PKG インストールタスクです。
+个 PKG 安装任务，进度见传输任务。	PKG installation tasks. See Transfers for progress.	件の PKG インストールタスク。進捗は転送タスクで確認できます。
+已开始安装	Installation started	インストールを開始しました
+，进度见传输任务。	. See Transfers for progress.	。進捗は転送タスクで確認できます。
+条提醒：	warnings —	件の注意事項 —
+没有导入任何金手指：	No cheats imported —	チートはインポートされませんでした —
+ZIP 里没有 etaHEN 金手指文件	No etaHEN cheat files in the ZIP	ZIP に etaHEN チートファイルがありません
+已先导入	Imported first ·	先にインポート済み
+已开始传输	Transfer started	転送を開始しました
+已重新排队安装。	Installation queued again.	インストールを再度キューに追加しました。
+已重新排队迁移。	Migration queued again.	移行を再度キューに追加しました。
+已重新排队，PS5 上已有的同名文件会跳过。	Queued again. Files with matching names on the PS5 will be skipped.	再度キューに追加しました。PS5 上の同名ファイルはスキップします。
+已请求取消传输。	Transfer cancellation requested.	転送のキャンセルをリクエストしました。
+使用 FTPS（显式 TLS）	Use FTPS (explicit TLS)	FTPS を使用（明示的 TLS）
+群晖/威联通/Windows 共享常用 445 端口；共享名留空会先列出所有共享。	Synology, QNAP and Windows shares commonly use port 445. Leave the share name blank to list all shares first.	Synology、QNAP、Windows の共有では通常 445 番ポートを使います。共有名を空欄にすると、最初にすべての共有を表示します。
+群晖 WebDAV 默认 HTTP 5005 / HTTPS 5006；起始路径可填 /video 等子目录。	Synology WebDAV defaults to HTTP 5005 / HTTPS 5006. The starting path can be a subfolder such as /video.	Synology WebDAV の既定ポートは HTTP 5005 / HTTPS 5006 です。開始パスには /video などのサブフォルダーも指定できます。
+如果 NAS 只开放 FTP，可用此方式；匿名访问时用户名和密码留空。	Use this if the NAS only offers FTP. For anonymous access, leave both username and password blank.	NAS が FTP のみ対応する場合に使用します。匿名アクセスではユーザー名とパスワードを空欄にしてください。
+服务器缺少 SMB 支持：请在本服务主机执行 apt install python3-smbc 后重启服务。	SMB support is missing. Check the OpenWrt feeds for Python SMB support and restart the service.	SMB が利用できません。OpenWrt のパッケージで Python の SMB 対応を確認し、サービスを再起動してください。
+服务器缺少加密组件（python3-cryptography），为保证账号加密保存，暂时无法保存带账号的连接。	The server is missing python3-cryptography. Connections with credentials cannot be saved until encryption is available.	サーバーに python3-cryptography がありません。認証情報を暗号化できないため、認証情報を含む接続は保存できません。
+已加密保存，留空则保持不变	Saved encrypted. Leave blank to keep unchanged	暗号化して保存済み。空欄なら変更しません
+正在连接 NAS…	Connecting to NAS…	NAS に接続しています…
+测试中…	Testing…	テスト中…
+连接成功，起始路径下有	Connected. The starting folder contains	接続しました。開始フォルダー内の項目数は
+项，写入测试通过（可写）。	items. Write test passed.	件です。書き込みテストに成功しました。
+项，但 NAS 拒绝写入：	items. NAS denied write access —	件です。NAS が書き込みを拒否しました —
+。连接只能浏览和作为来源。	. This connection supports browsing and reading files only.	。この接続は閲覧と転送元にのみ利用できます。
+请填写 NAS 地址。	Enter the NAS address.	NAS のアドレスを入力してください。
+已保存	Saved	保存済み
+，正在检测写入权限。	. Checking write access.	。書き込み権限を確認しています。
+删除 NAS 连接「	Delete NAS connection “	NAS 接続「
+」？NAS 上的文件不受影响。	”? Files on the NAS will be unaffected.	」を削除しますか？NAS 上のファイルには影響しません。
+（预设，只读）	(Preset, read-only)	（プリセット、読み取り専用）
+还没有 NAS 连接：先在文件管理 → NAS 存储里添加并检测写入权限。	No NAS connections yet. Add one under Files → NAS storage and check write access.	NAS 接続がありません。「ファイル管理 → NAS ストレージ」で追加し、書き込み権限を確認してください。
+请至少选择一个备份来源。	Select at least one backup source.	バックアップ元を 1 つ以上選択してください。
+已开始备份，进度见传输任务。	Backup started. See Transfers for progress.	バックアップを開始しました。進捗は転送タスクで確認できます。
+（快照）	(snapshot)	（スナップショット）
+个文件与 NAS 上的相同，已跳过	files matched the NAS copies and were skipped	件のファイルは NAS 上のものと同じためスキップしました
+局域网	LAN	LAN
+无解析记录	No DNS records	名前解決の記録なし
+上游查询	Upstream query	上流への問い合わせ
+解析异常	DNS error	名前解決エラー
+故障	Fault	障害
+不可用	Unavailable	利用不可
+暂无 DNS 请求。PS5 使用本机 DNS 后，请求会显示在这里。	No DNS requests yet. Requests will appear here when the PS5 uses this router for DNS.	DNS リクエストはまだありません。PS5 が本機の DNS を使用すると、ここに表示されます。
+数据包	Packets	パケット
+字节	Bytes	バイト
+拒绝	Reject	拒否
+丢弃	Drop	破棄
+接受	Accept	許可
+转发	Forward	転送
+入站	Inbound	受信
+出站	Outbound	送信
+计数器	Counter	カウンター
+防火墙	Firewall	ファイアウォール
+规则	Rule	ルール
+匹配项	Match	一致条件
+计数	Count	件数
+暂无网关计数数据。	No gateway counters yet.	ゲートウェイのカウンターデータはまだありません。
+已展示规则累计数据包	Total packets for displayed rules	表示中のルールの累計パケット数
+已展示规则累计字节	Total bytes for displayed rules	表示中のルールの累計バイト数
+条目较多，仅展示部分计数。	Too many entries to display all counters.	項目が多いため、一部のカウンターのみ表示しています。
+计数按规则累加，同一数据包可能被多次计数。	Counts are added per rule. The same packet may be counted more than once.	ルールごとに集計するため、同じパケットが複数回カウントされる場合があります。
+状态数据不完整，请刷新后重试。	Status data is incomplete. Refresh and try again.	状態データが不完全です。更新して再試行してください。
+服务器配置已更新。当前未保存的编辑已保留；保存将覆盖服务器上的配置。	The server configuration changed. Your unsaved edits are intact. Saving will overwrite the server configuration.	サーバーの設定が更新されました。未保存の編集内容は保持されています。保存するとサーバーの設定を上書きします。
+服务诊断：	Service diagnostics ·	サービス診断 ·
+检测到主机已开启 IPv6 转发。当前策略仅控制 IPv4；请确认家庭网络仍关闭 IPv6 互联网。	IPv6 forwarding is enabled here. IPv4 policies do not cover IPv6. Check router advertisements and device settings on the main router.	この機器では IPv6 転送が有効です。IPv4 ポリシーの対象外です。メインルーターの RA と端末の設定を確認してください。
+状态已同步	Status synced	状態を同期しました
+· 状态每 8 秒同步 · 主机指标	· Status syncs every 8 seconds · Console metrics	· 8 秒ごとに状態を同期 · 本体の指標
+未唤醒	Asleep	スリープ中
+，自动刷新已暂停；唤醒后自动恢复。	. Auto-refresh paused until the console wakes.	。自動更新は停止中です。本体が起動すると再開します。
+未发现 PS5 主机，请先在「PS5 主机」页添加或扫描	No PS5 found. Add one or scan under “PS5 consoles”	PS5 が見つかりません。「PS5 本体」で追加またはスキャンしてください
+tom-ps5-usbnet 已连接	tom-ps5-usbnet connected	tom-ps5-usbnet 接続済み
+tom-ps5-usbnet 未连接	tom-ps5-usbnet disconnected	tom-ps5-usbnet 未接続
+主机读数提示：	Console readings ·	本体の測定値について ·
+提示：在 PS5 运行 tom-ps5-usbnet 0.4.1+ 后，可实时读取处理器、内存、存储与帧率信息。	Run tom-ps5-usbnet 0.4.1+ on the PS5 to see live CPU, memory, storage and frame rate data.	PS5 で tom-ps5-usbnet 0.4.1 以降を実行すると、CPU、メモリ、ストレージ、フレームレートの情報をリアルタイムで確認できます。
+逻辑核心	logical cores	論理コア
+风扇	Fan	ファン
+· 常驻	· Resident	· 常駐
+暂无存储容量数据。	No storage capacity data yet.	ストレージ容量のデータはまだありません。
+已用	Used	使用済み
+正在运行游戏	Game running	プレイ中のゲーム
+游戏封面	Game cover	ゲームカバー
+游戏正在运行 · 标题、帧率与存储由 PS5 管理服务实时聚合。	Game running · The PS5 management service collects the title, frame rate and storage data in real time.	ゲーム実行中 · PS5 管理サービスがタイトル、フレームレート、ストレージ情報をリアルタイムで集計します。
+已复制	Copied	コピーしました
+地址：	Address ·	アドレス ·
+· 未检测到开放端口	· No open ports detected	· 開放ポートなし
+还没有已连接的 PS5 主机，连接或扫描后自动识别主机开放的 ELF 服务端口。	No PS5 connected yet. Open ELF service ports are detected automatically after a connection or scan.	接続済みの PS5 はありません。接続またはスキャンすると、本体で開いている ELF サービスのポートを自動検出します。
+已探测	Checked	確認済み
+个常见 PS5 自制服务端口，当前未检测到监听端口（可能处于待机或未运行 ELF）。	common PS5 homebrew service ports. None are listening. The console may be in rest mode or no ELF may be running.	件の主な PS5 自作ソフト用ポートに待ち受け中のサービスはありません。本体がレストモードか、ELF が動作していない可能性があります。
+已识别	Detected	検出済み
+个开放服务（Web 服务可点击新窗口打开，协议端口可点击复制地址）。	open services. Select a web service to open it in a new window or a protocol port to copy its address.	件のサービス。Web サービスを選ぶと新しいウィンドウで開き、プロトコルのポートを選ぶとアドレスをコピーできます。
+暂未发现开放的 ELF 网络服务端口。	No open ELF service ports found yet.	開放中の ELF サービスポートは見つかりません。
+请先扫描或添加 PS5 主机。	Scan for or add a PS5 first.	先に PS5 をスキャンまたは追加してください。
+在新窗口打开	Open in a new window	新しいウィンドウで開く
+复制连接地址	Copy connection address	接続先アドレスをコピー
+新窗口打开 ↗	Open in new window ↗	新しいウィンドウで開く ↗
+进程:	Process ·	プロセス ·
+PS5 硬件状态已刷新。	PS5 hardware status refreshed.	PS5 のハードウェア状態を更新しました。
+读取主机状态失败。	Could not read console status.	本体の状態を取得できません。
+端口扫描完成，发现	Port scan complete. Found	ポートスキャン完了。検出したのは
+个开放服务。	open services.	件のサービスです。
+端口扫描失败。	Port scan failed.	ポートスキャンに失敗しました。
+本机	This device	本機
+· 用户手册	· User guide	· ユーザーズガイド
+· 仓库	· Repository	· リポジトリ
+· 管理	· Admin	· 管理
+条未放行 · 共	blocked · Total	件未許可 · 合計
+条记录	records	件の記録
+条记录，暂无未放行	records, none blocked	件の記録、未許可なし
+项 · IPv4	entries · IPv4	件 · IPv4
+· 有未保存修改	· Unsaved changes	· 未保存の変更あり
+正在扫描局域网…	Scanning the LAN…	LAN をスキャンしています…
+未发现主机，进入页面重新扫描	No consoles found. Open the page to scan again	本体が見つかりません。ページを開いて再スキャンしてください
+台在线 ·	online ·	台オンライン ·
+个插件可更新	plugin updates available	件のプラグインを更新可能
+服务状态已刷新。	Service status refreshed.	サービスの状態を更新しました。
+未保存的编辑已暂存，重新登录后可继续。	Unsaved edits kept temporarily. Sign in again to continue.	未保存の編集内容を一時保存しました。再ログインすると続行できます。
+同步失败 · 数据可能已过期	Sync failed · Data may be stale	同期失敗 · データが古い可能性があります
+服务未确认操作成功，请刷新状态后检查。	The service did not confirm success. Refresh the status to check.	操作の成功を確認できません。状態を更新して確認してください。
+未保存的编辑已暂存。	Unsaved edits kept temporarily.	未保存の編集内容を一時保存しました。
+但状态读取失败：	but could not read the status —	ただし状態を取得できません —
+正在应用…	Applying…	適用中…
+配置已保存并应用。	Settings saved and applied.	設定を保存して適用しました。
+正在回滚…	Rolling back…	以前の設定に戻しています…
+已回滚到上一版配置。	Previous configuration restored.	前の設定に戻しました。
+有未保存的修改。退出登录将丢弃这些修改，是否继续？	You have unsaved changes. Signing out will discard them. Continue?	未保存の変更があります。ログアウトすると変更が失われます。続行しますか？
+正在退出…	Signing out…	ログアウト中…
+已退出登录。	Signed out.	ログアウトしました。
+正在读取主机账号状态…	Loading console account status…	本体のアカウント状態を読み込んでいます…
+主机当前未登录本地用户：请在 PS5 上登录目标本地用户后点「刷新账号」。	No local user is signed in on the console. Sign in as the target local user on the PS5 and select “Refresh accounts”.	本体にログイン中のローカルユーザーがいません。PS5 で対象ユーザーとしてログインし、「アカウントを更新」を選択してください。
+未在注册表中找到与用户	Could not match user	レジストリ内にユーザー
+匹配的账号槽位。	to an account slot in the registry.	と一致するアカウントスロットがありません。
+步骤 1：用户	Step 1 · User	ステップ 1 · ユーザー
+（槽位	(slot	（スロット
+）尚未激活 Account ID，请先在下方槽位表点「离线激活」。	) has no activated Account ID. Select “Activate offline” in the slot table below first.	）の Account ID が未有効化です。先に下のスロット一覧で「オフラインで有効化」を選択してください。
+已完成假登录数据写入：	Simulated sign-in data written for	疑似サインインのデータを書き込んだユーザー
+· auth.dat 已就绪）。若刚执行过假登录，请重启 PS5 后点击主机卡片的「配对唤醒」。	· auth.dat ready). If you just simulated sign-in, restart the PS5 and select “Pair for wake-up” on the console card.	· auth.dat 準備完了）。疑似サインインの直後は PS5 を再起動し、本体カードで「起動用にペアリング」を選択してください。
+步骤 2 就绪：用户	Ready for step 2 · User	ステップ 2 の準備完了 · ユーザー
+）已离线激活，可执行「备份并假登录 PSN」。	) is activated offline. You can now select “Back up and simulate PSN sign-in”.	）はオフラインで有効化済みです。「バックアップして PSN 疑似サインインを実行」を実行できます。
+主机离线，无法读取账号信息。	The console is offline. Cannot read account details.	本体がオフラインのため、アカウント情報を取得できません。
+检测到主机安装了 syslang 改语言插件（常见于日版锁区/锁日语主机）：请务必将假登录地区设为「日本 jp」（已自动选中），否则写入非日区信息后重启可能导致该本地账号被 PS5 系统清除。如重启后账号仍消失，请临时关闭 syslang 自启，在原日文语言下激活并假登录一次即可。	The syslang language plugin was detected. It is common on Japan-only consoles locked to Japanese. Keep the sign-in region set to “Japan jp” as selected automatically. Using a different region may cause the PS5 to remove this local account after restart. If the account still disappears, temporarily disable syslang autostart, then activate and simulate sign-in once in the original Japanese interface.	言語変更プラグイン syslang が見つかりました。日本国内専用・日本語専用の本体でよく使われます。疑似サインインの地域は、自動選択された「日本 jp」のままにしてください。他の地域にすると、再起動後に PS5 がこのローカルアカウントを削除する場合があります。それでもアカウントが消える場合は、syslang の自動起動を一時的に無効にし、元の日本語環境で一度有効化と疑似サインインを行ってください。
+GitHub 已下载	Downloaded from GitHub	GitHub からダウンロード済み
+原生假登录已就绪（tom-ps5-usbnet 0.4.4+，兼容 FW 12.20+）· 已附带签名载荷	Native simulated sign-in ready (tom-ps5-usbnet 0.4.4+, compatible with FW 12.20+) · Signing payload included	ネイティブの疑似サインインが利用できます（tom-ps5-usbnet 0.4.4 以降、FW 12.20 以降に対応）· 署名用ペイロード付属
+原生假登录已就绪（tom-ps5-usbnet 0.4.4+，兼容 FW 12.20+）；可选下载 np-fake-signin-ps5.elf 以附带签名 auth.dat。	Native simulated sign-in ready (tom-ps5-usbnet 0.4.4+, compatible with FW 12.20+). Optionally download np-fake-signin-ps5.elf to include a signed auth.dat.	ネイティブの疑似サインインが利用できます（tom-ps5-usbnet 0.4.4 以降、FW 12.20 以降に対応）。署名済みの auth.dat を含めるには、必要に応じて np-fake-signin-ps5.elf をダウンロードしてください。
+载荷已就绪：	Payload ready ·	ペイロード準備完了 ·
+服务器上尚无 np-fake-signin-ps5.elf：点击「从 GitHub 下载」或上传自行下载的 PS5 版 .elf（或将主机 tom-ps5-usbnet 更新到 0.4.4+）。	The server has no np-fake-signin-ps5.elf yet. Select “Download from GitHub”, upload the PS5 .elf file yourself or update tom-ps5-usbnet on the console to 0.4.4+.	サーバーに np-fake-signin-ps5.elf がありません。「GitHub からダウンロード」を選択するか、PS5 版の .elf をアップロードするか、本体の tom-ps5-usbnet を 0.4.4 以降に更新してください。
+空	Empty	空
+无	None	なし
+备份=	Backup=	バックアップ=
+NP 状态：	NP status ·	NP 状態 ·
+NP 状态：尚未读取。	NP status not yet loaded.	NP 状態はまだ読み込まれていません。
+主机离线。	Console offline.	本体がオフラインです。
+正在读取主机注册表账号槽位…	Loading account slots from the console registry…	本体のレジストリからアカウントスロットを読み込んでいます…
+无法读取账号槽位（请先将主机上的 tom-ps5-usbnet 更新到 0.4.3+）。	Cannot read account slots. Update tom-ps5-usbnet on the console to 0.4.3+ first.	アカウントスロットを取得できません。先に本体の tom-ps5-usbnet を 0.4.3 以降に更新してください。
+未发现本地账号槽位。	No local account slots found.	ローカルアカウントスロットが見つかりません。
+当前前台用户	Current foreground user	現在の操作ユーザー
+—（未分配）	— (unassigned)	—（未割り当て）
+已离线激活	Activated offline	オフラインで有効化済み
+重设激活	Reset activation	有効化をリセット
+离线激活	Activate offline	オフラインで有効化
+复制 Base64	Copy Base64	Base64 をコピー
+已复制 Base64 Account ID。	Base64 Account ID copied.	Base64 の Account ID をコピーしました。
+清除	Clear	クリア
+读取主机账号信息失败。	Could not read console account details.	本体のアカウント情報を取得できません。
+槽位 #	Slot #	スロット #
+）已有 Account ID（	) already has an Account ID (	）には既に Account ID（
+）。改写已有账号 ID 可能导致该账号旧存档无法读取，确认继续？	). Changing the existing ID may make previous saves on this account unreadable. Continue?	）があります。既存の ID を変更すると、このアカウントの過去のセーブデータを読み込めなくなる場合があります。続行しますか？
+）离线激活成功！Account ID：	) activated offline. Account ID ·	）をオフラインで有効化しました。Account ID ·
+）。现在可点击下方「备份并假登录 PSN」。	). You can now select “Back up and simulate PSN sign-in” below.	）。下の「バックアップして PSN 疑似サインインを実行」を選択できます。
+离线激活成功。	Offline activation successful.	オフラインで有効化しました。
+离线激活失败。	Offline activation failed.	オフラインでの有効化に失敗しました。
+确认清除槽位 #	Clear offline activation for slot #	スロット #
+）的离线激活（Account ID 归零）？	) and reset the Account ID to zero?	）のオフライン有効化を解除し、Account ID をゼロに戻しますか？
+已清除槽位 #	Slot #	スロット #
+激活。	activation cleared.	の有効化を解除しました。
+清除激活失败。	Could not clear activation.	有効化を解除できません。
+下载中…	Downloading…	ダウンロード中…
+已下载并保存 np-fake-signin-ps5.elf。	Downloaded and saved np-fake-signin-ps5.elf.	np-fake-signin-ps5.elf をダウンロードして保存しました。
+下载载荷失败。	Payload download failed.	ペイロードのダウンロードに失敗しました。
+上传载荷失败。	Payload upload failed.	ペイロードのアップロードに失敗しました。
+n注意：	nWarning —	n注意 —
+确认对	Simulate PSN sign-in for	次のユーザー
+（槽位 #	(slot #	（スロット #
+）执行假登录 PSN？	)?	）で PSN サインインをシミュレートしますか？
+n系统会先在主机上备份原始注册表与 auth.dat / config.dat，再发送 np-fake-signin-ps5.elf。完成后需要重启 PS5 使假登录生效。	nThe system backs up the original registry and auth.dat / config.dat on the console before sending np-fake-signin-ps5.elf. Restart the PS5 afterward for simulated sign-in to take effect.	n本体で元のレジストリと auth.dat / config.dat をバックアップしてから np-fake-signin-ps5.elf を送信します。完了後、疑似サインインを反映するには PS5 を再起動してください。
+备份并假登录中…	Backing up and simulating sign-in…	バックアップと疑似サインインを実行中…
+已发送假登录载荷，请重启 PS5。	Simulated sign-in payload sent. Restart the PS5.	疑似サインインのペイロードを送信しました。PS5 を再起動してください。
+假登录写入并验证成功！请重启 PS5。	Simulated sign-in data written and verified. Restart the PS5.	疑似サインインのデータの書き込みと検証が完了しました。PS5 を再起動してください。
+已发送假登录载荷，请查看主机提示。	Simulated sign-in payload sent. Check the prompt on the console.	疑似サインインのペイロードを送信しました。本体の案内を確認してください。
+假登录执行失败。	Simulated sign-in failed.	疑似サインインに失敗しました。
+确认撤销	Undo simulated sign-in for	次のユーザー
+的假登录，恢复假登录前的注册表设置与 auth.dat / config.dat？恢复后需要重启 PS5。	and restore the previous registry settings and auth.dat / config.dat? Restart the PS5 after restoring.	の疑似サインインを取り消し、以前のレジストリ設定と auth.dat / config.dat を復元しますか？復元後に PS5 を再起動してください。
+已恢复原始设置，请重启 PS5。	Original settings restored. Restart the PS5.	元の設定を復元しました。PS5 を再起動してください。
+已撤销假登录，请重启 PS5。	Simulated sign-in undone. Restart the PS5.	疑似サインインを取り消しました。PS5 を再起動してください。
+撤销假登录失败。	Could not undo simulated sign-in.	疑似サインインを取り消せませんでした。
+未知进程	Unknown process	不明なプロセス
+主机状态读取失败：	Could not read console status —	本体の状態を取得できません —
+服务器配置已关闭 PS5 主机控制（ps5_control = false），扫描与操作可能不可用。	PS5 control is disabled in the server settings (ps5_control = false). Scanning and other actions may be unavailable.	サーバーの設定で PS5 の操作が無効です（ps5_control = false）。スキャンや操作を利用できない場合があります。
+网段	Subnet	サブネット
+网段未知	Unknown subnet	サブネット不明
+扫描中… ·	Scanning… ·	スキャン中… ·
+登录后自动扫描局域网内的主机。	Scan the LAN for consoles automatically after sign-in.	ログイン後に LAN 上の本体を自動検索します。
+尚未扫描 ·	Not scanned yet ·	未スキャン ·
+· 已扫描	· Scanned	· スキャン済み
+个地址	addresses	件のアドレス
+· 耗时	· Elapsed	· 所要時間
+扫描于	Scanned at	スキャン日時
+台	consoles	台
+0 台	0 consoles	0 台
+正在扫描局域网内的 PS5 主机…	Scanning for PS5 consoles on the LAN…	LAN 上の PS5 をスキャンしています…
+还没有发现可管理的主机。	No manageable consoles found yet.	管理可能な本体はまだ見つかりません。
+确认 PS5 与本机在同一网段，并在 PS5 上运行 pldmgr.elf 或 elfldr 后重新扫描。	Check that the PS5 is on the same subnet as this device. Run pldmgr.elf or elfldr on the PS5, then scan again.	PS5 が本機と同じサブネットにあることを確認し、PS5 で pldmgr.elf または elfldr を実行してから再スキャンしてください。
+elfldr 可用	elfldr available	elfldr 利用可能
+仓库未接入	Repository not linked	リポジトリ未接続
+需要先在主机上运行 pldmgr.elf 或 elfldr。	Run pldmgr.elf or elfldr on the console first.	先に本体で pldmgr.elf または elfldr を実行してください。
+查看主机详情	View console details	本体の詳細を表示
+接入本服务仓库	Link this repository	このリポジトリを接続
+安装并运行	Install and run	インストールして実行
+打开插件库	Open plugin library	プラグインライブラリーを開く
+打开主机文件	Open console files	本体のファイルを開く
+配置自动加载	Configure autoload	自動読み込みを設定
+停止进程	Stop process	プロセスを停止
+打开运行中的进程	View running processes	実行中のプロセスを表示
+唤醒或让主机待机	Wake the console or enter rest mode	本体を起動またはレストモードに移行
+配对唤醒	Pair for wake-up	起動用にペアリング
+配对遥控游玩以便唤醒	Pair Remote Play to enable wake-up	本体を起動できるようにリモートプレイをペアリング
+退出主机上的 Payload Manager	Quit Payload Manager on the console	本体の Payload Manager を終了
+移除记忆	Forget	登録を解除
+忘记这台已保存的主机	Forget this saved console	保存済みの本体の登録を解除
+更多操作（	More actions (	その他の操作（
+主机待机中，唤醒后可用	Console in rest mode. Wake it to continue.	本体はレストモードです。起動すると利用できます
+主机未运行 pldmgr / elfldr	Neither pldmgr nor elfldr is running on the console	本体で pldmgr も elfldr も動作していません
+主机当前离线	Console offline	本体はオフラインです
+唤醒中…	Waking…	起動中…
+需要先配对遥控游玩才能唤醒	Pair Remote Play before waking the console	本体を起動するには先にリモートプレイをペアリングしてください
+正在唤醒	Waking	起動中
+配对需要主机处于开机状态	Turn the console on to pair	ペアリングには本体の電源を入れてください
+在线主机无需移除	No need to forget an online console	オンラインの本体は登録を解除する必要がありません
+仓库已接入	Repository linked	リポジトリ接続済み
+需要主机运行 pldmgr（8084）	The console must be running pldmgr (8084)	本体で pldmgr（8084）を実行する必要があります
+本服务仓库已在 Payload Manager 的源列表中	This repository is already in the Payload Manager source list	このリポジトリは Payload Manager のソース一覧に登録済みです
+需要 pldmgr 或 elfldr 才能安装	Installation requires pldmgr or elfldr	インストールには pldmgr または elfldr が必要です
+上次发现于	Last seen at	最終検出日時
+上次发现	Last seen	最終検出
+仓库源	Repository source	リポジトリのソース
+仓库源地址未知	Unknown repository address	リポジトリのアドレス不明
+已唤醒 · 在线	Awake · Online	起動済み · オンライン
+已唤醒 · 未运行载荷	Awake · No payload running	起動済み · ペイロード未実行
+已离线	Offline	オフライン
+主机处于待机（休息模式）：载荷通常仍在内存中，唤醒后即可继续使用。	The console is in rest mode. Payloads usually stay in memory and can resume when the console wakes.	本体はレストモードです。通常、ペイロードはメモリに保持されるため、本体を起動すれば引き続き利用できます。
+elfldr 不可用	elfldr unavailable	elfldr 利用不可
+pldmgr 不可用	pldmgr unavailable	pldmgr 利用不可
+可安装	Available to install	インストール可能
+个插件 · 运行中	plugins · Running	件のプラグイン · 実行中
+个可更新	updates available	件更新可能
+最近错误：	Latest error ·	直近のエラー ·
+正在唤醒…	Waking the console…	本体を起動しています…
+未运行 pldmgr	pldmgr not running	pldmgr 未実行
+在线 · 可管理	Online · Manageable	オンライン · 管理可能
+在线 · 仅 elfldr	Online · elfldr only	オンライン · elfldr のみ
+主机当前离线，所有操作已禁用。请确认主机已开机并与本机处于同一网段。	The console is offline. All actions are disabled. Check that it is on and connected to the same subnet as this device.	本体はオフラインのため、すべての操作が無効です。電源が入り、本機と同じサブネットに接続されていることを確認してください。
+该主机未运行 pldmgr（HTTP 8084）。仍可尝试通过 elfldr 安装并运行载荷，但无法管理进程或自动加载。	The console is not running pldmgr (HTTP 8084). You can still try installing and running payloads via elfldr. Process management and autoload are unavailable.	本体で pldmgr（HTTP 8084）が動作していません。elfldr 経由でペイロードのインストールと実行を試せますが、プロセス管理と自動読み込みは利用できません。
+本服务仓库尚未接入该主机。点击主机卡片上的「接入本服务仓库」后即可从插件库安装。	This repository is not linked to the console. Select “Link this repository” on the console card to install from the plugin library.	本体にこのリポジトリが接続されていません。本体カードで「このリポジトリを接続」を選択すると、プラグインライブラリーからインストールできます。
+个插件	plugins	件のプラグイン
+插件目录读取失败，请刷新重试。	Could not load the plugin catalog. Refresh and try again.	プラグイン一覧を読み込めません。更新して再試行してください。
+本服务的插件目录读取失败。	Could not load the local plugin catalog.	本サービスのプラグイン一覧を読み込めません。
+正在读取本服务的插件目录…	Loading the local plugin catalog…	本サービスのプラグイン一覧を読み込んでいます…
+本服务的插件仓库为空。	The local plugin repository is empty.	本サービスのプラグインリポジトリは空です。
+插件目录为空，请先在「插件仓库」上传载荷。	The plugin catalog is empty. Upload a payload under “Plugin repository” first.	プラグイン一覧は空です。先に「プラグインリポジトリ」でペイロードをアップロードしてください。
+本服务仓库共	Local repository total	本サービスのリポジトリ合計
+个插件 · 主机已安装	plugins · Installed on console	件のプラグイン · 本体にインストール済み
+个比仓库旧，可一键更新	older than the repository version, ready to update	件はリポジトリより古いバージョンで、すぐに更新できます
+· 仓库未接入，安装将尝试通过 elfldr 执行	· Repository not linked. Installation will use elfldr if available.	· リポジトリ未接続。elfldr 経由でインストールを試みます
+没有匹配的插件，请调整搜索条件。	No plugins match. Change your search terms.	一致するプラグインがありません。検索条件を変更してください。
+可更新 · 运行中	Update available · Running	更新可能 · 実行中
+可更新	Update available	更新可能
+→ 仓库	→ Repository	→ リポジトリ
+可能有更新	Possible update	更新がある可能性があります
+主机文件	Console file	本体のファイル
+，与仓库文件名不同	, name differs from the repository file	、リポジトリとファイル名が異なります
+运行中 · 主机较新	Running · Newer on console	実行中 · 本体のバージョンが新しい
+主机版本较新	Newer on console	本体のバージョンが新しい
+未安装	Not installed	未インストール
+重新安装	Reinstall	再インストール
+更新需要 pldmgr	Updates require pldmgr	更新には pldmgr が必要です
+需要 pldmgr 或 elfldr	Requires pldmgr or elfldr	pldmgr または elfldr が必要です
+停止旧进程，替换为仓库版本并重新启动	Stop the old process, replace it with the repository version and restart	既存のプロセスを停止し、リポジトリのバージョンに置き換えて再起動
+替换为仓库版本，下次加载时生效	Replace with the repository version. Changes take effect on next load	リポジトリのバージョンに置き換え、次回の読み込み時に反映
+个进程	processes	件のプロセス
+；停止进程需要确认。	. Stopping a process requires confirmation.	。停止には確認が必要です。
+该主机未运行 pldmgr（8084），无法读取或停止进程。	The console is not running pldmgr (8084). Cannot list or stop processes.	本体で pldmgr（8084）が動作していないため、プロセスの一覧表示や停止はできません。
+当前没有运行中的进程。	No running processes.	実行中のプロセスはありません。
+停止	Stop	停止
+该进程没有可用的 PID，无法停止	This process has no usable PID and cannot be stopped	このプロセスには有効な PID がなく、停止できません
+有未保存的修改	Unsaved changes	未保存の変更あり
+上次启动：成功	Last launch succeeded	前回の起動に成功
+上次启动：失败	Last launch failed	前回の起動に失敗
+上次启动：跳过	Last launch skipped	前回の起動をスキップ
+自动加载需要 pldmgr（	Autoload requires pldmgr (	自動読み込みには pldmgr（
+）。该主机当前未运行 pldmgr，设置已禁用。	). Settings are disabled because pldmgr is not running on this console.	）が必要です。この本体では pldmgr が動作していないため、設定は無効です。
+主机当前离线，自动加载设置已禁用。	The console is offline. Autoload settings are disabled.	本体がオフラインのため、自動読み込みの設定は無効です。
+加载中	Loading	読み込み中
+倒计时中	Counting down	カウントダウン中
+已中止	Aborted	中止
+本次开机的自动加载：	Autoload this boot ·	今回の起動時の自動読み込み ·
+倒计时结束后另有	Additional delay after countdown ·	カウントダウン終了後の追加待機時間
+秒等待（列表开头的 !	seconds (leading !	秒（リスト先頭の !
+，保存时保留）。	is preserved on save).	は保存時も保持されます）。
+主机上未找到	Not found on console	本体に見つかりません
+加载后等待的秒数	Delay after loading in seconds	読み込み後の待機秒数
+加载后等待	Delay after loading	読み込み後の待機時間
+已安装的插件都在列表中	All installed plugins are in the list	インストール済みのプラグインはすべてリストにあります
+主机上还没有已安装的插件	No plugins installed on the console yet	本体にインストール済みのプラグインはありません
+将从自动加载中移除：	Will remove from autoload ·	自動読み込みから削除する項目 ·
+正在保存自动加载…	Saving autoload settings…	自動読み込み設定を保存しています…
+服务未确认自动加载设置，请刷新后检查。	The service did not confirm the autoload settings. Refresh to check.	自動読み込み設定の保存を確認できません。更新して確認してください。
+自动加载设置已保存，下次开机按新顺序加载。	Autoload settings saved. The new order takes effect at the next boot.	自動読み込み設定を保存しました。次の起動から新しい順番で読み込みます。
+· 网段	· Subnet	· サブネット
+扫描完成：发现	Scan complete. Found	スキャン完了。検出した本体は
+台主机。	consoles.	台です。
+扫描失败：	Scan failed —	スキャン失敗 —
+未在	No manageable PS5 found at	次のアドレスで
+发现可管理的 PS5 主机。请确认 pldmgr 或 elfldr 正在运行，稍后重试。	. Check that pldmgr or elfldr is running and try again later.	管理可能な PS5 が見つかりません。pldmgr または elfldr が動作していることを確認し、しばらくしてから再試行してください。
+已记住（当前离线）	Remembered (currently offline)	登録済み（現在オフライン）
+已保存主机	Saved console	保存済みの本体
+无法添加	Cannot add	追加できません
+正在移除主机记忆…	Forgetting console…	本体の登録を解除しています…
+未能移除该主机。	Could not forget this console.	本体の登録を解除できません。
+已移除记住的主机	Forgot saved console	登録を解除した本体
+移除失败。	Removal failed.	削除に失敗しました。
+请输入有效的 IPv4 地址，例如 192.168.1.142。	Enter a valid IPv4 address, such as 192.168.1.142.	有効な IPv4 アドレスを入力してください（例 192.168.1.142）。
+只能添加当前网段（	Only addresses on the current subnet (	現在のサブネット（
+）内的地址。	) can be added.	）内のアドレスのみ追加できます。
+已在主机列表中，已选中。	Already in the console list and now selected.	本体一覧に登録済みのため、選択しました。
+主机当前离线，无法接入仓库。	The console is offline. Cannot link the repository.	本体がオフラインのため、リポジトリを接続できません。
+该主机未运行 pldmgr（8084），无法接入仓库。	The console is not running pldmgr (8084). Cannot link the repository.	本体で pldmgr（8084）が動作していないため、リポジトリを接続できません。
+正在接入仓库…	Linking repository…	リポジトリを接続しています…
+服务未确认接入结果，请刷新后检查。	The service did not confirm the link. Refresh to check.	リポジトリの接続を確認できません。更新して確認してください。
+已接入本服务仓库（	Linked this repository (	このリポジトリを接続しました（
+个载荷）。	payloads).	件のペイロード）。
+已接入本服务仓库。	Linked this repository.	このリポジトリを接続しました。
+主机当前离线，无法安装。	The console is offline. Cannot install.	本体がオフラインのため、インストールできません。
+需要主机运行 pldmgr 或 elfldr 才能安装。	The console must be running pldmgr or elfldr to install.	インストールには本体で pldmgr または elfldr を実行する必要があります。
+正在安装并运行插件…	Installing and running plugin…	プラグインをインストールして実行しています…
+正在安装插件…	Installing plugin…	プラグインをインストールしています…
+服务未确认安装结果，请刷新后检查。	The service did not confirm installation. Refresh to check.	インストールを確認できません。更新して確認してください。
+已通过	Via	経由
+正在停止进程…	Stopping process…	プロセスを停止しています…
+停止中…	Stopping…	停止中…
+服务未确认停止结果，请刷新后检查。	The service did not confirm that the process stopped. Refresh to check.	プロセスの停止を確認できません。更新して確認してください。
+正在让 pldmgr 退出…	Quitting pldmgr…	pldmgr を終了しています…
+退出中…	Quitting…	終了中…
+服务未确认 pldmgr 已退出，请刷新后检查。	The service did not confirm that pldmgr quit. Refresh to check.	pldmgr の終了を確認できません。更新して確認してください。

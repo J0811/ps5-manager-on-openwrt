@@ -1,0 +1,22 @@
+<div class="cbi-section" id="ps5-preview">
+	<h3>应用前预览</h3>
+	<p>以下内容随表单更新，尚未应用。只有经过本机的指定 IPv4 流量才受网关规则影响。</p>
+	<table class="table" id="preview-table"></table>
+	<p role="status" id="preview-hint"></p>
+	<p id="preview-clash">正在读取本机 OpenClash 配置…</p>
+	<h3>策略 DNS 端口检查</h3>
+	<p>按当前已配置的 LAN 地址短暂尝试绑定 TCP 和 UDP，随后释放端口。应用时仍需验证实际监听和应答。</p>
+	<button type="button" class="cbi-button" id="preview-check" disabled>检测端口</button>
+	<button type="button" class="cbi-button cbi-button-apply" id="preview-adopt" disabled>采用推荐端口</button>
+	<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/network_diag")%>">网络诊断</a>
+	<p role="status" id="preview-ports"></p>
+	<h3>恢复网络配置</h3>
+	<p>恢复本插件上次有效的整份网络与端口配置，可能重新启用网关控制。请先结束正在进行的传输或备份。</p>
+	<button type="button" class="cbi-button" id="preview-rollback" disabled>恢复上次有效配置</button>
+	<p role="status" id="preview-result"></p>
+</div>
+<%+ps5-manage/common%>
+<script>
+window.PS5_NETWORK_ACTION_URL = '<%=luci.dispatcher.build_url("admin/services/ps5-manage/network_action")%>';
+</script>
+<script src="<%=resource%>/ps5-manage/network_preview.js?v=@PS5_VERSION@"></script>

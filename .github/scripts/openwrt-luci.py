@@ -1,14 +1,18 @@
 """Test the installed LuCI application from inside a disposable OpenWrt VM."""
 import http.client
+import ipaddress
 import json
 import re
 import ssl
+import subprocess
 import sys
 from urllib.parse import urlencode
 
 
 ROOT = "/cgi-bin/luci/admin/services/ps5-manage"
 LOOPBACK = "127.0.0.1"
+MODES = ("fresh", "online", "offline", "recovered", "observe", "gateway",
+         "blocked-tcp", "blocked-udp", "matched", "filter-only", "redirect-only")
 
 
 def check(condition, message):
@@ -20,7 +24,7 @@ class LuCI:
     cookie = None
     tls = False
 
-    def request(self, path, data=None, content_type=None):
+    def request(self, path, data=None, content_type=None, *, language=None, preference=None):
         # Never follow a Location header to another host, even on login.
         if self.tls:
             # uhttpd generates a self-signed certificate in the disposable VM.
@@ -28,8 +32,13 @@ class LuCI:
         else:
             conn = http.client.HTTPConnection(LOOPBACK, timeout=60)
         headers = {"Connection": "close"}
+        if language:
+            headers["Accept-Language"] = language
         if self.cookie:
             headers["Cookie"] = self.cookie
+            if preference:
+                # Only this request gets an override. Keep the session cookie unchanged.
+                headers["Cookie"] += "; ps5_language=" + preference
         if content_type:
             headers["Content-Type"] = content_type
         try:
@@ -63,16 +72,19 @@ class LuCI:
         check(params.get("PS5_API_URL") == ROOT + "/api", "API URL in settings")
         check(params.get("PS5_DIAGNOSTICS_URL") == ROOT + "/diagnostics", "diagnostics URL in settings")
         check(re.fullmatch(r"[\w-]+", params.get("PS5_CSRF", "")), "CSRF token in settings")
-        script = re.search(r'src="(/[^"]*/ps5-manage/diagnostics\.js\?v=[\w.-]+)"', page)
+        script = re.search(r'src="(/[^"]*/ps5-manage/(?:en/|ja/)?diagnostics\.js\?v=[\w.-]+)"', page)
         check(script and 'id="diag-refresh"' in page and 'id="diag-export"' in page
               and '@PS5_VERSION@' not in page, "diagnostics section in settings")
         status, _, body = self.request(script[1])
         check(status == 200 and b"PS5_DIAGNOSTICS_URL" in body, f"diagnostics.js HTTP {status}")
         return params["PS5_CSRF"]
 
-    def api(self, name, token=None, expected=200):
-        path = ROOT + "/diagnostics"
-        if name != "diagnostics":
+    def api(self, name, token=None, expected=200, *, port=15353):
+        if name == "ports":
+            path = ROOT + "/network_action?" + urlencode({"action": "ports", "port": port})
+        elif name == "diagnostics":
+            path = ROOT + "/diagnostics"
+        else:
             path = ROOT + "/api?" + urlencode({"path": "/api/" + name})
         if token is None:
             status, headers, body = self.request(path)
@@ -86,6 +98,84 @@ class LuCI:
         return obj
 
 
+def check_languages(client, state):
+    # The standalone service listens on the LAN address, not necessarily loopback.
+    # Only contact a numeric IPv4 assigned here. Never forward LuCI credentials.
+    host = str(ipaddress.IPv4Address(state["status"]["host_ip"]))
+    port = state["service"]["ports"]["admin"]
+    addresses = subprocess.check_output(["ip", "-4", "addr", "show"], text=True)
+    check(host in re.findall(r"\binet ([0-9.]+)/", addresses) and type(port) is int and 0 < port <= 65535,
+          "local standalone listener address")
+    labels = {
+        "settings": ("设置与自检", "Settings and self-check", "設定とセルフチェック"),
+        "network": ("网络模式", "Network mode", "ネットワークモード"),
+        "network_diag": ("网关运行状态", "Gateway runtime status", "ゲートウェイの稼働状態"),
+        "overview": ("服务概览", "Service overview", "サービス概要"),
+    }
+    login = ("管理员登录", "Administrator sign-in", "管理者ログイン")
+    for language, preference, expected in (
+            ("en-US", "zh", "zh"), ("ja-JP", "en", "en"), ("zh-CN", "ja", "ja"),
+            ("en-GB,en;q=0.9", None, "en"), ("ja-JP", "invalid", "ja"), ("fr-FR", None, "zh")):
+        index = ("zh", "en", "ja").index(expected)
+        prefix = expected + "/" if index else ""
+        for path in labels if preference == expected else ("settings",):
+            status, _, body = client.request(ROOT + "/" + path, language=language, preference=preference)
+            check(status == 200 and b"data-ps5-language" in body and labels[path][index].encode() in body,
+                  f"LuCI {path} language {expected} HTTP {status}")
+            if path == "settings":
+                check(f"/ps5-manage/{prefix}diagnostics.js?v=".encode() in body,
+                      f"LuCI {expected} diagnostics script")
+        headers = {"Accept-Language": language, "Host": f"{host}:{port}"}
+        if preference:
+            headers["Cookie"] = "ps5_language=" + preference
+        conn = http.client.HTTPSConnection(host, port, timeout=30, context=ssl._create_unverified_context())
+        try:
+            conn.request("GET", "/", headers=headers)
+            response = conn.getresponse()
+            body = response.read()
+            tag = expected if index else "zh-CN"
+            suffix = "." + expected if index else ""
+            check(response.status == 200 and f'<html lang="{tag}">'.encode() in body
+                  and body.count(b"data-ps5-language") >= 2 and login[index].encode() in body
+                  and f'/core{suffix}.js'.encode() in body, f"standalone {expected} HTTP {response.status}")
+            vary = {v.strip().lower() for v in response.getheader("Vary", "").split(",")}
+            check({"cookie", "accept-language"} <= vary, "standalone language cache headers")
+        finally:
+            conn.close()
+    print("LuCI and standalone zh/en/ja, browser preferences and cookie overrides passed")
+
+
+def check_ports(client, token, port):
+    result = client.api("ports", token, port=port)
+    check(result.get("ok") is True, "port check")
+    for proto in ("tcp", "udp"):
+        check(result.get(proto) in ("free", "conflict", "own", "unknown"), f"port check {proto}")
+    recommended = result.get("recommended")
+    check(type(recommended) is int and 0 <= recommended <= 65535, "port recommendation")
+    check(not recommended or port != recommended or result["tcp"] == result["udp"] == "free",
+          "recommended an occupied port")
+    return result
+
+
+def check_conflict(client, token, network, proto):
+    # Run these checks promptly while the candidate is still in the grace
+    # period. The guest separately checks restoration of the saved settings.
+    check(client.api("version").get("ready") is False, "unhealthy gateway reported ready")
+    state = client.api("state")
+    status = state["status"]
+    check(status["gateway"] == status["dns"] == "error" and status["gateway_error"],
+          "missing gateway failure")
+    check(network["policy"] == "absent", "failed gateway left active rules")
+    ports = check_ports(client, token, 5353)
+    for name in ("tcp", "udp"):
+        wanted = "conflict" if name == proto else "free"
+        check(ports[name] == network["port_dns_" + name] == wanted, f"wrong {name} listener state")
+    check(ports["recommended"] == 15353, "expected the free default DNS port")
+    rows = client.api("selfcheck", token)["last"]["results"]
+    statuses = {row["id"]: row["status"] for row in rows}
+    check(statuses.get("gateway") == "fail", "IPv4 failure missed in self-check")
+
+
 def exercise(client, mode):
     token = client.settings()
     diag = client.api("diagnostics")
@@ -93,15 +183,42 @@ def exercise(client, mode):
     print("LuCI runtime:", caps["runtime"], caps["lua_version"])
     check(caps["nixio"] and caps["json"], "Lua runtime dependencies")
     network = diag["network"]
-    expected = mode if mode in ("gateway", "observe") else "management"
+    blocked = mode.startswith("blocked-")
+    gateway = blocked or mode in ("gateway", "matched", "filter-only", "redirect-only")
+    expected = "gateway" if gateway else "observe" if mode == "observe" else "management"
     check(network.get("mode") == expected, "network mode in local diagnostics")
     for key in ("openclash", "port_dns", "port_admin", "port_manual", "port_repo", "policy"):
         check(re.fullmatch("[a-z_]+", network.get(key, "")), f"invalid network field {key}")
     print("Network:", expected, network["policy"], network["port_admin"], network["port_dns"])
-    if mode == "gateway":
-        check(network["policy"] in ("loaded", "matched"), "missing gateway rules in diagnostics")
-    else:
-        check(network["policy"] == "absent", "unexpected gateway rules")
+    for key in ("ipv6_forwarding", "ipv6_ra", "ipv6_default_route"):
+        check(network.get(key) in ("enabled", "disabled", "unknown"), f"invalid {key}")
+    for proto in ("tcp", "udp"):
+        owner = network["port_dns_" + proto]
+        check(owner in ("own", "free", "conflict", "unknown"), f"invalid {proto} port owner")
+        if not gateway:
+            # An unrelated listener such as Avahi on UDP 5353 can remain.
+            check(owner != "own", f"unexpected policy DNS {proto} listener")
+    if not blocked:
+        desired = "matched" if mode == "matched" else "loaded" if gateway else "absent"
+        check(network["policy"] == desired, "gateway rules in diagnostics")
+        for key, switch in (("dns", "gateway_dns"), ("manual", "gateway_manual"), ("forward", "gateway_filter")):
+            active = gateway and (mode != "filter-only" or key == "forward") and (
+                mode != "redirect-only" or key != "forward")
+            if gateway:
+                check(network[switch] == ("enabled" if active else "disabled"), switch)
+            hits = "matched" if key == "dns" and mode == "matched" else "idle" if active else "disabled"
+            check(network[key + "_hits"] == hits, f"expected {key} counters {hits}")
+        if mode == "matched":
+            check(network["dns_packets"] >= 2, "missing client DNS packets")
+            return
+    if mode in ("online", "offline"):
+        status, _, body = client.request(ROOT + "/network_diag")
+        check(status == 200 and b'id="diag-runtime"' in body and b'id="diag-export"' in body
+              and b"@PS5_VERSION@" not in body, "network diagnostics page")
+        check(client.api("ports", "invalid", 403).get("code") == "E107", "port check CSRF")
+        client.api("ports", expected=405)
+        client.api("ports", token, 400, port=65536)
+        check_ports(client, token, 15353)
     services = diag["services"]
     check(services["host"] == services["repo"] == "running", "guide or repository service down")
     if mode == "offline":
@@ -111,15 +228,23 @@ def exercise(client, mode):
         return
     check(services["server"] == "running" and diag["socket"] == "present", "main service or socket")
     check(diag["backend"]["ok"] and diag["backend"]["status"] == 200, "backend version probe")
+    if blocked:
+        check_conflict(client, token, network, mode.split("-")[1])
+        return
     version = client.api("version")
     check(version.get("version") and version.get("ready"), "backend not ready")
     state = client.api("state")
     service = state["service"]
     check(service["network_mode"] == expected, "service and UCI network mode disagree")
-    gateway = expected == "gateway"
+    dns = gateway and mode != "filter-only"
     check(state["status"]["gateway"] == ("active" if gateway else "disabled"), "gateway state")
-    check(state["status"]["dns"] == ("running" if gateway else "disabled"), "policy DNS state")
+    check(state["status"]["dns"] == ("running" if dns else "disabled"), "policy DNS state")
     check(bool(service["ps5_ip"]) == gateway, "policy target")
+    if dns:
+        ports = check_ports(client, token, 5353)
+        check(ports["tcp"] == ports["udp"] == "own", "DNS bind ownership")
+    if mode in ("filter-only", "redirect-only"):
+        return
     if mode == "observe":
         check(bool(service["observe_ip"]) == (network["target"] == "configured"), "observe target")
         count = service["observed_connections"]
@@ -131,12 +256,18 @@ def exercise(client, mode):
     else:
         check(not service["observe_ip"] and service["observed_connections"] is None, "unexpected observation")
     if mode == "online":
+        check_languages(client, state)
         for path, marker in (("network", "network_mode"), ("ps5", "ps5-add-form"),
                              ("policy", "pol-mode"), ("overview", "network_mode")):
             status, _, body = client.request(ROOT + "/" + path)
             check(status == 200 and marker.encode() in body, f"{path} page HTTP {status}")
+            if path == "network":
+                check(b'PS5_NETWORK_ACTION_URL' in body and b'id="preview-check"' in body
+                      and b'network_preview.js?v=' in body and b'@PS5_VERSION@' not in body, "gateway preview")
             print("LuCI page", path, status)
     if mode == "fresh":
+        ports = check_ports(client, token, 15353)
+        check(ports["tcp"] == ports["udp"] == "free", "fresh DNS ports")
         return
     for name in ("selfcheck", "notify", "proxy", "updates", "host/updates", "saves/auto"):
         client.api(name)
@@ -150,21 +281,18 @@ def exercise(client, mode):
     if not gateway:
         check(all(statuses.get(k) == "skip" for k in ("gateway", "upstream", "ps5")),
               "unexpected gateway self-check")
-    elif state["status"]["ipv6_forwarding"]:
-        # With IPv6 forwarding, the IPv4 policy must report this specific risk.
-        check(statuses.get("gateway") == "fail", "unreported IPv6 forwarding risk")
-        finding = next(row for row in rows if row["id"] == "gateway")
-        check(finding.get("detail") == "IPv6 转发开着，IPv6 流量不受策略控制", "gateway self-check")
-        print("Detected IPv6 forwarding outside the IPv4 policy")
-        rows = [row for row in rows if row["id"] != "gateway"]
     else:
-        check(statuses.get("gateway") == "ok", "gateway self-check")
+        check(statuses.get("gateway") == "ok", "IPv4 gateway self-check")
+        check(network["ipv6_forwarding"] == "enabled" and state["status"]["ipv6_forwarding"],
+              "missing IPv6 forwarding evidence")
+        check(statuses.get("ipv6") == "warn", "missing independent IPv6 warning")
+    check(statuses.get("ipv6") in ("ok", "warn", "skip"), "IPv6 self-check")
     check(all(row["status"] in ("ok", "warn", "skip") for row in rows), "self-check failures")
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("fresh", "online", "offline", "recovered", "observe", "gateway"):
-        sys.exit("Usage: openwrt-luci.py fresh|online|offline|recovered|observe|gateway < temporary-password")
+    if len(sys.argv) != 2 or sys.argv[1] not in MODES:
+        sys.exit("Usage: openwrt-luci.py " + "|".join(MODES) + " < temporary-password")
     mode = sys.argv[1]
     client = LuCI()
     password = sys.stdin.readline().rstrip("\r\n")

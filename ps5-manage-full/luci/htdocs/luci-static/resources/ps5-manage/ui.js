@@ -26,5 +26,25 @@
 		btn.style.opacity = on ? '0.5' : '';
 	}
 
-	window.PS5UI = { esc: esc, toast: toast, busy: busy };
+	// Service flags describe intent. Only the running backend can report activation.
+	function gatewayStatus(data) {
+		const svc = data.service || {}, st = data.status || {};
+		const gateway = svc.network_mode === 'gateway';
+		const dns = gateway && svc.gateway_dns !== false;
+		const error = st.gateway_error || (gateway && data.firewall && data.firewall.error);
+		const active = gateway && st.gateway === 'active' && !!svc.ps5_ip && !error;
+		function rule(enabled, description) {
+			return !gateway || enabled === false ? '未启用' : (active ? description : '未生效');
+		}
+		return {
+			mode: ({ management: '仅管理', observe: '只读检查', gateway: '网关控制' })[svc.network_mode] || '未知',
+			gateway: !gateway ? '未启用' : active ? '已启用' : '网关未受保护',
+			error: (window.PS5Locale ? window.PS5Locale.message(error) : error) || (gateway && !active ? '请检查网络配置和网关规则。' : ''),
+			dns: !dns ? '未启用' : st.dns === 'running' ? '运行中' : st.dns === 'error' ? '启动失败' : '未运行',
+			manual: rule(svc.gateway_manual, '已启用'),
+			filter: rule(svc.gateway_filter, dns ? '已启用' : '仅静态 IPv4 白名单')
+		};
+	}
+
+	window.PS5UI = { esc: esc, toast: toast, busy: busy, gatewayStatus: gatewayStatus };
 })();

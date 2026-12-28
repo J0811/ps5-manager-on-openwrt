@@ -3,7 +3,7 @@
 local legacy = arg[1] == "legacy"
 assert(legacy or arg[1] == "ucode", "Specify legacy or ucode")
 local source = arg[2] or "ps5-manage-full/luci/luasrc"
-for _, file in ipairs({"controller/ps5manage", "ps5manage/compat", "ps5manage/bridge", "ps5manage/diagnostics"}) do
+for _, file in ipairs({"controller/ps5manage", "ps5manage/compat", "ps5manage/bridge", "ps5manage/diagnostics", "ps5manage/language"}) do
 	package.preload["luci." .. file:gsub("/", ".")] = assert(loadfile(source .. "/" .. file .. ".lua"))
 end
 

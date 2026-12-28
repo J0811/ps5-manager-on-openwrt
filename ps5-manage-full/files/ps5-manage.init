@@ -5,6 +5,7 @@ STOP=10
 . "${IPKG_INSTROOT}/usr/lib/ps5-manage/common.sh"
 
 start_service() {
+	local revision
 	# A procd reload can remove an instance without calling service_stopped.
 	if ! ps5_config || [ "$enabled" != 1 ]; then
 		service_stopped
@@ -15,6 +16,7 @@ start_service() {
 	ps5_cert /etc/ps5-manage/tls/admin.crt /etc/ps5-manage/tls/admin.key "$host_ip" "IP:$host_ip" || return 1
 	# netifd returns the interface address and prefix. Upstream expects the network CIDR.
 	subnet=$(python3 -c 'import ipaddress,sys; print(ipaddress.IPv4Network(sys.argv[1], strict=False))' "$subnet") || return 1
+	revision=$(sha256sum /etc/config/ps5-manage | cut -d ' ' -f 1)
 
 	procd_open_instance
 	procd_set_param command /usr/bin/python3 /usr/lib/ps5-manage/server/server.py \
@@ -23,10 +25,19 @@ start_service() {
 		PYTHONDONTWRITEBYTECODE=1 "PS5_MANAGE_HOST_IP=$host_ip" "PS5_MANAGE_SUBNET=$subnet" \
 		"PS5_MANAGE_INTERFACE=$interface" "PS5_MANAGE_CONSOLE_IP=$policy_ip" \
 		"PS5_MANAGE_NETWORK_MODE=$network_mode" "PS5_MANAGE_OBSERVE_IP=$observe_ip" \
+		"PS5_MANAGE_GATEWAY_DNS=$gateway_dns" "PS5_MANAGE_GATEWAY_MANUAL=$gateway_manual" \
+		"PS5_MANAGE_GATEWAY_FILTER=$gateway_filter" "PS5_MANAGE_REVISION=$revision" \
 		"PS5_MANAGE_PORT_ADMIN=$admin_port" "PS5_MANAGE_PORT_DNS=$dns_port" \
 		"PS5_MANAGE_PORT_REPO=$repo_port" "PS5_MANAGE_PORT_HTTPS=$manual_port" PS5_MANAGE_PORT_HTTP=0
 	procd_set_param file /etc/config/ps5-manage /etc/ps5-manage/config.toml
 	procd_set_param respawn
+	procd_set_param stderr 1
+	procd_close_instance
+
+	# A bounded, one-shot check also survives a bad candidate that cannot
+	# start the management process. Never respawn it as a permanent service.
+	procd_open_instance network_check
+	procd_set_param command /usr/bin/python3 -B /usr/lib/ps5-manage/server/openwrt_network.py verify "$revision" "$network_mode"
 	procd_set_param stderr 1
 	procd_close_instance
 }

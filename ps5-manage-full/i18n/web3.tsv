@@ -1,0 +1,446 @@
+已让	Console	本体
+上的 pldmgr 退出。	quit pldmgr.	で pldmgr を終了しました。
+正在扫描…	Scanning…	スキャン中…
+，通常需要 20–60 秒。	. This usually takes 20–60 seconds.	。通常 20～60 秒かかります。
+已唤醒	Awake	起動しました
+唤醒失败：	Wake failed: 	起動に失敗しました：
+发送中…	Sending…	送信中…
+进入待机。	entered rest mode.	をレストモードにしました。
+配对遥控游玩 ·	Pair Remote Play ·	リモートプレイのペアリング ·
+正在与主机配对，最多需要一分钟…	Pairing with the console. This may take a minute…	本体とペアリングしています。最大 1 分かかります…
+配对中…	Pairing…	ペアリング中…
+已与	Console	本体
+完成配对	paired	とペアリングしました
+，之后可以从待机唤醒。	. You can now wake it from rest mode.	。レストモードから起動できます。
+正在登录…	Signing in…	サインイン中…
+登录响应缺少验证信息，请重试。	Sign-in response lacked verification data. Try again.	認証情報が返されませんでした。もう一度サインインしてください。
+已重新登录，未保存的编辑已保留。	Signed in again. Unsaved edits were kept.	再度サインインしました。未保存の編集内容は保持されています。
+更新中…	Updating…	更新中…
+全部更新并应用（	Update and apply all (	すべて更新して適用（
+个插件？	plugins?	件のプラグインを更新しますか？
+运行中 · 将重启	Running · will restart	実行中 · 再起動します
+未运行 · 仅替换	Stopped · replace only	停止中 · ファイルのみ置換
+正在更新插件…	Updating plugins…	プラグインを更新しています…
+正在更新	Updating	更新中
+（已重启）	 (restarted)	（再起動済み）
+更新失败 ·	Update failed ·	更新に失敗しました ·
+个）	plugins)	件）
+上的插件比仓库旧，可以一键更新并应用。	have older plugins. Update and apply them together.	のプラグインはリポジトリより古いバージョンです。まとめて更新して適用できます。
+目录中记录了此插件，但仓库里没有对应文件；可用「替换」重新上传。	This plugin is listed, but the file is missing from the repository. Use Replace to upload it again.	このプラグインは一覧にありますが、リポジトリにファイルがありません。「置換」で再アップロードしてください。
+可更新 →	Update available →	更新可能 →
+上游文件	Upstream file	配布元のファイル
+比上游	Upstream version	配布元のバージョン
+新	is older	より新しい
+重复 · 最新版在「	Duplicate · Latest version in 「	重複 · 最新版は「
+提供，这一条可以删除	. You can delete this entry.	から提供されています。この項目は削除できます
+（在新窗口打开）	 (opens in a new window)	（新しいウィンドウで開く）
+的信息	 details	の情報
+替换	Replace	置換
+上传新文件替换	Upload a new file to replace	新しいファイルをアップロードして置換：
+从上游下载	Download from upstream:	配布元からダウンロード：
+，当前版本保留可回退	. The current version will be kept for rollback.	。現在のバージョンは復元用に保持されます
+查看	View	表示：
+个历史版本并回退	previous versions and roll back	件の過去のバージョンを確認して復元
+插件仓库读取失败，请刷新重试。	Could not load the plugin repository. Refresh and try again.	プラグインリポジトリを読み込めませんでした。更新して再試行してください。
+个插件 · 合计	plugins · total	件のプラグイン · 合計
+插件仓库读取失败。	Could not load the plugin repository.	プラグインリポジトリを読み込めませんでした。
+仓库中暂无插件。	The repository has no plugins yet.	リポジトリにプラグインはまだありません。
+上传第一个插件	Upload your first plugin	最初のプラグインをアップロード
+插件仓库已刷新。	Plugin repository refreshed.	プラグインリポジトリを更新しました。
+插件仓库读取失败：	Could not load the plugin repository: 	プラグインリポジトリの読み込みに失敗しました：
+服务未确认修改成功，请刷新后检查。	The service did not confirm the change. Refresh to check.	変更を確認できません。更新して確認してください。
+已更新「	Updated details for 「	「
+」的信息。	」.	」の情報を更新しました。
+服务未确认删除成功，请刷新后检查。	The service did not confirm deletion. Refresh to check.	削除を確認できません。更新して確認してください。
+个插件有新版本	plugins have updates	件のプラグインに更新があります
+仓库插件均为上游最新版本	All repository plugins match the latest upstream versions	すべてのプラグインは配布元の最新版です
+最近一次检查失败：	Last check failed: 	前回の確認に失敗しました：
+全部更新（	Update all (	すべて更新（
+检查中…	Checking…	確認中…
+检查上游更新失败：	Could not check for upstream updates: 	配布元の更新を確認できませんでした：
+个可更新的插件。	plugins can be updated.	件のプラグインを更新できます。
+仓库插件均为上游最新版本。	All repository plugins match the latest upstream versions.	すべてのプラグインは配布元の最新版です。
+；旧版本已保留，可在「历史」里回退。PS5 上的旧版本会在「PS5 主机 → 插件库」提示一键更新。	. Previous versions are available in History for rollback. Update older versions on the PS5 under PS5 consoles → Plugin library.	。旧バージョンは「履歴」から復元できます。PS5 の旧バージョンは「PS5 本体 → プラグインライブラリ」から更新できます。
+（当前	 (current:	（現在
+没有保留的旧版本。	No previous versions saved.	保存された旧バージョンはありません。
+未标版本	Unversioned	バージョン表記なし
+保留于	Saved on	保存日時
+回退到此版本	Roll back to this version	このバージョンに戻す
+永久删除保留的	Permanently delete saved file	保存したファイルを完全に削除：
+服务未确认操作成功，请刷新后检查。	The service did not confirm completion. Refresh to check.	処理の完了を確認できません。更新して確認してください。
+正在回退到	Rolling back to	復元中：
+已回退到	Rolled back to	復元しました：
+；原来的版本保留在「历史」里。	. The previous version is available in History.	。元のバージョンは「履歴」に保持されます。
+正在删除保留的旧版本…	Deleting saved version…	保存した旧バージョンを削除しています…
+已删除保留的	Deleted saved file	保存したファイルを削除しました：
+上传新文件覆盖	Upload a new file to overwrite	新しいファイルで上書き：
+（不超过	 (maximum	（上限
+），下载地址不变；留空的信息保持原值。	). The download URL stays the same. Leave fields blank to keep their values.	）。ダウンロード URL は変わりません。空欄にした項目は現在の値を保持します。
+保持原名称	Keep current name	現在の名前を保持
+保持原版本	Keep current version	現在のバージョンを保持
+保持原分类	Keep current category	現在の分類を保持
+保持原作者	Keep current author	現在の作者を保持
+保持原描述	Keep current description	現在の説明を保持
+单个文件不超过	Maximum size per file:	ファイルごとの上限：
+。文件名取自所选文件，也是下载地址中的文件名。	. The download URL uses the name of the selected file.	。選択したファイルの名前がダウンロード URL にも使われます。
+已复制仓库源地址。	Repository URL copied.	リポジトリの URL をコピーしました。
+浏览器不允许直接复制，已选中地址，请手动复制。	Your browser blocked copying. Copy the selected address manually.	ブラウザーがコピーをブロックしました。選択されたアドレスを手動でコピーしてください。
+请选择要上传的 .elf 或 .bin 文件。	Choose an .elf or .bin file to upload.	アップロードする .elf または .bin ファイルを選択してください。
+只支持 .elf 与 .bin 文件。	Only .elf and .bin files are supported.	.elf と .bin ファイルのみ対応しています。
+所选文件为空，请重新选择。	The selected file is empty. Choose another file.	選択したファイルは空です。別のファイルを選択してください。
+文件大小	File size	ファイルサイズ
+超过	exceeds the	が次の上限を超えています：
+仓库中已有	Already in the repository:	リポジトリにすでにあります：
+，如需更新请在列表中点「替换」。	. Select Replace in the list to update it.	。更新するには一覧で「置換」を選択してください。
+上传中…（	Uploading… (	アップロード中…（
+服务未确认上传成功，请刷新后检查。	The service did not confirm the upload. Refresh to check.	アップロードを確認できません。更新して確認してください。
+已替换	Replaced	置換しました：
+新建分类「	Create category 「	分類を作成「
+自动备份未启用：启用后管家会在游戏退出或到达设定时间时自动备份到 NAS，并按「保留版本数」清理旧版本。	Automatic backup is off. Enable it to back up to your NAS on game exit or on a schedule. The retention limit determines how many versions to keep.	自動バックアップは無効です。有効にするとゲーム終了時や設定時刻に NAS へバックアップし、保持数に従って旧バージョンを削除します。
+主机待机中	Console in rest mode	本体はレストモードです
+暂时连不上主机	Console temporarily unreachable	一時的に本体に接続できません
+正在游玩	Now playing	プレイ中
+（退出后自动备份）	 (auto backup on exit)	（終了後に自動バックアップ）
+当前未在游玩游戏	No game running	プレイ中のゲームはありません
+定时备份已到时间，等待主机空闲	Scheduled backup due. Waiting for the console to become idle.	定期バックアップの時刻です。本体の使用が終わるのを待っています。
+个游戏退出备份等待中	backups pending after game exit	件のゲーム終了後バックアップが待機中
+已加入队列	Queued	キューに追加済み
+上次自动备份：	Last automatic backup: 	前回の自動バックアップ：
+备份中	Backing up	バックアップ中
+（任务	 (task	（タスク
+尚无自动备份记录	No automatic backups yet	自動バックアップの履歴はまだありません
+尚未发现 PS5 主机	No PS5 console found yet	PS5 本体が見つかりません
+选择主机后可读取存档；未连接时仍可查看 NAS 备份历史。	Select a console to read saves. NAS backup history is available even when disconnected.	本体を選択するとセーブデータを読み込めます。未接続でも NAS のバックアップ履歴を確認できます。
+已就绪 ·	Ready ·	準備完了 ·
+支持备份到 NAS、下载 ZIP、查看文件、跨用户复制与安全恢复。	Back up to NAS, download ZIP files, browse files, copy between users or restore safely.	NAS へのバックアップ、ZIP のダウンロード、ファイルの閲覧、ユーザー間のコピー、安全な復元に対応しています。
+仅列表（未检测到 FTP）	List only (FTP not detected)	一覧のみ（FTP 未検出）
+备份/恢复/查看文件需在 PS5 开启 FTP（etaHEN 内置 FTP 1337、zftpd 2120 或 ftpsrv 2121）。	To back up, restore or browse files, enable FTP on the PS5: etaHEN FTP on 1337, zftpd on 2120 or ftpsrv on 2121.	バックアップ、復元、ファイル閲覧には PS5 で FTP を有効にしてください（etaHEN 内蔵 FTP 1337、zftpd 2120、ftpsrv 2121）。
+个用户 · 共	users · total	ユーザー · 合計
+个存档（	saves (	件のセーブデータ（
+（已截断）	 (truncated)	（一部省略）
+请先在「PS5 主机」发现/添加主机，或在上方选择 PS5 主机地址。	Discover or add a PS5 under PS5 consoles, or select a console address above.	「PS5 本体」で本体を検出または追加するか、上で本体のアドレスを選択してください。
+未在主机上发现游戏存档（或未开启 tom-ps5-usbnet / FTP）。	No game saves found. Check that tom-ps5-usbnet or FTP is enabled.	セーブデータが見つかりません。tom-ps5-usbnet または FTP が有効か確認してください。
+没有匹配当前筛选条件的存档。	No saves match the current filters.	現在の条件に一致するセーブデータはありません。
+尚未备份	Not backed up	未バックアップ
+复制用户	Copy to another user	別のユーザーにコピー
+读取主机存档失败。	Could not read console saves.	本体のセーブデータを読み込めませんでした。
+请先在上方选择 NAS 连接与备份目录。	Select a NAS connection and backup folder above.	上で NAS 接続とバックアップ先フォルダーを選択してください。
+没有匹配当前搜索条件的 NAS 备份。	No NAS backups match your search.	検索に一致する NAS バックアップはありません。
+下还没有找到存档备份。	no save backups were found.	にセーブデータのバックアップがありません。
+恢复前保护副本	Pre-restore safety copy	復元前の保護コピー
+读取 NAS 存档备份失败。	Could not read NAS save backups.	NAS のセーブデータバックアップを読み込めませんでした。
+存档 NAS 备份策略已保存。	NAS save backup policy saved.	NAS へのセーブデータバックアップ設定を保存しました。
+请先选择一台 PS5 主机。	Select a PS5 console first.	先に PS5 本体を選択してください。
+请先勾选至少一个存档。	Select at least one save.	セーブデータを 1 件以上選択してください。
+已加入备份队列（	Queued for backup (	バックアップキューに追加しました（
+个存档）。	saves).	件）。
+发起存档备份失败。	Could not start save backup.	セーブデータのバックアップを開始できませんでした。
+个任务进行中	tasks in progress	件のタスクを実行中
+等待中	Waiting	待機中
+（失败	 (failed:	（失敗
+已传输	Transferred	転送済み
+已先保存保护副本：	Safety copy saved first: 	保護コピーを事前に保存しました：
+已恢复至	Restored to	復元先
+已请求取消任务。	Cancellation requested.	キャンセルを要求しました。
+取消任务失败。	Could not cancel the task.	タスクをキャンセルできませんでした。
+· 存档文件	· Save files	· セーブデータのファイル
+· 用户	· User	· ユーザー
+正在通过 FTP 读取存档内文件…	Reading save files via FTP…	FTP でセーブデータのファイルを読み込んでいます…
+存档目录内没有文件。	The save folder is empty.	セーブデータのフォルダーは空です。
+读取存档文件失败。	Could not read save files.	セーブデータのファイルを読み込めませんでした。
+）· 来自	) · From	）· コピー元
+请输入有效的 8 位十六进制 PS5 用户 ID（例如 10000000）。	Enter a valid 8-digit hexadecimal PS5 user ID, such as 10000000.	PS5 ユーザー ID を 8 桁の 16 進数で入力してください（例：10000000）。
+已启动存档恢复任务，可在上方查看实时进度。	Save restoration started. Track progress above.	セーブデータの復元を開始しました。上で進捗を確認できます。
+发起恢复失败。	Could not start restoration.	復元を開始できませんでした。
+）从用户	) from user	）をユーザー
+复制到另一个本地用户。	to copy to another local user.	から別のローカルユーザーにコピーします。
+目标用户 ID 必须是 8 位十六进制字符。	The destination user ID must be 8 hexadecimal digits.	コピー先のユーザー ID は 8 桁の 16 進数で指定してください。
+目标用户不能与原用户相同。	Select a different destination user.	コピー元と異なるユーザーを指定してください。
+已加入跨用户复制队列。	Copy between users queued.	ユーザー間コピーをキューに追加しました。
+复制失败。	Copy failed.	コピーに失敗しました。
+）？路径：	)? Path: 	）を削除しますか？パス：
+主机存档已删除。	Console save deleted.	本体のセーブデータを削除しました。
+删除存档失败。	Could not delete the save.	セーブデータを削除できませんでした。
+版本读取中	Reading version	バージョンを取得中
+· 上次结果	· Last result	· 前回の結果
+· 无法确认最新版本	· Unable to confirm latest version	· 最新バージョンを確認できません
+有更新 ·	Update available ·	更新あり ·
+· 已是最新	· Up to date	· 最新です
+更新中	Updating	更新中
+正在提交…	Submitting…	送信中…
+更新到	Update to	更新先
+当前安装方式不支持在线更新。	This installation does not support online updates.	このインストール方法ではオンライン更新に対応していません。
+更新状态未知，请重新读取状态。	Update status unknown. Reload the status.	更新状態が不明です。状態を再読み込みしてください。
+；回滚失败：	. Rollback failed: 	。ロールバックに失敗しました：
+服务连接已中断，正在重新连接以确认更新结果…	Disconnected. Reconnecting to check the update result…	接続が切れました。再接続して更新結果を確認しています…
+已等待 5 分钟，尚未确认更新结果。请重试连接或重新加载页面查看状态。	No update confirmation after 5 minutes. Reconnect or reload to check.	5 分経過しましたが更新結果を確認できません。再接続またはページの再読み込みで確認してください。
+读取中	Loading	読み込み中
+配置错误	Configuration error	設定エラー
+代理配置不可用：	Proxy configuration unavailable: 	プロキシ設定を使用できません：
+页面配置	Web settings	画面の設定
+· 来自	· From	· 設定元
+直连（页面设置为不使用代理）	Direct (proxy disabled in the web interface)	直接接続（画面でプロキシを無効化）
+直连（未设置代理环境变量）	Direct (no proxy environment variable set)	直接接続（プロキシ環境変数が未設定）
+直连（未配置代理）	Direct (no proxy configured)	直接接続（プロキシ未設定）
+GitHub 更新与插件上游经由该代理；PS5、NAS 与本机插件仓库始终直连。	GitHub updates and upstream plugin requests use this proxy. Connections to your PS5, NAS and local repository are always direct.	GitHub の更新とプラグイン配布元への接続にこのプロキシを使います。PS5、NAS、ローカルリポジトリには常に直接接続します。
+未设置代理时直连外网。可在下方「网络代理」配置 HTTP / SOCKS5 代理，也可用环境变量。	Without a proxy, internet connections are direct. Configure HTTP or SOCKS5 under Network proxy below, or use environment variables.	未設定時はインターネットに直接接続します。下の「ネットワークプロキシ」で HTTP または SOCKS5 を設定するか、環境変数を使用してください。
+使用环境变量	Using environment variable	環境変数
+中的代理。	for the proxy.	のプロキシを使用します。
+当前没有设置代理环境变量（PS5_MANAGE_PROXY / PS5JB_PROXY / HTTPS_PROXY 等）。	No proxy environment variable is set (PS5_MANAGE_PROXY, PS5JB_PROXY, HTTPS_PROXY, etc.).	プロキシ環境変数（PS5_MANAGE_PROXY、PS5JB_PROXY、HTTPS_PROXY など）が設定されていません。
+不使用任何代理，包括环境变量里的代理设置。	Do not use any proxy, including those in environment variables.	環境変数を含め、プロキシを一切使用しません。
+HTTP 代理：通过 HTTP CONNECT 访问 HTTPS 目标；默认端口 8080。	HTTP proxy: access HTTPS via HTTP CONNECT. Default port 8080.	HTTP プロキシ：HTTP CONNECT 経由で HTTPS に接続します。既定ポートは 8080 です。
+已保存密码，留空保持不变。	Password saved. Leave blank to keep it.	パスワードは保存済みです。空欄にすると変更しません。
+SOCKS5 代理（支持用户名/密码认证）；默认端口 1080。	SOCKS5 proxy with optional username and password authentication. Default port 1080.	SOCKS5 プロキシ（ユーザー名とパスワードの認証に対応）。既定ポートは 1080 です。
+当前生效：	Currently active: 	現在の設定：
+读取代理配置失败：	Could not read proxy settings: 	プロキシ設定を読み込めませんでした：
+读取代理配置失败	Could not read proxy settings	プロキシ設定を読み込めませんでした
+正在通过代理访问 GitHub…	Connecting to GitHub via the proxy…	プロキシ経由で GitHub に接続しています…
+连接成功：网络可达 GitHub（	Connected to GitHub (	GitHub に接続できました（
+代理设置已保存并立即生效。	Proxy settings saved and applied.	プロキシ設定を保存して適用しました。
+当前安装不支持更新用户手册宿主。	This installation does not support updating the user guide host.	この環境ではユーザーズガイドのホストを更新できません。
+已等待 2 分钟，尚未确认更新结果。请重试连接或重新加载页面查看状态。	No update confirmation after 2 minutes. Reconnect or reload to check.	2 分経過しましたが更新結果を確認できません。再接続またはページの再読み込みで確認してください。
+发现新版用户手册宿主 v	New user guide host version available: v	ユーザーズガイドホストの新バージョン：v
+用户手册宿主已是最新上游版本。	The user guide host is up to date.	ユーザーズガイドのホストは配布元の最新版です。
+用户手册宿主已更新。	User guide host updated.	ユーザーズガイドのホストを更新しました。
+更新失败：	Update failed: 	更新に失敗しました：
+请输入当前管理密码。	Enter the current administrator password.	現在の管理者パスワードを入力してください。
+请输入新密码。	Enter a new password.	新しいパスワードを入力してください。
+新密码至少需要	Minimum password length:	新しいパスワードは最低
+个字符，当前	characters. Entered:	文字必要です。現在
+个。	characters.	文字です。
+请再次输入新密码。	Enter the new password again.	新しいパスワードをもう一度入力してください。
+两次输入的新密码不一致。	The new passwords do not match.	新しいパスワードが一致しません。
+正在更新…	Updating…	更新しています…
+服务未确认密码已更新，请重新登录后再试。	The service did not confirm the password change. Sign in again and retry.	パスワードの変更を確認できません。再度サインインしてお試しください。
+调试	Debug	デバッグ
+严重	Critical	重大
+条 ·	entries ·	件 ·
+日志文件：	Log file: 	ログファイル：
+日志文件不可用，仅保留内存中的记录	Log file unavailable. Only in-memory entries are kept.	ログファイルを使用できません。メモリ内の記録のみ保持されます。
+没有符合条件的日志。	No matching log entries.	条件に一致するログはありません。
+暂无日志记录。	No log entries yet.	ログはまだありません。
+==== 浏览器端记录 ====	==== Browser log ====	==== ブラウザーログ ====
+页面：	Page: 	ページ：
+浏览器：	Browser: 	ブラウザー：
+导出时间：	Exported: 	エクスポート日時：
+（本次打开页面后没有错误提示）	(No errors since this page was opened)	（このページを開いてからエラーはありません）
+正在导出…	Exporting…	エクスポート中…
+已导出	Exported	エクスポートしました：
+，反馈问题时附上这个文件即可。	. Attach this file when reporting an issue.	。問題を報告する際にこのファイルを添付してください。
+导出日志失败：	Log export failed: 	ログのエクスポートに失敗しました：
+建议：	Suggestion: 	対処方法：
+项异常	failed checks	件の異常
+没有异常	No failures	異常なし
+项需要注意	warnings	件の注意
+自检失败：	Self-check failed: 	セルフチェックに失敗しました：
+通用 Webhook	Generic webhook	汎用 Webhook
+个事件	events	件のイベント
+已停用	Disabled	無効
+· 需要重新填写密钥	· Re-enter secret	· シークレットを再入力してください
+编辑通知渠道	Edit notification channel	通知チャンネルを編集
+通知渠道已保存，可以点「测试」确认。	Notification channel saved. Select Test to verify it.	通知チャンネルを保存しました。「テスト」で確認できます。
+测试消息已发出，请到手机上查看。	Test message sent. Check your phone.	テスト通知を送信しました。スマートフォンを確認してください。
+删除通知渠道「	Delete notification channel 「	通知チャンネルを削除「
+包含密钥时需要设置至少 10 个字符的备份口令。	Set a backup passphrase of at least 10 characters to include keys.	鍵を含めるには 10 文字以上のバックアップ用パスフレーズを設定してください。
+正在打包…	Creating archive…	アーカイブ作成中…
+打包超时，请稍后重试。	Archive creation timed out. Try again later.	アーカイブ作成がタイムアウトしました。後でもう一度お試しください。
+备份失败，请查看运行日志。	Backup failed. Check the service log.	バックアップに失敗しました。サービスログを確認してください。
+已下载	Downloaded	ダウンロード済み
+这个备份包含密钥，请输入备份口令。	This backup includes keys. Enter the backup passphrase.	このバックアップには鍵が含まれます。バックアップ用パスフレーズを入力してください。
+恢复超时，请查看运行日志。	Restore timed out. Check the service log.	復元がタイムアウトしました。サービスログを確認してください。
+恢复失败，请查看运行日志。	Restore failed. Check the service log.	復元に失敗しました。サービスログを確認してください。
+恢复完成，其中	Restore complete with	復元が完了しました。
+项失败，详见卡片。	failed items. See the card for details.	件の失敗があります。詳細はカードを確認してください。
+已从备份恢复。	Restored from backup.	バックアップから復元しました。
+· PS5 管家	· PS5 Manage	· PS5 Manage
+登录 · PS5 管家	Sign in · PS5 Manage	サインイン · PS5 Manage
+还没有可回退的上一版配置	No previous configuration to restore	復元できる直前の設定がありません
+第	Entry	項目
+项格式不正确。请填写域名或 *.域名，不要包含协议、路径或端口。	is invalid. Enter a domain or *.domain without protocol, path or port.	の形式が正しくありません。プロトコル、パス、ポートを除き、ドメインまたは *.ドメインを入力してください。
+项格式不正确。请输入 IPv4 地址或 /0 至 /32 的 CIDR 网段。	is invalid. Enter an IPv4 address or a CIDR network from /0 to /32.	の形式が正しくありません。IPv4 アドレスまたは /0～/32 の CIDR ネットワークを入力してください。
+请输入有效的 IPv4 DNS 地址。	Enter a valid IPv4 DNS server address.	有効な IPv4 DNS サーバーのアドレスを入力してください。
+检查主机状态	Check console status	本体の状態を確認
+停止旧进程	Stop old process	旧プロセスを停止
+读取仓库文件	Read repository file	リポジトリファイルを読み込む
+上传到主机	Upload to console	本体にアップロード
+确认已保存	Verify save	保存を確認
+启动新版本	Start new version	新バージョンを起動
+写入仓库	Write to repository	リポジトリに書き込む
+备份	Back up	バックアップ
+重启	Restart	再起動
+处理中	Processing	処理中
+连接上游	Connect to upstream	配布元に接続
+正在下载更新包	Downloading update	更新パッケージをダウンロード中
+服务正在重启，页面会自动重新连接…	Service restarting. This page will reconnect automatically…	サービスを再起動しています。自動的に再接続します…
+已提交，等待开始…	Submitted. Waiting to start…	送信しました。開始を待っています…
+通过主机上的 tom-ps5-usbnet 与本机代理聚合 PS5 的处理器频率、温度、功耗、负载、风扇转速、内存/显存池、各分区存储容量及当前运行游戏的帧率与标题信息。	The local proxy and tom-ps5-usbnet report CPU speed, temperature, power, load, fan speed, memory and VRAM, storage, and the current game title and frame rate.	ローカルプロキシと tom-ps5-usbnet から CPU 周波数、温度、消費電力、負荷、ファン回転数、メモリ・VRAM、各ストレージ容量、プレイ中のゲームとフレームレートを取得します。
+需在 PS5 上运行 tom-ps5-usbnet 0.4.1+ 才可显示完整的 CPU 频率、内存与帧率读数。	Run tom-ps5-usbnet 0.4.1+ on the PS5 for full CPU, memory and frame rate data.	CPU 周波数、メモリ、フレームレートの詳細には PS5 で tom-ps5-usbnet 0.4.1 以降が必要です。
+未运行时仍会通过 DDP 与文件服务尽力展示存储和运行中的游戏名称。	Otherwise DDP and file services provide storage and game names when available.	未起動時は DDP とファイルサービスで取得できる範囲のストレージ情報とゲーム名を表示します。
+右上角「刷新频率」控制 PS5 唤醒时的自动刷新，默认 10 秒；待机时暂停。	Set the refresh interval at the top right. It defaults to 10 seconds while awake and pauses in rest mode.	右上で更新間隔を変更できます。既定では起動時は 10 秒ごとに更新し、レストモードでは停止します。
+自动探测已连接 PS5 上常见 ELF 载荷监听的网络端口，并对照 GitHub PS5 自制社区资料识别服务名称与仓库来源。	Checks common ELF payload ports on the connected PS5 and identifies services and repositories using PS5 homebrew community data on GitHub.	接続中の PS5 で一般的な ELF ペイロード用ポートを確認し、GitHub のコミュニティ情報からサービスとリポジトリを識別します。
+提供网页界面的服务（如 Payload Manager、Web File Manager、websrv）点击后会直接在新标签页打开。	Select a web service such as Payload Manager, Web File Manager or websrv to open it in a new tab.	Payload Manager、Web File Manager、websrv などの Web サービスを選択すると新しいタブで開きます。
+FTP、elfldr、klogsrv 等协议端口点击后会复制连接地址。	Select an FTP, elfldr or klogsrv port to copy the connection address.	FTP、elfldr、klogsrv などのポートを選択すると接続先をコピーします。
+本机在 UDP / TCP 53 端口为 PS5 解析域名，只解析「访问策略」白名单里的域名，其余查询一律拒绝，PS5 因此连不上系统更新、遥测等服务。另有几个内置域名（用户手册入口等）固定由本机应答，见「访问策略」里的说明。	When enabled, policy DNS redirects PS5 queries on UDP and TCP port 53. It resolves allowlisted names, answers built-in names locally and rejects other queries. See Access policy for details.	ポリシー DNS を有効にすると PS5 の UDP/TCP 53 番ポートの問い合わせを転送します。許可リストにある名前を解決し、内蔵ドメインにはローカルで応答し、ほかの問い合わせは拒否します。詳細は「アクセスポリシー」を参照してください。
+在 PS5 的网络设置里把主 DNS 指向本机（见概览「PS5 网络设置」）。	For policy DNS, use this router as the primary DNS server on the PS5. See PS5 network settings in Overview.	ポリシー DNS を使うには PS5 のプライマリー DNS にこのルーターを指定します。概要の「PS5 のネットワーク設定」を参照してください。
+每次查询及结果都记录在「网络活动」。	Network activity records each query and its result.	問い合わせと結果を「ネットワークアクティビティ」に記録します。
+PS5 把默认网关指向本机后，出网的 IPv4 流量都要经过本机的 nftables 规则：默认拒绝，只放行白名单域名解析出的 IP 和白名单里的 IP / 网段。局域网访问不受影响。	The allowlist applies only when PS5 traffic passes through this router and IPv4 filtering is enabled. Domain rules also require policy DNS.	許可リストは PS5 の通信がこのルーターを通り、IPv4 制限が有効な場合にのみ適用されます。ドメインのルールにはポリシー DNS も必要です。
+IPv6 不经本机转发，家庭网络应关闭 IPv6 出网。	Verify the PS5 IPv6 route on the main router. This plugin does not filter IPv6.	メインルーターで PS5 の IPv6 経路を確認してください。このプラグインは IPv6 を制限しません。
+「错误」通常是规则写入失败，详情见设置 → 运行日志。	An error usually means rules could not be applied. See Settings → Service log.	エラーは通常ルールの適用失敗を示します。「設定 → サービスログ」を確認してください。
+PS5 的「用户手册」会访问 manuals.playstation.net 等内置域名。本机把这些域名解析到自己（不需要、也不应该加入白名单），并在 HTTPS 443 端口托管越狱页面，在 PS5 上打开用户手册即可进入。	The PS5 user guide uses built-in domains such as manuals.playstation.net. With policy DNS and guide redirection enabled, this router resolves them locally and redirects HTTPS port 443 to the guide. Do not add these domains to the allowlist.	PS5 のユーザーズガイドは manuals.playstation.net などの内蔵ドメインを使用します。ポリシー DNS とガイド転送を有効にすると、このルーターで名前を解決し、HTTPS 443 番をガイドに転送します。許可リストへの追加は不要です。
+PS5：设置 → 用户指南、健康与安全以及其他信息 → 用户手册。	PS5: Settings → User’s Guide, Health and Safety, and Other Information → User’s Guide.	PS5 の「設定 → ユーザーズガイド、健康のためのご注意、その他の情報 → ユーザーズガイド」を開きます。
+状态异常时看设置 → 服务信息里的用户手册服务（ps5-manage-host）。	If there is a problem, check ps5-manage-host under Settings → Service information.	異常時は「設定 → サービス情報」のユーザーズガイドサービス（ps5-manage-host）を確認してください。
+本机在 8080 端口提供 Payload Manager（pldmgr）能识别的插件源 repo.json，PS5 添加这个源后就能下载这里的插件。	The local repository serves repo.json on port 8080 by default. Add this source to Payload Manager (pldmgr) to download plugins on your PS5.	ローカルリポジトリは既定で 8080 番ポートから repo.json を提供します。PS5 の Payload Manager（pldmgr）に追加するとプラグインをダウンロードできます。
+在「插件仓库」上传 .elf / .bin，或从官方源检查更新。	Upload .elf or .bin files under Plugin repository, or check the official source for updates.	「プラグインリポジトリ」で .elf または .bin をアップロードするか、公式配布元の更新を確認します。
+在「PS5 主机」卡片上点「接入本服务仓库」，自动把源加到主机。	Select Link this repository on a PS5 console card to add the source automatically.	「PS5 本体」のカードで「このリポジトリを接続」を選択すると自動で追加されます。
+运行时间是管理服务本次启动以来的时长；「最近应用」是白名单最后一次写入网关的时间；「动态授权地址」是白名单域名当前解析出、正临时放行的 IP 数，DNS 记录过期后自动收回。	Uptime starts when the management service launches. Last applied is the latest gateway policy change. Dynamic addresses are temporary IPs resolved for allowed domains and removed when DNS records expire.	稼働時間は管理サービス起動からの経過時間です。最終適用は許可リストをゲートウェイに反映した時刻です。動的許可アドレスは許可ドメインの IP 数で、DNS レコードの期限切れで解除されます。
+最近几条 PS5 的 DNS 查询和处理结果。「已拒绝 · 不在域名白名单」表示该域名被拦截。	Recent PS5 DNS queries and results. A rejection for an unlisted domain means the query was blocked.	PS5 の最近の DNS 問い合わせと結果です。許可リストにないドメインの拒否は問い合わせがブロックされたことを示します。
+需要放行时，到「网络活动」勾选后批量放行，或在「访问策略」手动添加。	Allow selected entries in Network activity, or add them manually in Access policy.	「ネットワークアクティビティ」で選択して許可するか、「アクセスポリシー」で手動追加します。
+PS5 需要手动设置网络才会经过本机：IP 地址保持自动获取，主 DNS 与默认网关都填本机地址，次 DNS 留空。	To route through this gateway, reserve the PS5 address, use this router for primary DNS and default gateway, and leave secondary DNS blank.	このゲートウェイを経由させる場合は PS5 の IP を予約し、プライマリー DNS とデフォルトゲートウェイにこのルーターを指定し、セカンダリー DNS は空欄にします。
+PS5：设置 → 网络 → 设置 → 设定互联网连接，选中当前网络后进入「高级设置」。	On the PS5, open Settings → Network → Settings → Set Up Internet Connection, select the current network, then Advanced Settings.	PS5 の「設定 → ネットワーク → 設定 → インターネット接続を設定」で使用中のネットワークを選び、「詳細設定」を開きます。
+设好后「测试互联网连接」能获取 IP 即可；连接互联网失败是默认拒绝的正常结果。	Check rule matches in Network diagnostics. Getting an IP address alone does not confirm protection.	「ネットワーク診断」でルールの一致を確認してください。IP アドレスの取得だけでは保護の有無は判断できません。
+网关防火墙（nftables）各条规则累计的数据包和字节数，用来判断 PS5 的流量是否真的经过本机，以及被放行还是被丢弃。	Packet and byte counters for each nftables rule show whether PS5 traffic reaches this gateway and which rules allow or drop it.	nftables のルール別パケット数とバイト数で、PS5 通信の通過と許可・破棄の状況を確認できます。
+重新应用白名单或重启服务后计数可能清零。	Counters may reset when you apply the policy again or restart the service.	再適用やサービス再起動でカウンターがリセットされる場合があります。
+允许 PS5 访问的互联网目标，其余全部拒绝。修改后点右上角「保存并应用」才生效。	The IPv4 filter allows listed internet destinations and blocks others. Select Save and apply at the top right to activate changes.	IPv4 制限では一覧にある外部接続先のみ許可します。変更後は右上の「保存して適用」を選択します。
+example.com 只匹配该域名本身；*.example.com 匹配所有子域名但不含根域名，两者都要时分两行写。	example.com matches only that domain. *.example.com matches its subdomains only. Use separate lines for both.	example.com はそのドメインだけ、*.example.com は配下のサブドメインだけに一致します。両方必要な場合は 2 行に分けます。
+IPv4 / CIDR 按目标地址直接放行，也适用于不经 DNS 的连接。	IPv4 and CIDR entries allow destinations directly, including connections without DNS.	IPv4 と CIDR は接続先を直接許可し、DNS を使わない通信にも適用されます。
+共用 CDN 的域名放行后，同一 IP 上的其他服务也可能可达。	Allowing a shared CDN domain may also make other services at the same IP reachable.	共用 CDN のドメインを許可すると同じ IP の別サービスにも接続できる場合があります。
+用户手册、连网检测用的内置域名始终由本机应答，不用写在这里。	Policy DNS answers built-in guide and connectivity test domains locally. No entries are needed here.	ガイドや接続テストの内蔵ドメインにはポリシー DNS が直接応答するため、追加は不要です。
+本机解析白名单域名时转发到的 DNS 服务器，只支持 IPv4 地址，一般填路由器地址或公共 DNS（例如 223.5.5.5）。	DNS server for allowed domains. Use an IPv4 address such as your router or a public DNS server like 223.5.5.5.	許可ドメインの転送先 DNS サーバーです。ルーターや公開 DNS（223.5.5.5 など）の IPv4 アドレスを指定します。
+「保存并应用」立即重写 DNS 白名单和网关规则；服务器保留上一版配置，改错时用「回退上一版」一键恢复。	Save and apply updates the policy and active gateway rules. Restore the previous settings with Roll back.	「保存して適用」でポリシーと有効なゲートウェイルールを更新します。直前の設定に戻すこともできます。
+实时记录经过本机网关的 IPv4 连接、PS5 的 DNS 查询，以及访问本机服务（管理页、插件仓库、pldmgr 等）的事件。	Tracks IPv4 connections through this gateway, PS5 DNS queries and requests to local services such as the management page, repository and pldmgr.	ゲートウェイを通る IPv4 接続、PS5 の DNS 問い合わせ、管理画面やリポジトリ、pldmgr などローカルサービスへのアクセスを記録します。
+点击「未放行」行右侧的「放行」按钮，或勾选多个目标点「放行选中」，自动规整域名并把同域兄弟子域合并为通配符加入白名单立即生效。	Use Allow on a blocked entry or Allow selected for multiple entries. Related subdomains are grouped into wildcards and applied immediately.	未許可の行で「許可」、複数選択時は「選択項目を許可」を選びます。同じ親のサブドメインをワイルドカードにまとめてすぐに適用します。
+「命名选中」给目标起名、指定分类，以后更容易辨认。	Name selected assigns labels and categories to help identify destinations.	選択した接続先に名前と分類を付けて識別しやすくします。
+标「本机劫持」的 DNS 记录来自内置域名，由本机直接应答，不是白名单放行。	DNS entries marked as locally intercepted are built-in domains answered here, independent of the allowlist.	ローカルで応答した DNS 記録は内蔵ドメインの処理で、許可リストとは無関係です。
+本机服务事件只作记录，不能放行。	Local service events are logged only and cannot be allowlisted.	ローカルサービスのイベントは記録のみで、許可リストに追加できません。
+「历史」按时间、结果、来源和关键字查以前的记录（默认保留 30 天，可在 config.toml 的 [activity] retention_days 修改），可导出 CSV。	Search History by time, result, source or keyword and export CSV. The default retention is 30 days. Change retention_days under [activity] in config.toml.	「履歴」では日時、結果、接続元、キーワードで検索して CSV に出力できます。既定の保存期間は 30 日で、config.toml の [activity] retention_days で変更できます。
+「统计」按天汇总，并列出被拦截最多的目标，可直接放行。	Statistics shows daily totals and lets you allow the most frequently blocked destinations.	「統計」では日別合計やブロック回数の多い接続先を確認し、直接許可できます。
+扫描本机所在的 IPv4 网段，找出运行 pldmgr（8084）或 elfldr（9021）的 PS5；处于待机的主机也会通过 DDP 协议被发现。扫描不访问互联网。	Searches the local IPv4 subnet for PS5 consoles running pldmgr (8084) or elfldr (9021). DDP also finds consoles in rest mode. No internet access is required.	ローカル IPv4 サブネットで pldmgr（8084）や elfldr（9021）が動作する PS5 を検索します。DDP でレストモードの本体も検出します。インターネットには接続しません。
+扫不到时手动输入 PS5 的 IP 添加。	If discovery fails, add the PS5 IP address manually.	検出できない場合は PS5 の IP アドレスを手動で追加します。
+越狱后先在 PS5 上运行 Payload Manager，管理功能才完整。	Run Payload Manager on your modified PS5 for full management features.	すべての管理機能を使うには、対応する PS5 で Payload Manager を起動します。
+每张卡片是一台 PS5：在线状态、pldmgr / elfldr 是否可用、是否已接入本服务仓库，以及可安装、运行中、可更新的插件数。	Each PS5 card shows online status, pldmgr and elfldr availability, repository connection and counts of available, running and updatable plugins.	各カードに PS5 の接続状態、pldmgr と elfldr の利用可否、リポジトリ接続、インストール可能・稼働中・更新可能なプラグイン数を表示します。
+「接入本服务仓库」把本机插件源加到这台 PS5 的 pldmgr。	Link this repository adds the local source to pldmgr on this PS5.	「このリポジトリを接続」でこの PS5 の pldmgr にローカル配布元を追加します。
+「待机 / 唤醒」需要先「配对遥控游玩」，唤醒通过遥控游玩协议完成。	Pair Remote Play first to use rest mode and wake. Wake uses the Remote Play protocol.	レストモードと起動には先にリモートプレイのペアリングが必要です。起動にはリモートプレイの通信を使用します。
+「退出 pldmgr」只让 Payload Manager 退出，不会关闭主机。	Quit pldmgr closes Payload Manager without shutting down the console.	pldmgr の終了は Payload Manager のみを停止し、本体の電源は切りません。
+主机详情	Console details	本体の詳細
+选中主机的插件管理，分三个标签：	Manage plugins on the selected console using three tabs.	選択した本体のプラグインを 3 つのタブで管理します。
+插件库：把本服务仓库里的插件安装到主机，或安装后立即运行；主机上的版本比仓库旧时显示「可更新」，可一键「更新并应用」。	Plugin library installs or installs and runs repository plugins. Select Update and apply when a newer version is available.	プラグインライブラリーではインストールや直後の実行ができます。更新可能な場合は「更新して適用」を選択します。
+运行中：查看并停止主机上正在运行的插件进程。	Running lists active plugin processes and lets you stop them.	「稼働中」でプラグインのプロセスを確認、停止できます。
+自动加载：设置 pldmgr 启动后按什么顺序、间隔多久自动加载哪些插件。	Autoload sets the plugins, order and delay for loading after pldmgr starts.	「自動読み込み」で pldmgr 起動後に読み込むプラグイン、順序、待ち時間を設定します。
+把主机上旧版本的插件替换为插件仓库里的版本。	Replace older plugins on the console with the versions in this repository.	本体の古いプラグインをリポジトリのバージョンに置き換えます。
+旧版本正在运行：先停止旧进程，上传新版本，再启动新版本。	For a running plugin, the old process stops before upload and the new version starts afterward.	稼働中の場合は旧プロセスを停止し、新バージョンをアップロードして起動します。
+没有运行：只替换文件，下次手动运行或自动加载时生效。	For a stopped plugin, only the file changes. The new version runs on the next manual start or autoload.	停止中の場合はファイルだけを置換し、次の手動起動または自動読み込みで反映します。
+版本按 pldmgr 的插件槽位与文件名里的版本号比较；读不出版本号时显示「可能有更新」，请自行确认。	Versions are compared by pldmgr slot and filename. Verify possible updates manually when no version can be read.	pldmgr のスロットとファイル名のバージョンを比較します。番号を取得できない場合は更新の有無を手動で確認してください。
+通过本服务安装过的插件会记住当时的文件，比对更准确。	Files installed through this service are recorded for more accurate comparisons.	このサービスでインストールしたファイルは記録され、比較の精度が上がります。
+pldmgr 启动后先倒计时，再按列表顺序加载插件；每个插件后面可以设等待时间再加载下一个。设置保存在 PS5 上，下次越狱启动 pldmgr 时生效。	After a countdown, pldmgr loads plugins in list order with a configurable delay after each. Settings are stored on the PS5 for the next pldmgr startup.	pldmgr はカウントダウン後に一覧順に読み込みます。各項目の後に待ち時間を設定できます。設定は PS5 に保存され、次回の pldmgr 起動時に反映されます。
+常见顺序：先加载 kstuff 等内核补丁，等几秒，再加载文件服务、ShadowMount+ 等。	Typical order: load kernel patches such as kstuff, wait a few seconds, then load file services and ShadowMount+.	通常は kstuff などのカーネルパッチを先に読み込み、数秒待ってからファイルサービスや ShadowMount+ を読み込みます。
+如果主机上的列表已在别处被修改，保存前会提示是否覆盖。	If the list changed elsewhere, you will be asked before overwriting it.	別の場所で変更された場合は保存前に上書きの確認が表示されます。
+通过本机代理浏览 PS5 的存储（内置 /data、M.2 扩展 /mnt/ext*、USB /mnt/usb*）和所有 NAS 连接，浏览器不直连 PS5 或 NAS。	The local proxy lets you browse PS5 storage (/data, M.2 /mnt/ext*, USB /mnt/usb*) and NAS connections without direct browser access to those devices.	ローカルプロキシ経由で PS5 の内蔵 /data、M.2 /mnt/ext*、USB /mnt/usb* と NAS を閲覧します。ブラウザーは機器に直接接続しません。
+PS5 需要运行 zftpd（FTP 2120）或 tom-ps5-usbnet 的文件服务；即使 PS5 未连接，左侧的 NAS 存储仍然可以浏览和管理。	PS5 access requires zftpd (FTP 2120) or the tom-ps5-usbnet file service. You can still manage NAS storage on the left when the PS5 is offline.	PS5 には zftpd（FTP 2120）か tom-ps5-usbnet のファイルサービスが必要です。未接続でも左側の NAS は管理できます。
+PS5 和 NAS 都支持上传（可拖拽）、新建文件夹、重命名、复制 / 移动、删除和下载，删除与覆盖都会先确认。	On PS5 and NAS, upload by drag and drop, create folders, rename, copy, move, delete and download. Deletion and overwriting require confirmation.	PS5 と NAS でドラッグによるアップロード、フォルダー作成、名前変更、コピー、移動、削除、ダウンロードが可能です。削除と上書きの前に確認します。
+NAS 的写入权限由 NAS 共享和账号权限决定，连接保存后自动检测；检测为只读时仍可浏览和作为安装来源。	NAS share and account permissions determine write access, checked when saving. Read-only connections support browsing and installation sources.	保存時に NAS 共有とアカウントの書き込み権限を確認します。読み取り専用でも閲覧とインストール元に使えます。
+游戏文件夹和镜像按标题 ID 显示游戏名。	Game folders and images display names based on title ID.	ゲームのフォルダーとイメージはタイトル ID に対応する名前で表示します。
+PS5 上可浏览的存储位置和剩余空间。FTP 模式下容量通过 PS5 上 web 文件管理（8888 端口）读取，读不到时显示未知。	Browse available PS5 storage and free space. FTP mode reads capacity via the web file manager on port 8888 or shows Unknown if unavailable.	PS5 の参照可能なストレージと空き容量です。FTP モードでは Web ファイル管理（8888 番）から容量を取得し、失敗時は不明と表示します。
+把家里 NAS 的共享目录接进来，可以直接在文件管理里浏览、上传和整理 NAS 文件，也可以把文件从 NAS 经本机中转直接写到 PS5，不落本机磁盘。	Connect NAS shares to browse, upload and organize files. Transfers to PS5 stream through this router without writing to local disk.	NAS 共有を接続して閲覧、アップロード、整理できます。PS5 への転送はこのルーターを中継し、ローカルディスクには保存しません。
+点「＋ 添加」选择 SMB、WebDAV 或 FTP，填写地址、共享名与账号；账号密码用 AES-256-GCM 加密保存，页面和接口都不会回显密码。	Select Add, choose SMB, WebDAV or FTP, and enter the address, share and account. Credentials are stored with AES-256-GCM. Neither the page nor the API returns passwords.	「追加」で SMB、WebDAV、FTP を選び、アドレス、共有名、アカウントを入力します。認証情報は AES-256-GCM で暗号化し、画面や API にパスワードは返しません。
+保存连接时会自动建、删一个临时文件夹检测写入权限（以 NAS 共享和账号权限为准）；只读连接仍可浏览和作为安装来源。	Saving creates and deletes a temporary folder to check write access. Read-only shares still support browsing and installation.	保存時に一時フォルダーの作成と削除で書き込み権限を確認します。読み取り専用でも閲覧とインストール元に使えます。
+在 NAS 文件列表里可以上传、新建文件夹、重命名、复制、移动、删除和下载；勾选文件后可点「传到 PS5」、按勾选顺序「安装 PKG / 导入金手指」或「解压安装」，进度在「传输任务」查看。	Use the NAS list to upload, create folders, rename, copy, move, delete or download. Select files to transfer to PS5, install PKGs, import cheats or extract in order. Track progress in Transfers.	NAS 一覧でアップロード、フォルダー作成、名前変更、コピー、移動、削除、ダウンロードができます。選択順に PS5 転送、PKG インストール、チート取り込み、展開を行い、「転送タスク」で進捗を確認します。
+PS5 未连接时同样可以管理 NAS 文件；需要 PS5 的按钮会保持禁用。	Without a PS5 connection, NAS management remains available. Actions requiring a PS5 are disabled.	PS5 未接続でも NAS を管理できます。PS5 が必要な操作は無効になります。
+流式解压与顺序安装	Streaming extraction and sequential installation	ストリーミング展開と順次インストール
+支持把 NAS 上的 RAR 压缩包边读边解压写进 PS5，也支持勾选多个 PKG、金手指 ZIP 或多个压缩包按顺序串行安装。	Stream RAR extraction from NAS to PS5 or install multiple PKGs, cheat ZIP files and archives in sequence.	NAS の RAR を読みながら PS5 に展開したり、複数の PKG、チート ZIP、アーカイブを順にインストールしたりできます。
+勾选一个或多个 .rar / .partNN.rar 分卷点「解压安装」；同组分卷会自动找齐，多个压缩包可在确认窗里调整先后顺序并逐个解压。	Select .rar or .partNN.rar files and choose Extract and install. Related volumes are found automatically. Reorder multiple archives before confirming.	.rar または .partNN.rar を選び「展開してインストール」を選択します。関連する分割ファイルは自動検出され、確認画面で順序を変更できます。
+「安装」按包内 eboot.bin 与 param.json 找到游戏根目录，放到目标位置下以标题 ID 命名的文件夹，ShadowMount+ 可直接识别；「合并」用于把补丁覆盖进已有游戏文件夹。	Install finds the game root using eboot.bin and param.json and creates a title ID folder for ShadowMount+. Merge applies patches to an existing game folder.	「インストール」は eboot.bin と param.json からゲームのルートを特定し、ShadowMount+ 用のタイトル ID フォルダーに配置します。「統合」は既存フォルダーにパッチを上書きします。
+解压完成后默认在 PS5 主屏幕注册游戏图标（需要主机运行 tom-ps5-usbnet）。	By default the game icon is registered on the PS5 home screen after extraction. Requires tom-ps5-usbnet.	既定では展開後に PS5 ホーム画面にアイコンを登録します。tom-ps5-usbnet が必要です。
+不支持带密码的包和 RAR4 旧格式；固实包或大字典包需要服务器装有 unrar 引擎。失败或取消会自动清理半成品。	Password-protected archives and RAR4 are unsupported. Solid or large-dictionary archives require unrar. Incomplete files are removed on failure or cancellation.	パスワード付きと RAR4 は非対応です。ソリッドや大容量辞書には unrar が必要です。失敗・キャンセル時は不完全なファイルを削除します。
+压缩包旁边有名字含「金手指 / cheat / trainer」的 ZIP 时，可以勾选「同时导入金手指」，解压完成后写入 /data/etaHEN/cheats。	If a ZIP in the same folder has cheat, trainer or the Chinese term for cheats in its name, enable cheat import to write it to /data/etaHEN/cheats after extraction.	同じ場所に名前に「金手指」「cheat」「trainer」を含む ZIP があれば、同時取り込みを選択して展開後に /data/etaHEN/cheats に保存できます。
+勾选一个或多个 .pkg / .fpkg（或金手指 ZIP）点「安装 PKG」可在确认窗调整顺序并串行安装（例如本体 → 升级补丁 → DLC），单行也保留快捷「安装 PKG / 导入金手指」按钮；PKG 安装需要 PS5 运行 tom-ps5-usbnet 0.4.0+。	Select .pkg, .fpkg or cheat ZIP files, choose Install PKG and order them before confirming, for example base game → update → DLC. Individual rows offer shortcuts. PKG installation requires tom-ps5-usbnet 0.4.0+.	.pkg、.fpkg、チート ZIP を選び「PKG をインストール」で順番を変更できます（本編 → 更新 → DLC など）。個別の操作も可能です。PKG には tom-ps5-usbnet 0.4.0 以降が必要です。
+集中显示上传、复制 / 移动、NAS 传输、解压、游戏迁移和卸载任务的进度、速度与剩余时间，可随时取消。	Track progress, speed and time remaining for uploads, copies, moves, NAS transfers, extraction, game migration and uninstall tasks. Cancel at any time.	アップロード、コピー、移動、NAS 転送、展開、ゲーム移行、アンインストールの進捗、速度、残り時間を確認し、いつでもキャンセルできます。
+NAS 传输与解压在服务器上执行，关闭页面不会中断。	NAS transfers and extraction continue on the server after you close the page.	NAS 転送と展開はページを閉じてもサーバーで継続します。
+从浏览器上传的文件需要保持页面打开直到完成。	Keep this page open until browser uploads finish.	ブラウザーからのアップロードが終わるまでページを開いたままにしてください。
+PS5 能安装的插件载荷（.elf / .bin）。这里的文件同时发布到本机插件源，PS5 的 pldmgr 和「PS5 主机」页都从这里安装。	PS5 plugin payloads (.elf and .bin) are published to the local repository for installation via pldmgr or PS5 consoles.	PS5 用プラグイン（.elf、.bin）をローカルリポジトリに公開し、pldmgr や「PS5 本体」からインストールできます。
+右上角「上传插件」添加文件，名称和版本会从文件名自动识别。	Select Upload plugin at the top right. The name and version are detected from the filename.	右上の「プラグインをアップロード」で追加します。名前とバージョンはファイル名から取得します。
+每行可编辑信息、查看历史版本或删除；每个插件保留最近 3 个旧版本，可回退。	Edit details, view history or delete each plugin. The three most recent previous versions are kept for rollback.	各行で情報編集、履歴確認、削除ができます。直近 3 件の旧バージョンを保持し、復元できます。
+pldmgr 使用的插件源地址（repo.json）。在 PS5 的 Payload Manager 里添加这个源即可浏览安装；也可以在「PS5 主机」卡片上一键接入。	Add this repo.json address to Payload Manager on the PS5 to browse and install plugins, or link it from the console card.	この repo.json のアドレスを PS5 の Payload Manager に追加して閲覧・インストールできます。本体カードからも接続できます。
+对照 Payload Manager 官方源（itsPLK/ps5-payloads-mirror）检查仓库插件的新版本。只在点击时联网，不会自动检查。	Check plugins against the official Payload Manager source (itsPLK/ps5-payloads-mirror). Checks only run on request.	Payload Manager の公式配布元（itsPLK/ps5-payloads-mirror）と照合します。手動で確認したときだけ接続します。
+下载的文件按官方索引的 SHA-256 校验，不一致就放弃。	Downloads are discarded if their SHA-256 differs from the official index.	公式インデックスの SHA-256 と一致しないダウンロードは破棄します。
+更新后旧版本自动保留在「历史」里，可随时回退。	After updates, previous versions remain in History for rollback.	更新後は旧バージョンが「履歴」に保存され、復元できます。
+仓库更新后，PS5 上的旧版本会在「PS5 主机 → 插件库」提示一键更新。	After repository updates, update older PS5 plugins under PS5 consoles → Plugin library.	リポジトリ更新後は「PS5 本体 → プラグインライブラリー」で本体の古いプラグインを更新できます。
+网络受限时可在「设置 → 网络代理」配置 HTTP / SOCKS5 代理。	On restricted networks, configure HTTP or SOCKS5 under Settings → Network proxy.	必要に応じて「設定 → ネットワークプロキシ」で HTTP または SOCKS5 を設定します。
+从 GitHub 检查本服务的正式发布版本，并在网页上一键升级。	This page only checks the upstream version. Use the OpenWrt package manager to upgrade.	ここでは配布元のバージョンのみ確認できます。更新には OpenWrt のパッケージ管理を使います。
+升级包会校验 SHA-256，先备份再替换程序，配置、插件和数据都保留。	Verify the package checksum and back up settings, plugins and data before upgrading.	更新前にチェックサムを確認し、設定、プラグイン、データをバックアップしてください。
+升级中服务会重启，页面短暂断开后自动重连；新版本启动失败会自动回滚。	Upgrading restarts the service. Verify the new version after reconnecting.	更新時にサービスが再起動します。再接続後に新バージョンを確認してください。
+有传输或解压任务时不能升级。	Wait for transfers and extraction to finish before upgrading.	転送と展開が完了してから更新してください。
+PS5 打开「用户手册」时看到的页面由本机的用户手册宿主（host.py）提供，也就是上游 ps5-webkit-autoloader 的 fake 页面。这里可以检查并更新这个第三方组件。	The local user guide host (host.py) serves the upstream ps5-webkit-autoloader page. Check its version here.	ローカルのガイドホスト（host.py）が ps5-webkit-autoloader のページを提供します。ここでバージョンを確認できます。
+点「检查上游更新」才联网，查询 itsPLK/ps5-webkit-autoloader 的正式发布；下载的 host.py 会按上游发布的 SHA-256 校验。	Select Check upstream updates to query releases from itsPLK/ps5-webkit-autoloader.	「配布元の更新を確認」で itsPLK/ps5-webkit-autoloader のリリースを確認します。
+更新会替换本机的 host.py 并重启用户手册服务，旧文件自动备份；新版本启动失败会自动回滚。	Update the bundled guide host through the OpenWrt package manager.	同梱のガイドホストは OpenWrt のパッケージ管理から更新してください。
+上游命令行参数不兼容时会拒绝替换，现有版本不受影响。	Check upstream command-line compatibility before upgrading.	更新前に配布元のコマンドライン引数の互換性を確認してください。
+检查/更新服务版本、插件上游与通知等外网请求使用的代理，可在页面直接配置 HTTP 或 SOCKS5 代理；PS5、NAS 和本机插件仓库始终直连。	Configure HTTP or SOCKS5 for update checks, plugin sources and notifications. PS5, NAS and local repository connections are always direct.	更新確認、プラグイン配布元、通知用の HTTP または SOCKS5 を設定します。PS5、NAS、ローカルリポジトリには常に直接接続します。
+默认跟随服务环境变量（PS5_MANAGE_PROXY / PS5JB_PROXY / HTTPS_PROXY 等）；也可以设为直连或页面配置的 HTTP / SOCKS5 代理。	The default uses environment variables such as PS5_MANAGE_PROXY, PS5JB_PROXY and HTTPS_PROXY. You can choose direct access or set HTTP or SOCKS5 here.	既定では PS5_MANAGE_PROXY、PS5JB_PROXY、HTTPS_PROXY などの環境変数を使います。直接接続または HTTP、SOCKS5 も選べます。
+HTTP 代理支持 https:// 目标（CONNECT 隧道），SOCKS5 支持用户名密码认证；保存后立即生效，无需重启服务。	HTTP supports HTTPS via CONNECT. SOCKS5 supports password authentication. Changes take effect immediately.	HTTP は CONNECT 経由の HTTPS に、SOCKS5 はパスワード認証に対応します。保存後すぐに反映されます。
+「测试连接」会通过当前表单配置访问 GitHub 验证代理是否可用；密码使用服务密钥加密保存，不会回传页面。	Test connection checks GitHub using the form settings. The service encrypts the password and never sends it back to the page.	「接続をテスト」で入力内容を使って GitHub に接続します。パスワードはサービスの鍵で暗号化し、画面に返しません。
+一次检查 PS5 用到的各个环节：本机 DNS 是否劫持内置域名、用户手册与管理页证书、插件仓库、网关规则与网卡、上游 DNS、conntrack、每台已知 PS5 的 DNS 和网关是否指向本机、IPv6 绕过风险、可选组件和磁盘空间。	Check built-in DNS answers, guide and admin certificates, repository, gateway rules and interfaces, upstream DNS, conntrack, PS5 routing, IPv6 risks, optional components and disk space.	内蔵 DNS 応答、ガイドと管理画面の証明書、リポジトリ、ゲートウェイルールとインターフェース、上流 DNS、conntrack、PS5 の経路、IPv6 リスク、追加機能、空き容量を確認します。
+自检会主动发出 DNS 查询和连接，每项最多几秒，整体不超过 10 秒。	Self-check issues DNS queries and connections. Each check takes a few seconds, up to 10 seconds overall.	セルフチェックで DNS 問い合わせや接続を行います。各項目は数秒、全体で最大 10 秒です。
+「PS5 网络指向」看的是最近的 DNS 记录和连接表：PS5 待机或刚开机时可能显示「注意」，开机用一会儿后再检查。	PS5 network checks use recent DNS records and connections. Rest mode or startup may trigger a warning. Retry after the console has been active.	PS5 のネットワーク確認には最近の DNS 記録と接続情報を使います。レストモードや起動直後に注意が表示されたら、しばらく使ってから再確認します。
+最近一次结果会附在「导出日志」的诊断摘要里。	Export logs includes the latest result in its diagnostic summary.	「ログをエクスポート」の診断概要には最新結果も含まれます。
+服务器上也可以运行 sudo ./install.sh doctor 查看其中不依赖服务运行的几项。	LuCI local diagnostics remain available while the service is offline.	サービス停止中でも LuCI からローカル環境を診断できます。
+任务结束或出问题时推送消息：NAS 传输、解压安装完成或失败，服务更新结果，网关出错。支持 Bark、ntfy、Telegram 和通用 Webhook（POST JSON）。	Get notifications for NAS transfers, extraction, service updates and gateway errors via Bark, ntfy, Telegram or a generic webhook (POST JSON).	NAS 転送、展開、サービス更新の結果やゲートウェイエラーを Bark、ntfy、Telegram、汎用 Webhook（POST JSON）で通知します。
+令牌、设备密钥、主题和 Webhook 地址加密保存，页面不会再显示；编辑时留空表示不修改。	Tokens, device keys, topics and webhook URLs are encrypted and hidden. Leave fields blank to keep them unchanged.	トークン、端末キー、トピック、Webhook URL は暗号化され非表示になります。変更しない項目は空欄にします。
+同一事件 1 分钟内只发一次；发送失败会重试两次，不影响任务本身。	Each event is sent once per minute. Failed deliveries retry twice without affecting the task.	同じイベントは 1 分に 1 回まで送信します。失敗時は 2 回再試行し、タスクには影響しません。
+公网地址默认走服务代理（Telegram 常需要），局域网地址始终直连。	Public destinations use the service proxy by default. LAN destinations always connect directly.	外部宛は既定でサービスのプロキシを使い、LAN 内には常に直接接続します。
+保存后点「测试」确认能收到。	After saving, select Test to confirm delivery.	保存後に「テスト」で受信を確認します。
+PS5 → NAS 备份	PS5 → NAS backup	PS5 → NAS バックアップ
+把 PS5 上的文件夹（游戏、截图导出、存档目录等）复制到可写的 NAS 连接。	Copy PS5 folders such as games, screenshots or saves to a writable NAS share.	ゲーム、スクリーンショット、セーブデータなどの PS5 フォルダーを書き込み可能な NAS 共有にコピーします。
+先在 NAS 存储里添加或编辑连接，保存或点「测试连接」时会自动检测写入权限（建、删一个临时文件夹）；NAS 账号需要共享读写权限。	Add or edit a NAS connection first. Saving or testing creates and deletes a temporary folder to verify read and write permissions.	先に NAS 接続を追加・編集します。保存や接続テスト時に一時フォルダーを作成・削除して読み書き権限を確認します。
+「镜像」写进固定文件夹，NAS 上已有同名且大小相同的文件会跳过；「快照」每次新建「主机/日期时间」文件夹。	Mirror uses a fixed folder and skips files with matching names and sizes. Snapshot creates a console/date-time folder each time.	ミラーは固定フォルダーで同名・同サイズのファイルをスキップします。スナップショットは毎回「本体/日時」フォルダーを作ります。
+每个文件先写成 .part，写完核对大小再改名；取消或失败不会留下半截文件，失败的任务可以「重试」补齐。	Each file is written as .part, checked for size and renamed. Failures and cancellations remove partial files. Use Retry to finish failed jobs.	各ファイルを .part として書き込み、サイズ確認後に改名します。失敗・キャンセル時は未完成ファイルを削除し、失敗分は再試行できます。
+存档是加密镜像，绑定这台主机和账号，备份只适合在同一台主机上恢复；本服务不提供恢复。截图、存档等系统目录需要在配置 [ps5] backup_roots 里列出后才会出现在来源里（只读）。	Raw saves are encrypted and bound to the console and account. Folder backup does not restore them. List system folders such as screenshots and saves in [ps5] backup_roots to show them as read-only sources.	生のセーブデータは暗号化され本体とアカウントに紐づきます。フォルダーバックアップでは復元できません。システムフォルダーは [ps5] backup_roots に追加して読み取り専用のコピー元にします。
+顶部可切换「PS5 游戏库」和「NAS 游戏库」。PS5 游戏库按 ShadowMount+ 的配置（/data/shadowmount/config.ini 里的扫描路径和深度）找游戏；NAS 游戏库在所选 NAS 路径下找游戏文件夹（以游戏编号命名或含 sce_sys + eboot.bin）、.pkg / .fpkg、RAR 压缩包和 .ffpfsc、.ffpfs、.exfat、.ffpkg 镜像文件，PS5 未连接时也可查看。	Switch between PS5 and NAS libraries. PS5 scans follow /data/shadowmount/config.ini paths and depth. NAS finds game folders by title ID or sce_sys and eboot.bin, plus .pkg, .fpkg, RAR, .ffpfsc, .ffpfs, .exfat and .ffpkg images, even without a PS5.	PS5 と NAS のライブラリを切り替えます。PS5 は /data/shadowmount/config.ini のパスと深さを使います。NAS は本体未接続でもタイトル ID または sce_sys と eboot.bin でフォルダーを検索し、.pkg、.fpkg、RAR、.ffpfsc、.ffpfs、.exfat、.ffpkg を検出します。
+只能读 /data、/mnt/ext*、/mnt/usb* 上的扫描路径；SMB 等其它路径会在列表上方注明。	Only paths under /data, /mnt/ext* and /mnt/usb* are readable. Other paths such as SMB appear above the list.	参照可能なパスは /data、/mnt/ext*、/mnt/usb* 配下のみです。SMB などは一覧上部に表示されます。
+名称来自内置游戏库或文件夹里的 param 文件；封面取 sce_sys/icon0.png，镜像游戏用 ShadowMount+ 缓存的封面。	Names come from the built-in database or param files. Covers use sce_sys/icon0.png or the ShadowMount+ image cache.	名前は内蔵データベースや param から、カバーは sce_sys/icon0.png または ShadowMount+ のキャッシュから取得します。
+镜像游戏直接显示大小；文件夹需要逐个点「计算大小」：FTP 模式下遍历很慢，结果按路径和修改时间缓存。	Images show size immediately. Select Calculate size for folders. FTP scans are slow, so results are cached by path and modification time.	イメージのサイズは直接表示します。フォルダーは「サイズを計算」を選択します。FTP は時間がかかるためパスと更新日時で結果を保持します。
+「迁移」在扫描路径之间（比如内置存储和 M.2 / USB 硬盘之间）搬运游戏，「卸载」删除游戏并清理图标和金手指，进度都在「传输任务」里。	Migrate moves games between scan paths such as internal, M.2 and USB storage. Uninstall removes games, icons and cheats. Track both in Transfers.	「移行」は内蔵、M.2、USB などの検索パス間でゲームを移動し、「アンインストール」はゲーム、アイコン、チートを削除します。「転送タスク」で進捗を確認できます。
+「注册图标」需要主机运行 tom-ps5-usbnet，只对以游戏编号命名的文件夹可用；卡片上的「已注册图标」也来自它。	Icon registration requires tom-ps5-usbnet and a folder named by title ID. The registration indicator also comes from this service.	アイコン登録はタイトル ID 名のフォルダーと tom-ps5-usbnet が必要です。登録状態も同サービスから取得します。
+通过 PKG 安装的游戏不在文件白名单内，由主机 tom-ps5-usbnet 列出（筛选「PKG 安装」），只能卸载。	PKG games are outside the file allowlist. tom-ps5-usbnet lists them under the PKG filter. Only uninstall is available.	PKG ゲームはファイルの許可リスト外です。tom-ps5-usbnet が PKG フィルターに一覧表示し、アンインストールのみ可能です。
+NAS 游戏库默认扫描连接起始路径，可填子路径或点「选择目录」；最多向下扫描 3 层文件夹，可在游戏卡片上「计算大小」并「打开文件夹」跳转到文件管理。	The NAS library scans up to three levels from the initial or selected folder. Enter a subpath or choose Select folder. Game cards offer size calculation and a file manager shortcut.	NAS は開始フォルダーから最大 3 階層を検索します。サブパスを入力するか「フォルダーを選択」で指定できます。カードからサイズ計算やファイル管理に移動できます。
+管理 PS5 上 /data/etaHEN/cheats/	Manage PS5 cheats in /data/etaHEN/cheats/	PS5 の /data/etaHEN/cheats/
+里的金手指文件，支持查看词条、从社区仓库搜索并一键安装、以及备份到已连接的 NAS 并随时恢复。	. Preview entries, install from community repositories, or back up to a connected NAS and restore later.	のチートを管理します。項目の確認、コミュニティからのインストール、NAS バックアップや復元ができます。
+「主机金手指」展示 PS5 上已安装的金手指，按游戏编号分组，支持预览 JSON/SHN 词条、单游戏或全量备份到 NAS、打包下载或删除。	Console cheats groups installed files by title ID. Preview JSON or SHN entries, back up one or all games to NAS, download an archive or delete files.	「本体のチート」はタイトル ID ごとに表示します。JSON・SHN の確認、個別・一括 NAS バックアップ、アーカイブのダウンロード、削除が可能です。
+「在线社区库」整合 etaHEN/PS5_Cheats、GoldHEN 与 HEN-Cheats-Collection 三个开源仓库，支持按中文名或游戏编号搜索并一键推送到 PS5（网络受限时走服务代理）。	Search etaHEN/PS5_Cheats, GoldHEN and HEN-Cheats-Collection by Chinese game name or title ID and send results to PS5. The service proxy is supported.	etaHEN/PS5_Cheats、GoldHEN、HEN-Cheats-Collection を中国語名やタイトル ID で検索して PS5 に送信できます。サービスのプロキシに対応します。
+「NAS 备份与恢复」支持 ZIP 快照和目录镜像两种方式，备份路径可在已连接的 NAS 中浏览选择（只读连接无法备份）。	NAS backup and restore supports ZIP snapshots and directory mirrors. Browse connected shares and choose a writable backup path.	NAS バックアップと復元は ZIP スナップショットとフォルダーミラーに対応します。接続中の NAS から書き込み可能な保存先を選びます。
+新增、恢复或修改金手指后，需要在 PS5 的 etaHEN 菜单里重新加载金手指才能生效。	After adding, restoring or editing cheats, reload them from the etaHEN menu on the PS5.	追加、復元、変更後は PS5 の etaHEN メニューでチートを再読み込みしてください。
+查看并管理 PS5（savedata_prospero）和 PS4（savedata）所有本地用户的游戏存档，支持批量备份到已连接的 NAS、自动备份、滚动保留历史版本与安全恢复。	Manage PS5 (savedata_prospero) and PS4 (savedata) saves for all local users. Use batch and automatic NAS backups, version retention and safe restore.	全ローカルユーザーの PS5（savedata_prospero）と PS4（savedata）のセーブデータを管理します。一括・自動 NAS バックアップ、世代管理、安全な復元が可能です。
+存档列表优先通过 tom-ps5-usbnet 读取，自动回退到 FTP；备份、下载、查看文件、跨用户复制和恢复读写 /user/home 需要 PS5 开启 FTP 服务（etaHEN 内置 FTP 1337、zftpd 2120 或 ftpsrv 2121）。	The save list uses tom-ps5-usbnet first, then FTP. Backup, download, browsing, copying between users and restoration require FTP access to /user/home via etaHEN 1337, zftpd 2120 or ftpsrv 2121.	一覧は tom-ps5-usbnet を優先し、失敗時は FTP を使います。バックアップ、ダウンロード、閲覧、ユーザー間コピー、復元には /user/home にアクセスできる FTP（etaHEN 1337、zftpd 2120、ftpsrv 2121）が必要です。
+NAS 备份支持「按游戏」或「按用户」两种目录结构，并按设定自动保留最近 N 份版本（恢复前自动生成的保护副本不会被清理）。	Organize NAS backups by game or user. Keep the latest N versions automatically. Pre-restore safety copies are excluded from cleanup.	NAS バックアップはゲーム別、ユーザー別に整理し、最新 N 件を自動保持します。復元前の保護コピーは削除対象外です。
+开启「自动备份」后：勾选「游戏退出后自动备份」会在检测到游戏退出或切换后备份该游戏编号下所有用户的存档；「定时备份」可选择每天固定时间或每隔若干小时备份主机全部存档。自动备份由服务端定时探测主机执行，不需要保持页面打开，但主机需开机并开启 FTP；主机离线/待机或定时时间错过时，会在恢复在线后补做，游戏运行中则推迟到退出后。	Automatic backup can save all users for a title when the game closes or changes, or all saves daily or every few hours. The server checks the PS5 without an open page. Power and FTP are required. Missed runs resume when online and wait for games to close.	自動バックアップではゲーム終了・切り替え時にそのタイトルの全ユーザー分を保存するか、毎日または数時間ごとに全件を保存できます。サーバーが確認するため画面を開く必要はありません。電源と FTP が必要です。未実行分は再接続後に実行し、プレイ中は終了まで待ちます。
+恢复存档前请务必先在 PS5 上关闭对应游戏；默认勾选「恢复前自动备份主机当前存档」，会在 NAS 同目录生成 *_beforerestore.zip 保护副本。	Close the game before restoring. By default the current save is backed up as *_beforerestore.zip in the same NAS folder.	復元前に必ずゲームを終了してください。既定では同じ NAS フォルダーに現在のセーブデータを *_beforerestore.zip として保護します。
+把游戏（文件夹或镜像文件）从一个 ShadowMount+ 扫描路径搬到另一个，比如从内置存储搬到 M.2 / USB 硬盘，或者反过来。「从」「到」的选项就是 ShadowMount+ 配置里的扫描路径，搬过去它就能识别。数据在 PS5 上直接复制，不经过本机，可以关闭页面。	Move game folders or images between ShadowMount+ scan paths on internal, M.2 or USB storage. Both locations come from ShadowMount+ settings. Data moves on the PS5, so you can close this page.	ゲームのフォルダーやイメージを内蔵、M.2、USB の ShadowMount+ 検索パス間で移動します。移動元と移動先は設定から取得します。PS5 内で処理するためページを閉じられます。
+开始前检查：原来的游戏在、目标没有同名的、目标空间够（游戏大小再留 1 GB）、主机上没有别的复制任务。	Checks the source exists, the destination name is unused, game size plus 1 GB is available and no other copy is running.	移動元の存在、移動先の同名ファイルの有無、ゲーム容量と追加の 1 GB の空き、ほかのコピーの有無を確認します。
+跨存储时先复制成 ShadowMount+ 不会识别的临时名字（文件夹 .migrate-	Across devices, temporary names hide copies from ShadowMount+ (folders .migrate-	別ストレージへのコピー中は ShadowMount+ に認識されない一時名を使います（フォルダー .migrate-
+名字	name	名前
+，镜像	, images	、イメージ
+.migrating），核对大小一致才改名放到位。	.migrating). Files are renamed after size verification.	.migrating）。サイズの一致を確認してから改名します。
+放到位后才删除原来的那份；失败或取消时删掉半成品，原来的不动，可以点「重试」。	Only then is the original deleted. Failure or cancellation leaves it intact and removes incomplete copies. Use Retry to continue.	配置後に元データを削除します。失敗・キャンセル時は未完成のコピーだけを削除し、元データを保持します。再試行できます。
+同一个存储里的两个扫描路径之间直接移动，不用复制。	Moves between paths on the same storage device do not require copying.	同一ストレージ内ではコピーせず直接移動します。
+勾选「重新注册」时，以游戏编号命名的文件夹会在新位置注册主屏幕图标（需要主机运行 tom-ps5-usbnet）。	Re-register restores home screen icons for title ID folders at the new location. Requires tom-ps5-usbnet.	再登録を選ぶとタイトル ID 名のフォルダーのホームアイコンを新しい場所で登録します。tom-ps5-usbnet が必要です。
+多个游戏按顺序一个一个迁移。PKG 安装的游戏请用主机的「设置 → 存储」移动。	Games migrate one at a time. For PKG games, use Settings → Storage on the console.	ゲームは順に移行します。PKG ゲームは本体の「設定 → ストレージ」で移動してください。
+从主机上删除游戏，同时清理它留下的主屏幕图标和金手指文件；内置存储、M.2 和 USB 硬盘上的游戏都可以卸载。	Remove games from internal, M.2 or USB storage along with their home screen icons and cheat files.	内蔵、M.2、USB のゲームとホームアイコン、チートファイルを削除します。
+游戏文件夹：如果主机 tom-ps5-usbnet 显示图标是从这个文件夹注册的，先移除图标（卸载挂载、删除 /user/appmeta 里的副本、清掉主机的应用记录），再删除整个文件夹。	If tom-ps5-usbnet confirms a folder owns the icon, the service unmounts it, removes the copy in /user/appmeta and clears the app record before deleting the folder.	tom-ps5-usbnet が対象フォルダーからの登録を確認した場合、マウント解除、/user/appmeta のコピー削除、アプリ記録の消去を行ってからフォルダーを削除します。
+同一个游戏编号的图标属于另一份游戏或 PKG 安装时不会动它，任务里会提醒。	Icons belonging to other copies or PKG installations with the same title ID are kept. The task reports this.	同じタイトル ID の別コピーや PKG 版のアイコンは保持し、タスクに表示します。
+PKG 安装的游戏由主机自带的卸载程序删除，和「设置 → 存储 → 删除」一样。	PKG games use the console uninstaller, just like Settings → Storage → Delete.	PKG ゲームは「設定 → ストレージ → 削除」と同じ本体の機能で削除します。
+金手指：删除 /data/etaHEN/cheats 下文件名含这个游戏编号的文件。	Remove files in /data/etaHEN/cheats whose names contain this title ID.	/data/etaHEN/cheats でファイル名にこのタイトル ID を含むものを削除します。
+存档默认保留。勾选后会删除这个游戏在主机所有用户下的存档文件夹（需要 tom-ps5-usbnet），无法恢复，需要的话先用「备份到 NAS」。	Saves are kept by default. Selecting deletion permanently removes this game’s saves for all local users and requires tom-ps5-usbnet. Back up to NAS first.	セーブデータは既定で保持されます。削除を選択すると本体の全ユーザーの対象データが完全に削除されます。tom-ps5-usbnet が必要です。先に NAS にバックアップしてください。
+移除图标失败（例如游戏正在运行）时什么都不删，退出游戏后重试。	If icon removal fails, nothing is deleted. Close the game and retry.	アイコンを削除できない場合は何も削除しません。ゲームを終了して再試行してください。
+把访问策略、活动标签、文件主机、已知主机、NAS 连接和插件仓库打包成一个文件，重装系统或换机器后从备份恢复。	Back up the access policy, activity labels, file hosts, known consoles, NAS connections and repository in one file for reinstalling or changing devices.	アクセスポリシー、アクティビティのラベル、ファイルホスト、既知の本体、NAS 接続、リポジトリをまとめて保存し、再インストールや機器変更後に復元します。
+NAS 账号在备份里仍是密文；不勾选「包含 NAS 密钥」时，换机恢复后需要重新填写 NAS 用户名和密码。	NAS credentials remain encrypted. Without NAS keys, re-enter usernames and passwords after restoring on a different device.	NAS 認証情報は暗号化されています。NAS 鍵を含めない場合、別の機器で復元後にユーザー名とパスワードを再入力します。
+勾选「包含 NAS 密钥」时整个备份用口令加密（.ps5bak），口令不保存，请自己记好。	Including NAS keys encrypts the entire .ps5bak archive with a passphrase. Keep it safe. It is not stored.	NAS 鍵を含めると .ps5bak 全体をパスフレーズで暗号化します。パスフレーズは保存されないため大切に保管してください。
+「包含插件文件」会把仓库里的 .elf / .bin 和历史版本一起打包，文件会大很多。	Including plugin files adds .elf and .bin files and previous versions, making the archive much larger.	プラグインファイルを含めると .elf、.bin と旧バージョンも保存するため容量が大きくなります。
+恢复时访问策略立即应用、当前策略成为「上一版」；插件仓库只补上当前没有的插件。	Restore applies the access policy and keeps the current one for rollback. Only missing plugins are added.	復元時にポリシーを適用し、現在の設定は直前の版として保持します。プラグインは不足分のみ追加します。
+不包含管理密码、登录会话、证书和活动历史。	Excludes the administrator password, sessions, certificates and activity history.	管理者パスワード、セッション、証明書、アクティビティ履歴は含みません。
+修改登录本管理页的密码，至少 10 个字符。修改后所有设备上的登录都会失效，需要用新密码重新登录。	Use at least 10 characters for the management password. Changing it signs out all devices. Sign in again with the new password.	管理パスワードは 10 文字以上で設定します。変更すると全端末でサインアウトされます。新しいパスワードで再度サインインしてください。
+本服务的端口、网段、数据目录和 systemd 服务名，排查问题或手动维护时使用。	View service ports, subnets, directories and OpenWrt startup services.	ポート、サブネット、ディレクトリ、OpenWrt の起動サービスを確認します。
+管理服务的运行记录：警告与错误、主机 / 插件 / 文件操作、更新过程等。页面定时刷新这类成功的读取请求不会记录。	The management log includes warnings, errors, console, plugin and file operations, and updates. Successful periodic page refreshes are omitted.	管理ログには警告やエラー、本体・プラグイン・ファイルの操作、更新処理を記録します。正常な定期更新の読み込みは除外します。
+按级别或关键字筛选；勾选「自动刷新」时每 5 秒追加新记录。	Filter by level or keyword. Auto refresh appends new entries every 5 seconds.	レベルやキーワードで絞り込めます。自動更新では 5 秒ごとに新しい記録を追加します。
+「导出日志」下载文本文件，包含诊断摘要、服务日志和本浏览器最近的错误提示，反馈问题时附上即可。	Export logs downloads a text file containing diagnostics, service logs and recent browser errors. Attach it when reporting problems.	「ログをエクスポート」で診断概要、サービスログ、最近のブラウザーエラーをテキストで保存できます。問題の報告に添付してください。
+解压工作单元的详细日志在服务器上用 journalctl -u ps5-extract-	Check the OpenWrt system log for extraction task	展開タスク
+查看。	details.	の詳細は OpenWrt のシステムログを確認してください。
+需要停用本服务时，先把 PS5 的网关和 DNS 改回路由器，再按步骤停止服务。停止后网关规则保持默认拒绝，不会意外放开 PS5 的外网访问。	Before stopping the service, point the PS5 gateway and DNS back to your router. Stopping removes plugin rules and ends access restrictions.	停止前に PS5 のゲートウェイと DNS を元のルーターに戻してください。停止するとプラグインのルールが削除され、アクセスを制限できなくなります。
+功能说明：	About this feature: 	機能の説明：

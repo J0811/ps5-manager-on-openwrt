@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ps5-manage-full
-PKG_VERSION:=0.3.2
+PKG_VERSION:=0.3.3
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT GPL-3.0 ISC
 PKG_MAINTAINER:=local
@@ -25,7 +25,7 @@ endef
 define Package/ps5-manage-full/description
   Full ps5-manage stack for OpenWrt:
   - LuCI pages, local API bridge and standalone web UI
-  - policy DNS on 5353 (DNAT for the PS5 only)
+  - optional policy DNS on 15353 (DNAT for the PS5 only)
   - nftables gateway policy (patched for nftables-nojson)
   - User's Guide host on 9443 (only for the configured console)
   - payload repository on 8080
@@ -51,13 +51,14 @@ Package/ps5-manage-full/postrm = $(Package/ps5-manage-full/postinst)
 
 define Build/Prepare
 	@[ -s ./src/UPSTREAM ] || { echo "Run ../prepare.sh to prepare the OpenWrt runtime first"; exit 1; }
-	@grep -qF "'network_mode': self.engine.firewall.mode" ./src/server/server.py || { echo "Run ../prepare.sh to refresh OpenWrt patches"; exit 1; }
+	@grep -qF 'openwrt_runtime.web_index(' ./src/server/server.py || { echo "Run ../prepare.sh to refresh OpenWrt patches"; exit 1; }
 	mkdir -p $(PKG_BUILD_DIR)/vendor
 	$(CP) ./src/server ./src/web ./src/titledb ./src/rulesets ./src/LICENSES $(PKG_BUILD_DIR)/
 	$(CP) ./src/vendor/dns $(PKG_BUILD_DIR)/vendor/
 	$(CP) ./src/UPSTREAM ./src/LICENSE.ps5-manage ./src/host.py $(PKG_BUILD_DIR)/
 	$(CP) ./luci $(PKG_BUILD_DIR)/
 	$(SED) 's|@PS5_VERSION@|$(PKG_VERSION)-r$(PKG_RELEASE)|g' $(PKG_BUILD_DIR)/luci/luasrc/view/ps5-manage/*.htm
+	python3 ./patches/localize.py $(PKG_BUILD_DIR)
 endef
 
 define Build/Compile
@@ -74,6 +75,7 @@ define Package/ps5-manage-full/install
 	$(INSTALL_DIR) $(1)/usr/lib/ps5-manage
 	$(CP) $(PKG_BUILD_DIR)/server $(1)/usr/lib/ps5-manage/
 	$(INSTALL_DATA) ./files/openwrt_runtime.py $(1)/usr/lib/ps5-manage/server/openwrt_runtime.py
+	$(INSTALL_DATA) ./files/openwrt_network.py $(1)/usr/lib/ps5-manage/server/openwrt_network.py
 	$(INSTALL_DATA) ./files/openwrt_catalog.py $(1)/usr/lib/ps5-manage/server/openwrt_catalog.py
 	$(INSTALL_DATA) ./files/ps5-manage-common.sh $(1)/usr/lib/ps5-manage/common.sh
 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/UPSTREAM $(1)/usr/lib/ps5-manage/UPSTREAM

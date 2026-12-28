@@ -1,6 +1,6 @@
 <%+header%>
 <h2 name="content">访问策略</h2>
-<div class="cbi-map-descr">在「网络与端口」启用网关控制后，策略仅对指定的 IPv4 地址生效。</div>
+<div class="cbi-map-descr">在「网络与端口」启用网关控制和 IPv4 白名单限制后，策略仅对指定的 IPv4 地址生效。域名放行还需开启策略 DNS。</div>
 
 <div id="policy-app">
 	<div class="cbi-section">
@@ -49,7 +49,7 @@
 		$('pol-save').textContent = mode === 'gateway' ? '保存并应用' : '保存策略';
 		$('pol-mode').textContent = mode === 'observe' ? '只读检查模式下仅可查看策略，不能保存或回滚。' :
 			mode === 'management' ? '仅管理模式下可预先保存或回滚策略，启用网关控制后才会生效。' :
-			mode === 'gateway' ? '网关控制模式下保存或回滚会立即更新本机策略。' :
+			mode === 'gateway' ? '网关控制模式下保存或回滚会更新本机策略。' :
 			'无法确认网络模式，暂时只能查看策略。请检查后端版本并重新读取。';
 	}
 
@@ -93,6 +93,10 @@
 	function fill(data) {
 		const c = data.config, s = data.status;
 		setMode(data.service && data.service.network_mode);
+		if (mode === 'gateway') {
+			if (data.service.gateway_filter === false) $('pol-mode').textContent = '当前未启用 IPv4 白名单限制，保存只会更新配置。';
+			else if (data.service.gateway_dns === false) $('pol-mode').textContent = '策略 DNS 已关闭，只有静态 IPv4 地址和网段能生效，域名白名单无法生效。';
+		}
 		$('pol-domains').value = c.domains.join('\n');
 		$('pol-networks').value = c.networks.join('\n');
 		$('pol-upstream').value = c.upstream_dns;

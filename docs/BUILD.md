@@ -10,9 +10,13 @@
 sh ./build-ipk.sh
 ```
 
-唯一产物是 `out/ps5-manage-full_0.3.2-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
+唯一产物是 `out/ps5-manage-full_0.3.3-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
 
 目标机器仍需从 OpenWrt 24.10 软件源安装相应架构的运行依赖。若装过独立的 LuCI 包，请先按[升级步骤](../README.md#从旧版升级)备份，再移除旧的 `luci-app-ps5-manage`，保留 `ps5-manage-full` 和配置。
+
+## 维护界面翻译
+
+构建时，`ps5-manage-full/patches/localize.py` 读取 `ps5-manage-full/i18n/*.tsv`，将 LuCI 和独立 Web 管理页的翻译打入 IPK。每行一条，按**简体中文原文、英文、日文**的顺序用制表符分隔。修改文案时同步更新对应词条，保留变量前后的空格和标点。重新运行 `./build-ipk.sh` 后，在两个界面分别检查语言切换和自动选择。
 
 ## LuCI 兼容性测试
 
@@ -22,11 +26,17 @@ sh ./build-ipk.sh
 lua5.1 tests/luci_bridge.lua legacy
 lua5.1 tests/luci_bridge.lua ucode
 lua5.1 tests/luci_network.lua
+lua5.1 tests/luci_cbi.lua
 python3 -B tests/benchmark_openwrt.py
 node tests/luci_diagnostics.js
 ```
 
-构建后可在源码根目录执行 `python3 -B tests/network_modes.py`，离线核对各模式生成的防火墙规则。
+构建后在源码根目录离线检查各模式的防火墙规则和插件配置恢复逻辑。
+
+```sh
+python3 -B tests/network_modes.py
+python3 -B tests/network_recovery.py
+```
 
 GitHub Actions 先检查语法并运行模拟测试，再在两个架构上分别构建单包、验证模式和校验 IPK。随后在 QEMU 中启动官方 OpenWrt 镜像。每个版本都分别测试 x86_64 和 ARM64。
 
@@ -36,11 +46,19 @@ GitHub Actions 先检查语法并运行模拟测试，再在两个架构上分�
 | 23.05.6 | 完整 IPK 测试 | 仅供观察 |
 | 25.12.7 | 仅检查启动和 APK 包管理器，不验证 IPK 兼容性 | 仅供观察 |
 
-完整测试通过 opkg 全新安装 IPK 和依赖，检查服务启动、LuCI 登录、API 读取、自检提交及无效 CSRF 令牌的拒绝，再卸载。升级测试检查配置保留、主服务停止时的独立诊断和重启后的恢复情况。最后依次切换到只读检查、网关控制和仅管理，验证策略 DNS 和防火墙规则随模式启停，再次卸载。
+完整测试覆盖 opkg 安装、依赖解析、服务启动、LuCI 登录、API、自检、CSRF 校验、停服诊断、重启和卸载。新装的策略 DNS 端口应为 `15353`，升级应保留用户修改过的 UCI 配置中的 `5353`。测试还会验证三种网络模式、仅过滤、仅重定向，以及 TCP 或 UDP 单独被占用时的配置恢复。
+
+网关测试在隔离的 QEMU 局域网启动另一台虚拟机，依次使用普通客户端和目标主机两个源地址，通过 UDP 和 TCP 查询路由器的 53 端口。普通客户端应由 dnsmasq 应答，目标主机应由策略 DNS 应答。测试会核对两条 DNAT 规则的计数。此项只验证测试网络中的 DNS 分流，实际 PS5 的默认网关和 IPv6 路径需要单独确认。
 
 仅当推送到 `beta` 且全部必测项通过时，工作流才会自动发布预发布版。观察项失败不阻止发布。
 
-升级测试直接安装 [v0.3.1-beta.6](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.1-beta.6) 中经过 SHA-256 校验的 `0.3.1-r2` 原始 IPK。全新安装和升级均使用本轮构建的同一候选包。发布前再次核对四组必测结果中的候选包哈希。
+升级测试直接安装 [v0.3.2-beta.7](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.2-beta.7) 中经过 SHA-256 校验的 `0.3.2-r1` 原始 IPK。全新安装和升级均使用本轮构建的同一候选包。发布前再次核对四组必测结果中的候选包哈希。
+
+## 网络配置恢复
+
+服务启动或重新加载时，procd 运行一次验证，核对后端状态及管理、仓库和手册服务的监听进程。通过后将 `/etc/config/ps5-manage` 保存到 `/etc/ps5-manage/.network/last-good`，配置变化时将上一份有效配置保留为同目录的 `previous`。
+
+网关错误持续 20 秒或服务约 75 秒仍未就绪时，验证程序会尝试恢复上次可用配置。若配置在验证期间发生变化或有未提交的修改，程序会避免覆盖。仅管理和只读检查不会自动切回网关控制。手动恢复及三个开关的用法见[网络模式](../README.md#选择网络模式)。恢复范围仅限本插件的 UCI 设置，故障期间的流量保护需另行配置。
 
 ## 性能基线测量
 
@@ -90,7 +108,7 @@ SDK_DIR=/path/to/openwrt-sdk
 cp -R ps5-manage-full "$SDK_DIR/package/"
 make -C "$SDK_DIR" defconfig
 make -C "$SDK_DIR" package/ps5-manage-full/compile V=s
-find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.2-r1_all.ipk'
+find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.3-r1_all.ipk'
 ```
 
 SDK 可能联网下载依赖。使用下方 Docker 入口时，代码会自动挂载。旧双包容器需要重新执行 `create` 和 `init` 更新挂载，同名 SDK 卷会保留。更换目标时请在创建容器前设置 `OPENWRT_SDK_IMAGE`。
@@ -133,7 +151,7 @@ SDK 镜像本身以 `linux/amd64` 运行，为目标交叉编译；
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.2-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.3-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

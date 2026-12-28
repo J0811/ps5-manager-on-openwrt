@@ -1,0 +1,447 @@
+网关连接 gateway flow	Gateway traffic	ゲートウェイ通信
+DNS 域名解析	DNS lookups	DNS 名前解決
+本机服务 local service	Local service	ローカルサービス
+已放行	Allowed	許可済み
+，并自动合并为	, automatically merged into	、自動統合後は
+，网段已合并为	, subnets merged into	、サブネットの統合後は
+已在白名单或被现有通配规则覆盖。	Already allowed by the list or an existing wildcard rule.	許可リストまたは既存のワイルドカードルールに含まれています。
+，白名单已更新。	. Allowlist updated.	。許可リストを更新しました。
+查看 PS5 网络设置	View PS5 network settings	PS5 のネットワーク設定を表示
+本机劫持	Local redirect	本機での転送
+已放行（现在）	Allowed now	現在は許可
+已移出白名单	Removed from allowlist	許可リストから削除済み
+域名解析	DNS lookup	名前解決
+内置域名	Built-in domain	組み込みドメイン
+非标准域名	Nonstandard domain	非標準ドメイン
+一键放行	Allow now	今すぐ許可
+显示	Showing	表示件数
+条活动	activity entries	件のアクティビティ
+网络活动读取失败，请刷新重试。	Could not load network activity. Refresh and try again.	ネットワークアクティビティを取得できません。更新して再試行してください。
+暂无网关连接、DNS 查询或本机服务事件。	No gateway traffic, DNS queries or local service events yet.	ゲートウェイ通信、DNS クエリ、ローカルサービスのイベントはまだありません。
+没有匹配的网络活动，请调整搜索或结果筛选。	No activity matches. Change the search or result filter.	該当する通信がありません。検索条件か結果の絞り込みを変更してください。
+条	entries	件
+来源：网关	Source · Gateway	送信元 · ゲートウェイ
+· 本机服务	· Local service	· ローカルサービス
+本机跟踪	Tracked locally	本機で追跡
+个连接	connections	接続
+更新于	Updated	更新日時
+取消全选	Deselect all	すべての選択を解除
+已选	Selected	選択済み
+已选择目标或正在进行操作，清除后才能刷新网络活动。	Clear the selection or wait for the operation to finish before refreshing network activity.	選択を解除するか、処理が終わってからネットワークアクティビティを更新してください。
+网络活动已刷新。	Network activity refreshed.	ネットワークアクティビティを更新しました。
+网络活动读取失败：	Could not load network activity —	ネットワークアクティビティを取得できません —
+网络活动读取失败。	Could not load network activity.	ネットワークアクティビティを取得できません。
+正在放行…	Allowing…	許可しています…
+服务未确认放行结果，请刷新后检查。	The service did not confirm the change. Refresh to check the allowlist.	サービスから許可の確認が届いていません。更新して許可リストを確認してください。
+项，并自动合并为	items, automatically merged into	件を許可し、自動統合後は
+项，白名单已更新。	items. Allowlist updated.	件を許可し、許可リストを更新しました。
+放行中…	Allowing…	許可中…
+放行失败。	Could not allow this destination.	許可できませんでした。
+正在应用	Applying	適用中
+未确认保存，请重试。	Save not confirmed. Try again.	保存を確認できません。再試行してください。
+已更新	Updated	更新済み
+项，写入第	items. Could not save item	件を更新しました。保存に失敗した項目は
+项（	(	件目（
+）时失败：	) —	）です —
+项命名。	names.	件の名前。
+这个时间范围内没有符合条件的记录。	No matching records in this time range.	この期間に一致する記録はありません。
+，还有更早的记录	. Earlier records are available	。さらに古い記録があります
+正在读取历史…	Loading history…	履歴を読み込んでいます…
+读取历史失败：	Could not load history —	履歴を読み込めません —
+：允许	· Allowed	· 許可
+，未放行	, blocked	、未許可
+次	times	回
+个客户端	clients	クライアント
+条记录，其中未放行	records, blocked	件の記録、未許可
+条；历史库共	· Total in history	件 · 履歴全体
+天还没有记录。	days · No records yet.	日間の記録はまだありません。
+暂无	None yet	まだありません
+读取统计失败：	Could not load statistics —	統計を読み込めません —
+登录已失效，请重新输入管理密码。	Session expired. Enter the admin password again.	セッションが切れました。管理パスワードを再入力してください。
+导出失败，请稍后重试。	Export failed. Try again later.	エクスポートに失敗しました。しばらくしてから再試行してください。
+已导出最早的 50 000 条；缩小时间范围可导出其余记录。	Exported the earliest 50,000 records. Narrow the date range to export the rest.	古い順に 50,000 件をエクスポートしました。残りは期間を絞ってエクスポートしてください。
+已导出 CSV。	CSV exported.	CSV をエクスポートしました。
+导出失败。	Export failed.	エクスポートに失敗しました。
+清空全部活动历史？实时列表不受影响，这个操作不能撤销。	Clear all activity history? The live list will stay intact. This cannot be undone.	活動履歴をすべて消去しますか？リアルタイムの一覧には影響しません。この操作は取り消せません。
+已清空	Cleared	消去済み
+条活动历史。	activity records.	件の活動履歴。
+请选择主机。	Select a console.	本体を選択してください。
+脚本错误	Script error	スクリプトエラー
+未处理的异常：	Unhandled exception —	未処理の例外 —
+正在读取 NAS 目录…	Loading NAS folders…	NAS のフォルダーを読み込んでいます…
+此目录下没有子文件夹；可直接点击「选择此目录」，或在上方输入新子目录名（备份时自动创建）。	No subfolders here. Choose “Select this folder” or enter a subfolder name above to create it during backup.	サブフォルダーはありません。「このフォルダーを選択」を押すか、上の欄に新しいサブフォルダー名を入力してください。バックアップ時に自動作成されます。
+当前路径：	Current path ·	現在のパス ·
+（可直接在上方输入框追加新的子目录名，备份时会自动创建）	(Append a subfolder name above to create it automatically during backup.)	（上の欄で末尾にサブフォルダー名を追加すると、バックアップ時に自動作成されます）
+尚未创建（备份时会自动创建）；下方显示 NAS 根目录。	This folder will be created during backup. The NAS root is shown below.	バックアップ時に自動作成されます。下には NAS のルートを表示しています。
+读取 NAS 目录失败。	Could not read NAS folders.	NAS のフォルダーを読み込めません。
+请先选择一个 NAS 连接。	Select a NAS connection first.	先に NAS 接続を選択してください。
+（只读，仅可浏览）	(Read-only, browsing only)	（読み取り専用、閲覧のみ）
+（检测中）	(Checking)	（確認中）
+目录镜像	Folder mirror	フォルダーミラー
+ZIP 快照	ZIP snapshot	ZIP スナップショット
+上次备份：	Last backup ·	前回のバックアップ ·
+个文件 →	files →	ファイル →
+尚未添加 NAS 连接：请先到「文件管理 → NAS 存储」添加；保存后会自动检测写入权限。	No NAS connections yet. Add one under “Files → NAS storage”. Write access is checked automatically when you save.	NAS 接続がありません。「ファイル管理 → NAS ストレージ」で追加してください。保存時に書き込み権限を自動確認します。
+尚未向 NAS 备份过金手指。	No cheats backed up to NAS yet.	NAS にチートのバックアップがありません。
+请先到「PS5 主机」发现或添加主机	Find or add a console under “PS5 consoles” first	「PS5 本体」で本体を検索または追加してください
+· 共	· Total	· 合計
+个游戏 ·	games ·	タイトル ·
+个金手指文件（	cheat files (	件のチートファイル（
+尚未选择 PS5 主机；选择主机后即可管理 /data/etaHEN/cheats，或直接浏览社区库 / NAS 备份。	No PS5 selected. Choose one to manage /data/etaHEN/cheats, or browse the community library and NAS backups now.	PS5 が未選択です。本体を選ぶと /data/etaHEN/cheats を管理できます。コミュニティライブラリーと NAS バックアップは今すぐ閲覧できます。
+请先在上方选择并连接一台 PS5 主机。	Select a PS5 above and connect first.	上で PS5 を選んで接続してください。
+主机 /data/etaHEN/cheats 中还没有金手指文件；可上传、从「在线社区库」一键安装，或从 NAS 恢复。	No cheat files in /data/etaHEN/cheats on the console. Upload files, install from the online community library or restore from NAS.	本体の /data/etaHEN/cheats にチートファイルがありません。アップロード、オンラインコミュニティライブラリーからのインストール、NAS からの復元ができます。
+没有匹配当前筛选条件的金手指。	No cheats match the current filters.	現在の条件に一致するチートはありません。
+其他金手指	Other cheats	その他のチート
+删除全部	Delete all	すべて削除
+）的全部	) · all	）の全
+个金手指文件	cheat files	件のチートファイル
+查看词条	View entries	項目を表示
+刷新中…	Refreshing…	更新中…
+读取主机金手指失败。	Could not load cheats from the console.	本体からチートを取得できません。
+正在读取金手指词条…	Loading cheat entries…	チート項目を読み込んでいます…
+作者：	Author ·	作者 ·
+此 .mc4 文件为加密二进制格式，无法在浏览器直接预览词条，可正常由 PS5 etaHEN 加载使用。	This .mc4 file is an encrypted binary. The browser cannot preview its entries. You can still load it in etaHEN on PS5.	この .mc4 ファイルは暗号化されたバイナリ形式です。ブラウザーでは項目をプレビューできませんが、PS5 の etaHEN で読み込めます。
+未解析到可显示的词条（文件格式可能不标准）。	No entries to display. The file may use a nonstandard format.	表示できる項目がありません。ファイル形式が標準と異なる可能性があります。
+未命名词条	Untitled entry	無題の項目
+处补丁	patches	か所のパッチ
+读取失败。	Could not load data.	読み込めませんでした。
+确认从主机删除	Delete from this console ·	本体から削除する項目
+？删除后无法撤销（如有 NAS 备份可随时恢复）。	? This cannot be undone. You can restore a NAS backup if available.	？この操作は取り消せません。NAS にバックアップがあれば復元できます。
+删除中…	Deleting…	削除中…
+个金手指文件。	cheat files.	件のチートファイル。
+删除失败。	Deletion failed.	削除に失敗しました。
+请先连接一台 PS5 主机再上传金手指。	Connect to a PS5 before uploading cheats.	チートをアップロードする前に PS5 に接続してください。
+上传中…	Uploading…	アップロード中…
+已写入	Wrote	PS5 に書き込んだのは
+个金手指文件到 PS5；请在 etaHEN 中重新加载。	cheat files to the PS5. Reload them in etaHEN.	件のチートファイルです。etaHEN で再読み込みしてください。
+上传金手指失败。	Cheat upload failed.	チートのアップロードに失敗しました。
+在线索引共	Online index total	オンライン索引の総数
+匹配	Matches	一致
+（仅显示前	(showing the first	（先頭
+条，请输入更精确关键字）	entries only. Refine your search.)	件のみ表示。キーワードを絞り込んでください）
+部分仓库拉取失败：	Could not fetch some repositories —	一部のリポジトリを取得できません —
+没有找到匹配的社区金手指。	No matching community cheats.	一致するコミュニティチートはありません。
+已安装 · 覆盖	Installed · Overwrite	インストール済み · 上書き
+安装到 PS5	Install on PS5	PS5 にインストール
+搜索中…	Searching…	検索中…
+正在从 GitHub 社区仓库更新索引…	Updating the index from GitHub community repositories…	GitHub のコミュニティリポジトリから索引を更新しています…
+正在搜索社区金手指…	Searching community cheats…	コミュニティチートを検索しています…
+搜索社区金手指失败。	Could not search community cheats.	コミュニティチートを検索できません。
+搜索失败。	Search failed.	検索に失敗しました。
+请先连接一台 PS5 主机。	Connect to a PS5 first.	先に PS5 に接続してください。
+安装中…	Installing…	インストール中…
+已安装	Installed	インストール済み
+）到 PS5；请在 etaHEN 重新加载。	) on the PS5. Reload in etaHEN.	）を PS5 にインストールしました。etaHEN で再読み込みしてください。
+安装金手指失败。	Cheat installation failed.	チートのインストールに失敗しました。
+金手指 NAS 备份路径已保存。	NAS backup path for cheats saved.	チートの NAS バックアップ先を保存しました。
+保存配置失败。	Could not save settings.	設定を保存できません。
+请先在上方选择一个可写的 NAS 连接（只读连接无法备份，可在连接里点「测试连接」重新检测）。	Select a writable NAS connection above. Backups require write access. Use “Test connection” to check again.	上で書き込み可能な NAS 接続を選択してください。読み取り専用ではバックアップできません。「接続テスト」で再確認できます。
+备份中…	Backing up…	バックアップ中…
+已备份	Backed up	バックアップ済み
+）到	) to	）の保存先
+备份金手指到 NAS 失败。	Could not back up cheats to NAS.	NAS にチートをバックアップできません。
+· 路径	· Path	· パス
+请先在上方选择 NAS 连接与备份路径。	Select a NAS connection and backup path above.	上で NAS 接続とバックアップ先を選択してください。
+在	In	場所 ·
+下发现	found a	で検出した
+镜像目录，可一键恢复全部文件到 PS5。	mirror folder. Restore all files to the PS5 in one step.	のミラーフォルダーから、全ファイルを PS5 に一括復元できます。
+当前路径没有 ZIP 快照，但上方存在目录镜像备份可直接恢复。	No ZIP snapshots at this path. You can restore the folder mirror shown above.	このパスに ZIP スナップショットはありません。上のフォルダーミラーから復元できます。
+所选 NAS 路径下还没有金手指备份。	No cheat backups at the selected NAS path.	選択した NAS パスにチートのバックアップはありません。
+全部金手指	All cheats	すべてのチート
+恢复到 PS5	Restore to PS5	PS5 に復元
+读取 NAS 金手指备份失败。	Could not load cheat backups from NAS.	NAS のチートバックアップを読み込めません。
+请先连接一台 PS5 主机再恢复金手指。	Connect to a PS5 before restoring cheats.	チートを復元する前に PS5 に接続してください。
+恢复中…	Restoring…	復元中…
+已从 NAS 恢复	Restored from NAS ·	NAS から復元したのは
+个金手指文件到 PS5；请在 etaHEN 重新加载。	cheat files to the PS5. Reload them in etaHEN.	件のチートファイルです。PS5 の etaHEN で再読み込みしてください。
+从 NAS 恢复金手指失败。	Could not restore cheats from NAS.	NAS からチートを復元できません。
+连接中…	Connecting…	接続中…
+已连接主机	Connected to console	接続した本体
+连接主机失败。	Could not connect to the console.	本体に接続できません。
+等待更新	Waiting for update	更新待ち
+正在下载更新	Downloading update	更新をダウンロード中
+正在验证更新	Verifying update	更新を検証中
+正在备份	Backing up	バックアップ中
+正在安装	Installing	インストール中
+正在重启服务	Restarting service	サービスを再起動中
+正在确认服务状态	Checking service status	サービスの状態を確認中
+更新完成	Update complete	更新完了
+更新未完成，已回滚到原版本	Update incomplete. Previous version restored	更新が完了しなかったため、以前のバージョンに戻しました
+更新失败	Update failed	更新に失敗
+正在下载上游版本	Downloading upstream release	上流のリリースをダウンロード中
+正在备份旧版宿主	Backing up the previous guide host	旧版のガイドホストをバックアップ中
+正在替换宿主	Replacing the guide host	ガイドホストを置き換え中
+正在重启用户手册服务	Restarting the user guide service	ユーザーズガイドのサービスを再起動中
+密码已更新，其它设备上的登录已失效	Password updated. Other devices have been signed out.	パスワードを更新し、ほかの端末をログアウトしました
+域名、IPv4 / CIDR 白名单与上游 DNS	Domain and IPv4/CIDR allowlists and upstream DNS	ドメインと IPv4/CIDR の許可リスト、上流 DNS
+网关连接、DNS 查询与本机服务事件	Gateway traffic, DNS queries and local service events	ゲートウェイ通信、DNS クエリ、ローカルサービスのイベント
+发现局域网主机，安装并运行插件载荷	Find consoles on the LAN, install and run plugin payloads	LAN 上で本体を検索し、プラグインのペイロードをインストールして実行
+ShadowMount+ 扫描路径里的游戏、大小与封面	Games, sizes and covers in ShadowMount+ scan paths	ShadowMount+ のスキャン先にあるゲーム、サイズ、カバー
+etaHEN 金手指浏览、社区库一键安装与 NAS 备份恢复	Browse etaHEN cheats, install from the community library and back up or restore via NAS	etaHEN チートの閲覧、コミュニティライブラリーからのインストール、NAS へのバックアップと復元
+PS5 / PS4 存档查看、跨用户复制、NAS 版本备份与安全恢复	Browse PS5 and PS4 saves, copy between users, keep versioned NAS backups and restore safely	PS5・PS4 のセーブデータ閲覧、ユーザー間コピー、NAS での世代別バックアップと安全な復元
+维护 PS5 插件载荷（.elf / .bin）	Manage PS5 plugin payloads (.elf / .bin)	PS5 プラグインのペイロード（.elf / .bin）を管理
+管理密码、服务信息与停用说明	Admin password, service details and instructions for disabling the service	管理パスワード、サービス情報、無効にする手順
+天	days	日
+分	min	分
+不限	Unlimited	無制限
+登录验证信息缺失，请重新登录。	Sign-in details missing. Sign in again.	認証情報がありません。再度ログインしてください。
+验证失败，请刷新状态后重试。	Verification failed. Refresh the status and try again.	確認に失敗しました。状態を更新して再試行してください。
+操作失败，请稍后重试。	Operation failed. Try again later.	操作に失敗しました。しばらくしてから再試行してください。
+服务返回了无效数据，请稍后重试。	The service returned invalid data. Try again later.	サービスが無効なデータを返しました。しばらくしてから再試行してください。
+连接超时，请检查管理服务后重试。	Connection timed out. Check the management service and try again.	接続がタイムアウトしました。管理サービスを確認して再試行してください。
+无法连接管理服务，请检查网络后重试。	Cannot reach the management service. Check the network and try again.	管理サービスに接続できません。ネットワークを確認して再試行してください。
+上传超时，请检查管理服务后重试。	Upload timed out. Check the management service and try again.	アップロードがタイムアウトしました。管理サービスを確認して再試行してください。
+上传失败，请检查文件名与文件内容。	Upload failed. Check the file name and contents.	アップロードに失敗しました。ファイル名と内容を確認してください。
+仓库中已存在同名文件，请改名或先删除原文件。	A file with this name already exists in the repository. Rename it or delete the original first.	リポジトリに同名のファイルがあります。名前を変えるか、元のファイルを先に削除してください。
+文件超过	File exceeds the	ファイルサイズが
+限制。	limit.	の上限を超えています。
+上传失败，请稍后重试。	Upload failed. Try again later.	アップロードに失敗しました。しばらくしてから再試行してください。
+关闭提示	Dismiss	通知を閉じる
+系统存储	System storage	システムストレージ
+USB 存储	USB storage	USB ストレージ
+USB 扩展存储	USB extended storage	USB 拡張ストレージ
+扩展存储	Extended storage	拡張ストレージ
+M.2 存储	M.2 storage	M.2 ストレージ
+内置存储	Internal storage	内蔵ストレージ
+等待	Waiting	待機中
+复制中	Copying	コピー中
+移动中	Moving	移動中
+PKG 安装	PKG installation	PKG インストール
+未命名任务	Untitled task	無題のタスク
+文件列表已刷新。	File list refreshed.	ファイル一覧を更新しました。
+文件服务读取失败：	Could not read file service data —	ファイルサービスの情報を取得できません —
+文件夹读取失败：	Could not read folder —	フォルダーを読み込めません —
+· 通过 FTP（zftpd）	· Via FTP (zftpd)	· FTP（zftpd）経由
+· 通过 tom-ps5-usbnet	· Via tom-ps5-usbnet	· tom-ps5-usbnet 経由
+无法连接	Cannot connect to	接続できない本体
+文件服务	file service	ファイルサービス
+· 仍可浏览 NAS	· NAS browsing available	· NAS は引き続き閲覧可能
+选择要浏览的 PS5 主机，或直接使用 NAS 存储。	Select a PS5 to browse or use NAS storage directly.	閲覧する PS5 を選ぶか、NAS ストレージを直接ご利用ください。
+，请确认主机已开机，并运行 zftpd（FTP）或 tom-ps5-usbnet。	. Check that the console is on and running zftpd (FTP) or tom-ps5-usbnet.	。本体の電源が入り、zftpd（FTP）または tom-ps5-usbnet が動作していることを確認してください。
+未发现可浏览的主机	No consoles available to browse	閲覧できる本体が見つかりません
+PS5 存储（未连接）	PS5 storage (disconnected)	PS5 ストレージ（未接続）
+没有可用的存储位置。	No storage locations available.	利用できる保存先がありません。
+容量未知（PS5 上未运行 tom-ps5-usbnet 或 web-file-mgr）	Capacity unknown (tom-ps5-usbnet or web-file-mgr is not running on the PS5)	容量不明（PS5 で tom-ps5-usbnet または web-file-mgr が動作していません）
+可用	Available	空き
+当前文件夹	Current folder	現在のフォルダー
+打开文件夹	Open folder	フォルダーを開く
+更多操作：	More actions for	その他の操作
+这个文件夹是空的。拖入文件即可上传。	This folder is empty. Drop files here to upload.	空のフォルダーです。ファイルをドロップしてアップロードできます。
+没有匹配「	No items match “	「
+」的项目。	”.	」に一致する項目はありません。
+筛选	Filter	絞り込み
+个文件夹 ·	folders ·	フォルダー ·
+合计	Total	合計
+拖入文件即可上传	Drop files to upload	ファイルをドロップしてアップロード
+（tar 归档）	(tar archive)	（tar アーカイブ）
+到…	to…	先…
+把	Select	対象
+没有可切换的主机；请先在「PS5 主机」页面扫描。	No other consoles available. Scan under “PS5 consoles” first.	切り替え先の本体がありません。先に「PS5 本体」でスキャンしてください。
+；NAS 上的路径会随之更新。	. The NAS path will also be updated.	。NAS 上のパスも更新されます。
+；文件路径会随之更新。	. The file path will also be updated.	。ファイルパスも更新されます。
+在 NAS「	On NAS “	NAS「
+」的	” in	」の
+中创建文件夹。	create a folder.	にフォルダーを作成します。
+名称不能包含斜杠或控制字符，且不能是 . 或 ..。	Names cannot contain slashes or control characters, or consist of . or ..	名前にはスラッシュや制御文字を使えません。. と .. も指定できません。
+请输入名称。	Enter a name.	名前を入力してください。
+不能使用 . 或 .. 作为名称。	Names cannot be . or ..	名前に . または .. は使えません。
+名称不能包含斜杠或控制字符。	Names cannot contain slashes or control characters.	名前にはスラッシュや制御文字を使えません。
+名称过长。	Name too long.	名前が長すぎます。
+保存中…	Saving…	保存中…
+请先选择 NAS 连接。	Select a NAS connection first.	先に NAS 接続を選択してください。
+已在 NAS 创建文件夹	Created NAS folder	NAS に作成したフォルダー
+已重命名为	Renamed to	変更後の名前
+已创建文件夹	Created folder	作成したフォルダー
+将从 NAS 删除	Delete from NAS ·	NAS から削除する項目
+NAS 文件夹中的所有内容会被一并删除。	All contents of the NAS folder will also be deleted.	NAS フォルダー内のすべての項目も削除されます。
+文件夹中的所有内容会被一并删除。	All contents of the folder will also be deleted.	フォルダー内のすべての項目も削除されます。
+选择目标文件夹。目标不能是当前文件夹；跨硬盘	Choose a different destination folder. A cross-drive	現在とは別の保存先フォルダーを選択してください。ドライブ間の
+可能较慢。	may take longer.	には時間がかかる場合があります。
+移动到这里	Move here	ここに移動
+确认移动到所选文件夹	Confirm move to selected folder	選択したフォルダーへの移動を確定
+确认复制到所选文件夹	Confirm copy to selected folder	選択したフォルダーへのコピーを確定
+目标存储	Destination storage	保存先ストレージ
+；解压后约	· Estimated extracted size	· 展開後の推定サイズ
+；压缩包共	· Total archive size	· 圧縮ファイル合計
+（解压后可能更大）	(may be larger after extraction)	（展開後はさらに大きくなる場合があります）
+；选中的文件约	· Selected files, about	· 選択ファイルの合計は約
+（另含文件夹，传输时再统计）	(folders also included, counted during transfer)	（フォルダーは転送時に別途集計）
+，空间不足，传输会失败。	. Not enough space. Transfer will fail.	。空き容量が不足しているため、転送は失敗します。
+选择存储位置	Select storage	ストレージを選択
+这里没有子文件夹。	No subfolders here.	サブフォルダーはありません。
+进入文件夹	Enter folder	フォルダーに移動
+请选择目标文件夹。	Select a destination folder.	保存先フォルダーを選択してください。
+目标就是当前文件夹，请选择其他位置。	This is the current folder. Select a different location.	現在のフォルダーです。別の場所を選択してください。
+处理中…	Processing…	処理中…
+服务未确认复制或移动任务，请刷新后检查。	The service did not confirm the copy or move. Refresh to check.	コピーまたは移動の開始を確認できません。更新して確認してください。
+已开始移动	Started moving	移動を開始
+已开始复制	Started copying	コピーを開始
+主机在同一硬盘内瞬间完成。	Completed instantly on the same drive on the console.	本体の同じドライブ内ですぐに完了しました。
+已请求取消当前任务。	Cancellation requested for the current task.	現在のタスクのキャンセルをリクエストしました。
+传输中	Transferring	転送中
+正在落盘	Writing to disk	ディスクに書き込み中
+正在统计文件	Counting files	ファイルを集計中
+完成（有提醒）	Completed with warnings	完了（警告あり）
+已中断	Interrupted	中断
+等待确认	Awaiting confirmation	確認待ち
+游戏迁移	Game migration	ゲームの移行
+游戏卸载	Game removal	ゲームのアンインストール
+重试任务：已在 PS5 上的同名文件会跳过	Retry task and skip files with matching names on the PS5	PS5 にある同名ファイルをスキップして再試行
+移动任务	Move task	移動タスク
+复制任务	Copy task	コピータスク
+在 PS5 上执行	Run on PS5	PS5 で実行
+本机浏览器 → NAS	This browser → NAS	このブラウザー → NAS
+本机浏览器 →	This browser →	このブラウザー →
+检查	Check	チェック
+校验	Verify	検証
+放到位	Move into place	所定の場所に移動
+注册图标	Register icon	アイコンを登録
+已迁移到	Migrated to	移行先
+保留了原文件夹	Original folder kept	元のフォルダーを保持しました
+原文件夹没有改动，失败时已删掉半成品	Original folder unchanged. Partial files removed after failure.	元のフォルダーはそのままです。失敗時に未完了のファイルを削除しました
+重新排队迁移，开始前会清掉上次留下的半成品	Queue migration again and clear partial files before starting	移行を再度キューに追加し、開始前に前回の未完了ファイルを削除
+移除图标	Remove icon	アイコンを削除
+删除文件	Delete files	ファイルを削除
+已移除主屏幕图标	Home screen icon removed	ホーム画面のアイコンを削除しました
+已删除游戏文件夹	Game folder deleted	ゲームフォルダーを削除しました
+重新排队，PS5 上已有的同名文件会跳过	Queue again and skip files with matching names on the PS5	PS5 にある同名ファイルをスキップして再度キューに追加
+统计中	Counting	集計中
+已传	Transferred	転送済み
+剩余	Remaining	残り
+速度	Speed	速度
+平均	Average	平均
+用时	Elapsed	経過時間
+预计剩余	Time left	推定残り時間
+自动重试	Auto-retry	自動再試行
+续传	Resume transfer	転送を再開
+当前	Current	現在
+个进行中 ·	running ·	件実行中 ·
+个排队 ·	queued ·	件待機中 ·
+个任务排队中	tasks queued	件のタスクが待機中
+个任务进行中 ·	tasks running ·	件のタスクを実行中 ·
+· 约	· About	· 約
+· 剩余	· Left	· 残り
+个任务失败	tasks failed	件のタスクが失敗
+传输已完成	Transfer complete	転送完了
+项，点开查看	items. Open for details	件。開いて詳細を確認
+个排队中	queued	件待機中
+项已结束	finished	件終了
+暂无传输任务。开始上传或从 NAS 传到 PS5 后会显示在这里。	No transfers yet. Uploads and transfers from NAS to PS5 will appear here.	転送タスクはありません。アップロードや NAS から PS5 への転送を開始すると、ここに表示されます。
+还有	Also	ほかに
+请先选择目标文件夹。	Select a destination folder first.	先に保存先フォルダーを選択してください。
+已有上传任务正在进行，请稍后再试。	An upload is already running. Try again later.	アップロードが進行中です。しばらくしてから再試行してください。
+没有可上传的文件。	No files available to upload.	アップロードできるファイルがありません。
+同名文件已存在	A file with this name already exists	同名のファイルがすでにあります
+上传失败（HTTP	Upload failed (HTTP	アップロード失敗（HTTP
+连接中断，无法上传。	Connection lost. Cannot upload.	接続が切れたため、アップロードできません。
+上传失败	Upload failed	アップロード失敗
+上传结束：	Upload finished ·	アップロード完了 ·
+个成功，	succeeded,	件成功、
+个失败。	failed.	件失敗。
+个文件。	files.	ファイル。
+只能拖入文件；文件夹请先打包为压缩包。	Drop files only. Compress folders into archives first.	ドロップできるのはファイルだけです。フォルダーは先に圧縮してください。
+PKG 安装包	PKG installer	PKG インストールパッケージ
+RAR 压缩包	RAR archive	RAR アーカイブ
+个分卷）	parts)	分割ファイル）
+游戏文件夹	Game folder	ゲームフォルダー
+计算中…	Calculating…	計算中…
+在文件管理里打开 NAS 所在文件夹	Open the containing NAS folder in Files	ファイル管理で NAS の保存先フォルダーを開く
+PKG 安装 · 由主机管理	PKG installation · Managed by console	PKG インストール · 本体で管理
+卸载：	Uninstall	アンインストール
+· 已注册图标	· Icon registered	· アイコン登録済み
+在文件管理里打开所在文件夹	Open the containing folder in Files	ファイル管理で保存先フォルダーを開く
+迁移	Migrate	移行
+迁移到其它扫描路径	Migrate to another scan path	別のスキャン先に移行
+重新注册主屏幕图标	Register home screen icon again	ホーム画面のアイコンを再登録
+还没有 NAS 连接	No NAS connections yet	NAS 接続がありません
+没有符合条件的游戏。	No matching games.	条件に一致するゲームがありません。
+这个 NAS 路径里没有找到游戏。	No games found at this NAS path.	この NAS パスにゲームが見つかりません。
+还没有 NAS 连接，请先到「文件管理 → NAS 存储」添加。	No NAS connections yet. Add one under “Files → NAS storage”.	NAS 接続がありません。「ファイル管理 → NAS ストレージ」で接続を追加してください。
+ShadowMount+ 的扫描路径里没有找到游戏。	No games found in the ShadowMount+ scan paths.	ShadowMount+ のスキャン先にゲームが見つかりません。
+· 已知大小	· Known sizes for	· サイズ確認済み
+个，共	games, totaling	件、合計
+个 PKG 安装	PKG installations	件の PKG インストール
+NAS 上的游戏库。	Game library on NAS.	NAS 上のゲームライブラリーです。
+PKG 安装的游戏来自主机 tom-ps5-usbnet 读取的应用列表；系统应用不显示。	Games installed via PKG come from the console app list read by tom-ps5-usbnet. System apps are hidden.	PKG でインストールしたゲームは、tom-ps5-usbnet が本体から取得したアプリ一覧に基づきます。システムアプリは表示しません。
+通过 PKG 安装的游戏由主机 tom-ps5-usbnet 列出	The console lists games installed via PKG using tom-ps5-usbnet	PKG でインストールしたゲームは、本体の tom-ps5-usbnet で取得します
+（现在不可用：	(currently unavailable —	（現在利用できません —
+；不可用时这里只显示扫描路径里的游戏。	. When unavailable, only games in the scan paths appear here.	。利用できない場合、スキャン先のゲームだけを表示します。
+部分路径读取失败：	Could not read some paths —	一部のパスを読み込めません —
+个游戏文件夹	game folders	ゲームフォルダー
+个镜像	disc images	イメージ
+个 PKG	PKG files	件の PKG
+个压缩包	archives	件の圧縮ファイル
+0 个游戏	0 games	ゲーム 0 件
+（不存在）	(missing)	（存在しません）
+扫描 NAS「	Scan NAS “	NAS「
+（最多向下	(up to	（最大
+层）：支持游戏文件夹、PKG、RAR 压缩包和镜像文件。	levels deep) for game folders, PKG files, RAR archives and disc images.	階層）でゲームフォルダー、PKG、RAR 圧縮ファイル、イメージファイルを検索します。
+按 ShadowMount+ 配置（	Use the ShadowMount+ configuration (	ShadowMount+ 設定（
+）扫描	) to scan	）に従ってスキャン
+没找到 ShadowMount+ 配置，按它的默认路径和 [ps5] game_dirs 扫描	No ShadowMount+ configuration found. Scanning its default paths and [ps5] game_dirs	ShadowMount+ 設定が見つかりません。既定のパスと [ps5] game_dirs をスキャン
+ShadowMount+ 配置里没有扫描路径，按它的默认路径扫描	No scan paths in the ShadowMount+ configuration. Scanning its default paths	ShadowMount+ の設定にスキャン先がないため、既定のパスをスキャン
+不在 /data、/mnt/ext*、/mnt/usb* 上，读不到	is outside /data, /mnt/ext* and /mnt/usb* and cannot be read	は /data、/mnt/ext*、/mnt/usb* の範囲外で読み込めません
+，深度	, depth	、深さ
+（主机上没有这些路径的存储）	(no storage on the console for these paths)	（本体にこれらのパスに対応するストレージがありません）
+游戏库读取失败：	Could not load the game library —	ゲームライブラリーを読み込めません —
+NAS 游戏库读取失败：	Could not load the NAS game library —	NAS ゲームライブラリーを読み込めません —
+已在主屏幕注册	Registered on the home screen	ホーム画面に登録済み
+M.2 / 扩展存储	M.2 / Extended storage	M.2 / 拡張ストレージ
+USB 外接硬盘	External USB drive	USB 外付けドライブ
+游戏库读取失败，请先在游戏库页面重新扫描。	Could not load the game library. Scan again on the game library page.	ゲームライブラリーを読み込めません。ゲームライブラリー画面で再スキャンしてください。
+ShadowMount+ 只配置了一个能访问的扫描路径。在它的配置里加上 M.2 或 USB 硬盘上的路径后再迁移。	Only one ShadowMount+ scan path is accessible. Add a path on an M.2 or USB drive before migrating.	ShadowMount+ で利用できるスキャン先が 1 つしかありません。移行前に M.2 または USB ドライブのパスを追加してください。
+，尚未创建	, not yet created	、未作成
+这个扫描路径里没有游戏。	No games in this scan path.	このスキャン先にゲームはありません。
+已知大小	Known size	確認済みサイズ
+（另有	(plus	（ほかに
+个未计算）	not counted)	件は未集計）
+目标剩余	Free at destination	保存先の空き容量
+。在同一个存储里移动，不用复制，几乎立刻完成。	. Moving within the same storage takes almost no time because no copying is needed.	。同じストレージ内ではコピーが不要なため、ほぼ即座に移動できます。
+。空间可能不够，每个游戏开始前都会再检查一次（另留 1 GB）。	. Space may be insufficient. Free space will be checked again before each game, with 1 GB reserved.	。空き容量が足りない可能性があります。各ゲームの開始前に予備の 1 GB を含めて再確認します。
+。不删除原来的那份时两边各有一份，ShadowMount+ 可能同时识别到两个。	. Keeping the original leaves both copies in place. ShadowMount+ may detect both.	。元のゲームを残すと両方にコピーが存在し、ShadowMount+ が重複して検出する場合があります。
+请至少选择一个游戏。	Select at least one game.	ゲームを 1 つ以上選択してください。
+提交中…	Submitting…	送信中…
+已加入传输任务：迁移	Queued migration for	移行をキューに追加
+个游戏，按顺序执行。	games. They will run in order.	タイトルを順番に処理します。
+镜像 ·	Disc image ·	イメージ ·
+已注册图标	Icon registered	アイコン登録済み
+正在读取主机上已安装的游戏…	Loading games installed on the console…	本体にインストールされたゲームを読み込んでいます…
+主机 tom-ps5-usbnet 不可用（	The console service tom-ps5-usbnet is unavailable (	本体の tom-ps5-usbnet を利用できません（
+未知原因	Unknown reason	理由不明
+）：只会删除游戏文件和金手指，主屏幕图标和存档需要它才能处理。	). Only game files and cheats will be deleted. Home screen icons and saves require this service.	）。ゲームファイルとチートのみを削除します。ホーム画面のアイコンやセーブデータの処理にはこのサービスが必要です。
+个游戏文件夹或镜像会被删除，无法恢复	game folders or disc images will be permanently deleted	件のゲームフォルダーまたはイメージを削除します。復元はできません
+个 PKG 安装由主机卸载	PKG installations will be removed by the console	件の PKG インストールを本体側でアンインストールします
+这些游戏在主机上所有用户的存档都会被删除	Saves for these games will be deleted for every user on the console	本体のすべてのユーザーから、これらのゲームのセーブデータを削除します
+还有另一份没选，它们共用存档和金手指	Another copy is unselected. Both copies share saves and cheats.	未選択のコピーがあります。セーブデータとチートは両方で共有されます
+请选择要卸载的游戏。	Select games to uninstall.	アンインストールするゲームを選択してください。
+已加入传输任务：卸载	Queued removal of	アンインストールをキューに追加
+个游戏。	games.	タイトル。
+请先到「文件管理 → NAS 存储」添加连接。	Add a connection under “Files → NAS storage” first.	先に「ファイル管理 → NAS ストレージ」で接続を追加してください。
+选择 NAS 游戏库目录	Select NAS game library folder	NAS ゲームライブラリーのフォルダーを選択
+选择要扫描游戏的 NAS 文件夹。	Select a NAS folder to scan for games.	ゲームをスキャンする NAS フォルダーを選択してください。
+游戏可以是以游戏编号命名的文件夹、含 sce_sys + eboot.bin 的文件夹、.pkg / .fpkg、RAR 压缩包或镜像文件。	Supported formats include folders named by title ID, folders with sce_sys and eboot.bin, .pkg / .fpkg files, RAR archives and disc images.	タイトル ID を名前にしたフォルダー、sce_sys と eboot.bin を含むフォルダー、.pkg / .fpkg、RAR 圧縮ファイル、イメージファイルに対応しています。
+还没有 NAS。添加后可在 PS5 未连接时管理 NAS 文件，或把文件传到 PS5。	No NAS yet. Add one to manage files without a PS5 connection or transfer files to PS5.	NAS がありません。追加すると、PS5 未接続でも NAS のファイルを管理でき、PS5 にファイルを転送することもできます。
+打开 NAS	Open NAS	NAS を開く
+检测中	Checking	確認中
+账号无法解密，请编辑后重新填写	Cannot decrypt the credentials. Edit the connection and enter them again.	認証情報を復号できません。接続を編集して再入力してください
+正在读取 NAS…	Loading NAS…	NAS を読み込んでいます…
+读取失败，请检查连接设置后重试。	Could not load data. Check the connection settings and try again.	読み込めません。接続設定を確認して再試行してください。
+这个文件夹是空的。	This folder is empty.	このフォルダーは空です。
+没有匹配的文件。	No matching files.	一致するファイルはありません。
+个文件 · 合计	files · Total	ファイル · 合計
+· 已选	· Selected	· 選択済み
+（文件	(files	（ファイル
+，另含文件夹	, plus folders	、ほかにフォルダー
+· 写入权限未知	· Write access unknown	· 書き込み権限不明
+· 正在检测写入权限…	· Checking write access…	· 書き込み権限を確認中…
+· NAS 只读	· Read-only NAS	· NAS は読み取り専用
+（无法上传、新建或删除）	(upload, creation and deletion unavailable)	（アップロード、作成、削除はできません）
+· 可写	· Writable	· 書き込み可能
+请先在左侧选择 NAS 连接	Select a NAS connection on the left first	先に左側で NAS 接続を選択してください
+NAS 账号为只读	Read-only NAS account	NAS アカウントは読み取り専用です
+正在检测 NAS 写入权限；检测前仍可尝试写入	Checking NAS write access. You can try writing while the check runs.	NAS の書き込み権限を確認中です。確認中でも書き込みを試せます
+需要先连接 PS5 文件服务	Connect to the PS5 file service first	先に PS5 のファイルサービスに接続してください
+顺序安装（	Install in order (	順番にインストール（
+导入金手指（	Import cheats (	チートをインポート（
+导入金手指	Import cheats	チートをインポート
+安装 PKG（	Install PKG (	PKG をインストール（

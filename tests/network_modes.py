@@ -79,7 +79,7 @@ class Modes(unittest.TestCase):
             fw = self.policy(mode, '192.0.2.8')
             self.assertEqual(fw.mode, 'gateway')
             rules = fw.render({}, {})
-            self.assertIn('ip saddr 192.0.2.8 jump console_v4', rules)
+            self.assertIn('ip saddr 192.0.2.8 counter jump console_v4', rules)
             self.assertIn('udp dport 53 counter dnat ip to 192.0.2.1:5353', rules)
             self.assertIn('tcp dport 443 counter dnat ip to 192.0.2.1:9443', rules)
 

@@ -4,6 +4,9 @@ import gzip
 import io
 import os
 import re
+import shutil
+import subprocess
+import sys
 import tarfile
 import tempfile
 from pathlib import Path
@@ -58,7 +61,7 @@ def copy_tree(payload, source, target, version):
         add(payload, target / rel, data, 0o755 if path.stat().st_mode & 0o111 else 0o644)
 
 
-def package_files(source, install, version):
+def package_files(source, install, version, stage):
     """Read our literal install list. Never run Make recipes or target scripts."""
     payload = {}
     for line in install.splitlines():
@@ -74,8 +77,8 @@ def package_files(source, install, version):
         if len(args) != 2 or not args[0].startswith(('$(PKG_BUILD_DIR)/', './files/')):
             raise ValueError(f'Unsupported install rule: {line}')
         # Build/Prepare stages the LuCI tree beside the upstream runtime.
-        if args[0].startswith('$(PKG_BUILD_DIR)/luci/'):
-            src = source / args[0].replace('$(PKG_BUILD_DIR)/', '')
+        if args[0].startswith(('$(PKG_BUILD_DIR)/luci/', '$(PKG_BUILD_DIR)/web')):
+            src = stage / args[0].replace('$(PKG_BUILD_DIR)/', '')
         else:
             src = source / args[0].replace('$(PKG_BUILD_DIR)/', 'src/')
         if '..' in src.parts or src.is_symlink():
@@ -89,6 +92,10 @@ def package_files(source, install, version):
         else:
             raise ValueError(f'Unsupported install rule: {line}')
     required = {'usr/lib/ps5-manage/server/server.py', 'usr/lib/ps5-manage/UPSTREAM',
+                'usr/lib/ps5-manage/server/openwrt_network.py',
+                'usr/lib/lua/luci/view/ps5-manage/network_diag.htm',
+                'usr/lib/lua/luci/view/ps5-manage/network_preview.htm',
+                'www/luci-static/resources/ps5-manage/network_preview.js',
                 'usr/lib/lua/luci/controller/ps5manage.lua', 'usr/lib/lua/luci/model/cbi/ps5manage.lua',
                 'usr/lib/lua/luci/ps5manage/compat.lua', 'usr/lib/lua/luci/ps5manage/bridge.lua',
                 'usr/lib/lua/luci/ps5manage/diagnostics.lua',
@@ -101,7 +108,7 @@ def package_files(source, install, version):
     missing = required.difference(payload)
     if missing:
         raise ValueError('Incomplete combined package: ' + ', '.join(sorted(missing)))
-    if b"'network_mode': self.engine.firewall.mode" not in payload['usr/lib/ps5-manage/server/server.py'][0]:
+    if b"openwrt_runtime.web_index(" not in payload['usr/lib/ps5-manage/server/server.py'][0]:
         raise ValueError('Outdated OpenWrt integration. Run ./prepare.sh and rebuild.')
     return payload
 
@@ -137,7 +144,10 @@ def build(stage):
         raise ValueError(f'Only data-only packages are supported: {pkg}')
     depends = [meta['EXTRA_DEPENDS']]
     depends.extend(dep.lstrip('+') for dep in meta['DEPENDS'].split())
-    payload = package_files(source, blocks['install'], version)
+    for src in (source / 'luci', source / 'src/web'):
+        shutil.copytree(src, stage / src.name, symlinks=True, ignore=shutil.ignore_patterns('.*', '__pycache__'))
+    subprocess.run([sys.executable, str(source / 'patches/localize.py'), str(stage)], check=True)
+    payload = package_files(source, blocks['install'], version, stage)
     scripts = package_scripts(blocks)
     if 'conffiles' in blocks:
         for path in blocks['conffiles'].splitlines():

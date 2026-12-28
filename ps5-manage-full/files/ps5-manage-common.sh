@@ -22,12 +22,15 @@ ps5_config() {
 	config_get_bool enabled main enabled 1
 	config_get ps5_ip main ps5_ip
 	config_get network_mode main network_mode
+	config_get_bool gateway_dns main gateway_dns 1
+	config_get_bool gateway_manual main gateway_manual 1
+	config_get_bool gateway_filter main gateway_filter 1
 	ps5_select_policy
 	config_get host_ip main host_ip
 	config_get subnet main subnet
 	config_get interface main interface
 	config_get admin_port main admin_port 8443
-	config_get dns_port main dns_port 5353
+	config_get dns_port main dns_port 15353
 	config_get repo_port main repo_port 8080
 	config_get manual_port main manual_port 9443
 	config_get cert main cert /etc/ps5-manage/tls/manuals.crt

@@ -1,0 +1,250 @@
+E107 · 登录校验已失效，请刷新页面	E107 · Session expired. Reload the page.	E107 · セッションが切れました。再読み込みしてください。
+E107 · 请重新登录 LuCI	E107 · Sign in to LuCI again.	E107 · LuCI に再ログインしてください。
+E107 · 请确认 LuCI 登录状态和权限	E107 · Check your LuCI session and permissions.	E107 · LuCI のログイン状態と権限を確認してください。
+E106 · 管理接口返回异常（HTTP	E106 · Unexpected API response (HTTP	E106 · API の応答が異常です（HTTP
+），请查看本地环境诊断	). Check local diagnostics.	）。ローカル診断を確認してください。
+请求失败（HTTP	Request failed (HTTP	リクエストに失敗しました（HTTP
+主服务未运行，请检查启动项和系统日志	Main service stopped. Check startup settings and system logs.	メインサービスが停止しています。起動設定とシステムログを確認してください。
+本地套接字不存在，请检查后端是否已启动	Local socket missing. Check the backend.	ローカルソケットがありません。バックエンドを確認してください。
+本地套接字连接失败，请检查服务状态和权限	Cannot connect to the local socket. Check service status and permissions.	ローカルソケットに接続できません。サービスの状態と権限を確認してください。
+请求超时，请稍后重试	Request timed out. Try again later.	リクエストがタイムアウトしました。後でもう一度お試しください。
+响应转发异常，请检查 LuCI 和服务日志	LuCI could not relay the response. Check the LuCI and system logs.	LuCI が応答を転送できません。LuCI とシステムログを確認してください。
+返回的数据格式异常，请检查前后端版本	Unexpected response format. Check the frontend and backend versions.	応答形式が不正です。フロントエンドとバックエンドのバージョンを確認してください。
+登录失效或权限不足，请重新登录 LuCI	Session expired or access denied. Sign in to LuCI again.	セッション切れまたは権限不足です。LuCI に再ログインしてください。
+缺少运行组件，请检查软件包依赖	Missing LuCI components. Check package dependencies.	LuCI の構成要素が不足しています。依存パッケージを確認してください。
+请求失败，请检查 LuCI 服务和网络	Request failed. Check your LuCI session and network.	リクエストに失敗しました。LuCI のログイン状態とネットワークを確認してください。
+未知	Unknown	不明
+存在	Present	あり
+未检测到	Not detected	未検出
+已启用	Enabled	有効
+未启用	Disabled	無効
+本服务监听	Listening (PS5 Manage)	本サービスが使用中
+被其他进程占用	Used by another process	別のプロセスが使用中
+未发现占用冲突	No conflict detected	競合なし
+LAN 地址	LAN address	LAN アドレス
+通配地址	Wildcard address	ワイルドカードアドレス
+仅回环	Loopback only	ループバックのみ
+其他地址	Other address	その他のアドレス
+无监听	No listener	待ち受けなし
+已命中	Matched	一致あり
+尚未命中	No matches yet	一致なし
+仅管理	Management only	管理のみ
+只读检查	Read-only checks	読み取り専用チェック
+网关控制	Gateway control	ゲートウェイ制御
+已填写	Configured	設定済み
+未填写	Not set	未設定
+地址无效	Invalid address	無効なアドレス
+未发现策略表	Policy table not found	ポリシーテーブルなし
+未挂接规则	Rules not attached	ルール未適用
+已加载，尚无命中	Loaded, no matches yet	読み込み済み、一致なし
+已记录匹配流量	Matching traffic recorded	一致する通信を記録
+与当前配置不符	Configuration mismatch	設定と不一致
+运行中	Running	稼働中
+未运行	Stopped	停止中
+检测到其他 Clash 进程	Other Clash process detected	別の Clash プロセスを検出
+有监听	Listening	待ち受け中
+未监听	Not listening	待ち受けなし
+未发现	Not found	未検出
+策略 DNS 端口	Policy DNS port	ポリシー DNS ポート
+管理接口端口	Admin API port	管理 API ポート
+用户手册端口	User guide port	ユーザーズガイドのポート
+插件仓库端口	Plugin repository port	プラグインリポジトリのポート
+个包	packets	パケット
+网络模式	Network mode	ネットワークモード
+策略目标	Policy target	ポリシー対象
+已配置的网关开关	Configured gateway options	ゲートウェイ設定
+策略 DNS	Policy DNS	ポリシー DNS
+/ 手册	/ Guide	/ ガイド
+/ IPv4 限制	/ IPv4 filter	/ IPv4 制限
+（仅网关控制模式生效）	(gateway mode only)	（ゲートウェイ制御時のみ）
+本机 PS5 规则	Local PS5 rules	本機の PS5 ルール
+DNS 重定向	DNS redirection	DNS リダイレクト
+手册重定向	Guide redirection	ガイドのリダイレクト
+IPv4 转发规则	IPv4 forwarding rules	IPv4 転送ルール
+OpenClash 配置	OpenClash settings	OpenClash 設定
+/ DNS 接管	/ DNS interception	/ DNS 介入
+透明代理配置线索	Transparent proxy indicators	透過プロキシの設定状況
+，实际分流路径需另行确认	. Verify the actual route separately.	。実際の経路は別途確認してください。
+本机 DNS 端口 53	Local DNS port 53	本機の DNS ポート 53
+防火墙程序	Firewall software	ファイアウォール
+规则工具	Rule tools	ルール管理ツール
+本机 IPv6 内核支持	Local kernel IPv6 support	カーネルの IPv6 対応
+本机 IPv6 转发	Local IPv6 forwarding	本機の IPv6 転送
+本机 IPv6 默认路由	Local IPv6 default route	本機の IPv6 デフォルトルート
+本机 LAN 路由器通告（RA）配置	LAN router advertisement (RA) settings	本機の LAN ルーター広告（RA）設定
+IPv6 覆盖范围	IPv6 coverage	IPv6 の適用範囲
+本插件不限制 IPv6。无法仅凭本机状态推断 PS5 能否出网，其他路径未验证。	This plugin does not filter IPv6. Local checks cannot confirm PS5 internet access or other routes.	本プラグインは IPv6 を制限しません。本機の状態だけでは PS5 のインターネット接続や他の経路は確認できません。
+策略 DNS · TCP	Policy DNS · TCP	ポリシー DNS · TCP
+策略 DNS · UDP	Policy DNS · UDP	ポリシー DNS · UDP
+策略 DNS 已关闭	Policy DNS is off	ポリシー DNS は無効です
+当前模式无需监听	No listener needed in this mode	このモードでは待ち受け不要です
+，启用前请检查端口占用。	. Check for conflicts before enabling.	。有効にする前にポートの競合を確認してください。
+，切换到网关控制前请检查端口占用。	. Check port usage before switching to gateway control.	。ゲートウェイ制御に切り替える前にポートの使用状況を確認してください。
+可能冲突，请核对「网络与端口」及其他服务的监听设置。	may conflict. Check Network and ports and the listeners of other services.	が競合する可能性があります。「ネットワークとポート」と他のサービスの待ち受けを確認してください。
+本机 PS5 规则与配置不符，请核对网络模式、策略目标和主服务状态。	Local PS5 rules differ from settings. Check the mode, policy target and main service.	本機の PS5 ルールと設定が異なります。モード、対象、メインサービスを確認してください。
+请在「网络与端口」填写有效的策略目标地址。	Set a valid target address in Network and ports.	「ネットワークとポート」で有効な対象アドレスを設定してください。
+策略 DNS 需要同时监听 TCP 和 UDP，请检查主服务，避免重定向后无法解析域名。	Policy DNS requires both TCP and UDP. Check the main service before redirecting queries.	ポリシー DNS は TCP と UDP の両方が必要です。転送前にメインサービスを確認してください。
+策略 DNS 已关闭，IPv4 限制只能使用静态白名单。	Policy DNS is off. Only the static IPv4 allowlist applies.	ポリシー DNS が無効です。静的な IPv4 許可リストのみ有効です。
+未检测到 nftables，无法应用网关访问策略。	nftables not detected. Gateway policies cannot be applied.	nftables が見つかりません。ゲートウェイポリシーを適用できません。
+尚未检测到本机 PS5 网关规则，请检查主服务和防火墙。	No local gateway rules detected. Check the main service and firewall.	本機のゲートウェイルールがありません。メインサービスとファイアウォールを確認してください。
+若 Clash 已接管 PS5 的流量，请避免重复分流，必要时选用仅管理模式。	If Clash already routes PS5 traffic, avoid duplicate rules. Consider Management only.	Clash が PS5 通信を処理している場合は、ルールの重複を避け、必要に応じて「管理のみ」を選択してください。
+请核对 PS5 的 DNS 路径，避免重复接管或将 Fake-IP 用作真实目标地址。	Check the PS5 DNS path. Avoid duplicate redirection or using Fake-IP as a real destination.	PS5 の DNS 経路を確認してください。二重転送や Fake-IP の実宛先としての使用は避けてください。
+当前网关策略仅覆盖 IPv4，请单独确认 PS5 的 IPv6 路径。	Gateway policies cover IPv4 only. Check the PS5 IPv6 path separately.	ゲートウェイポリシーは IPv4 のみに適用されます。PS5 の IPv6 経路を別途確認してください。
+网络提示	Network advisory	ネットワークの注意事項
+不存在	Missing	なし
+支持	Supported	対応
+固件	Firmware	ファームウェア
+系统版本	OS version	システムバージョン
+架构	Architecture	アーキテクチャ
+OpenClash 启动脚本	OpenClash init script	OpenClash 起動スクリプト
+防火墙提示	Firewall advisory	ファイアウォールの注意事項
+仅检测到 fw3。访问策略依赖 nftables，启用前请确认防火墙兼容性。	Only fw3 detected. Confirm nftables support before enabling access policies.	fw3 のみ検出されました。アクセス制御を有効にする前に nftables への対応を確認してください。
+分流提示	Routing advisory	経路の注意事項
+若 OpenClash 已接管 PS5 的 DNS 或透明代理，请避免重复设置访问策略。	If OpenClash already controls DNS or transparent proxying for this PS5, avoid overlapping policies.	OpenClash が PS5 の DNS や透過プロキシを制御している場合、ポリシーの重複を避けてください。
+Python 3 程序	Python 3 executable	Python 3 実行ファイル
+LuCI 运行环境	LuCI runtime	LuCI 実行環境
+接口支持	API support	API 対応
+上游版本	Upstream version	上流バージョン
+服务（procd）	Services (procd)	サービス（procd）
+主服务	Main service	メインサービス
+/ 仓库	/ Repository	/ リポジトリ
+Unix 套接字	Unix socket	Unix ソケット
+本地后端	Local backend	ローカルバックエンド
+本地后端检测失败，	Backend check failed.	バックエンドの確認に失敗しました。
+部分服务未运行，请查看下方详情。	Some services are down. See details below.	停止中のサービスがあります。以下の詳細を確認してください。
+本地诊断接口失败，	Local diagnostics failed.	ローカル診断に失敗しました。
+本地诊断接口	Local diagnostics API	ローカル診断 API
+检测中…	Checking…	確認中…
+LuCI API 桥	LuCI API bridge	LuCI API ブリッジ
+已连接，后端版本	Connected, backend version	接続済み、バックエンドバージョン
+本地后端可用，	Backend available.	バックエンドは利用可能です。
+LuCI API 桥检测失败，	LuCI API bridge check failed.	LuCI API ブリッジの確認に失敗しました。
+LuCI 已连接本地后端。	LuCI is connected to the local backend.	LuCI はローカルバックエンドに接続しています。
+正在检测…	Checking…	確認中…
+有	Network advisories	ネットワークの注意事項
+条网络提示。	in total.	件
+网关状态	Gateway status	ゲートウェイの状態
+IPv4 限制	IPv4 filter	IPv4 制限
+E108 · 前端 API 脚本未加载，请强制刷新页面	E108 · API script missing. Reload without cache.	E108 · API スクリプトがありません。キャッシュを無視して再読み込みしてください。
+正在读取主服务状态…	Checking the main service…	メインサービスの状態を確認中…
+无法读取网关运行状态，	Cannot read gateway status.	ゲートウェイの状態を取得できません。
+。可继续查看本地检查结果。	. Local diagnostics remain available.	。ローカル診断は引き続き利用できます。
+采用推荐端口	Use suggested port	推奨ポートを使用
+表单端口已更改，请重新检测。	Ports changed. Run the check again.	ポートを変更しました。再度確認してください。
+生效范围	Scope	適用範囲
+服务停用	Service disabled	サービス無効
+请填写目标 IPv4 地址	Enter the target IPv4 address	対象の IPv4 アドレスを入力してください
+只读检查，不接管流量	Read-only checks, no traffic control	読み取り専用チェック、通信制御なし
+仅管理，不接管流量	Management only, no traffic control	管理のみ、通信制御なし
+TCP / UDP 53 → 本机	TCP / UDP 53 → local port	TCP / UDP 53 → 本機ポート
+端口未填写	Port not set	ポート未設定
+不接管 DNS	No DNS interception	DNS 介入なし
+用户手册	User guide	ユーザーズガイド
+重定向到本机	Redirect to local port	本機ポートに転送
+不重定向	No redirection	転送なし
+IPv4 访问限制	IPv4 access control	IPv4 アクセス制限
+不启用本插件的访问限制	Access control disabled	アクセス制限は無効です
+按域名解析结果和静态 IPv4 白名单放行	Allow DNS results and static IPv4 entries	DNS の解決結果と静的 IPv4 許可リストを使用
+仅按静态 IPv4 地址和网段放行	Allow only static IPv4 addresses and subnets	静的 IPv4 アドレスとサブネットのみ許可
+本插件不限制 IPv6，其他路径未验证	IPv6 is unrestricted by this plugin. Other paths are unverified.	本プラグインは IPv6 を制限しません。他の経路は未確認です。
+三项功能均已关闭，请选择仅管理模式。	All three features are off. Select Management only.	すべて無効です。「管理のみ」を選択してください。
+域名白名单无法生效，请先确认静态 IPv4 白名单，以免误拦截。	The domain allowlist will be inactive. Verify the static IPv4 allowlist to avoid blocking traffic.	ドメインの許可リストは無効になります。誤遮断を防ぐため静的 IPv4 許可リストを確認してください。
+检测到 Clash 运行中，请确认 PS5 是否已经分流。	Clash is running. Check whether it already routes PS5 traffic.	Clash が稼働しています。PS5 の通信経路を確認してください。
+OpenClash 配置显示已开启透明代理，请核对流量路径。	OpenClash is configured for transparent proxying. Check the traffic path.	OpenClash で透過プロキシが設定されています。通信経路を確認してください。
+OpenClash 已配置 DNS 接管，请避免对同一目标重复重定向。	OpenClash is set to intercept DNS. Avoid redirecting the same client twice.	OpenClash が DNS に介入する設定です。同じ端末への二重転送を避けてください。
+Fake-IP 可能影响域名白名单，请勿把合成地址当作真实目标。	Fake-IP may affect domain allowlists. Do not use synthetic addresses as real destinations.	Fake-IP はドメイン許可リストに影響する場合があります。合成アドレスを実宛先に使わないでください。
+请在「网络诊断」核对本机 DNS 和 OpenClash 配置，其他网关的设置需要另行检查。	Check DNS and OpenClash in Network diagnostics. Verify other gateways separately.	「ネットワーク診断」で本機の DNS と OpenClash を確認してください。他のゲートウェイは別途確認が必要です。
+未收到操作成功确认。	No confirmation received.	操作の成功を確認できませんでした。
+请填写 1 到 65535 之间的整数端口。	Enter a whole number from 1 to 65535.	1 ～ 65535 の整数を入力してください。
+正在检查 TCP 和 UDP…	Checking TCP and UDP…	TCP と UDP を確認中…
+空闲	Free	空き
+占用冲突	Conflict	競合
+此端口与表单中的其他服务重复。	Another service in the form uses the same port.	他のサービスに同じポートが指定されています。
+可采用	Suggested port	推奨ポート
+，仅填入表单。	. This only fills in the form.	。フォームに入力するだけです。
+暂无可用的推荐端口。	No free port to suggest.	推奨できる空きポートがありません。
+端口检测失败，请重试。	Port check failed. Try again.	ポートの確認に失敗しました。再試行してください。
+已填入	Port entered	入力したポート
+，请确认预览后保存并应用。	. Review the preview, then save and apply.	。プレビューを確認し、保存して適用してください。
+恢复本插件上次有效的整份网络与端口设置？将覆盖网络模式和端口，可能重新启用网关控制。未保存的修改会丢失。	Restore all network settings from the last working configuration? This replaces the network mode and ports and may re-enable gateway control. Unsaved changes will be lost.	前回正常に動作したネットワーク設定を復元しますか？ モードとポートが上書きされ、ゲートウェイ制御が再び有効になる場合があります。未保存の変更は失われます。
+正在恢复网络配置，请勿同时提交表单…	Restoring settings. Do not submit this form yet…	設定を復元中です。フォームを送信しないでください…
+已恢复配置，请等待服务重新加载。页面将在 5 秒后刷新，请在「网络诊断」确认生效情况。	Settings restored. Services are reloading. The page will refresh in 5 seconds. Check Network diagnostics.	設定を復元し、サービスを再読み込みしています。5 秒後に更新されます。「ネットワーク診断」で確認してください。
+恢复请求超时，请刷新核对生效情况。	Restore timed out. Refresh to check which settings are active.	復元がタイムアウトしました。再読み込みして適用状況を確認してください。
+恢复失败，请刷新核对配置。	Restore failed. Refresh to check settings.	復元に失敗しました。再読み込みして設定を確認してください。
+暂时无法确认 OpenClash 配置，请在「网络诊断」重新检测。	OpenClash settings unavailable. Retry in Network diagnostics.	OpenClash の設定を確認できません。「ネットワーク診断」で再度確認してください。
+未生效	Inactive	未適用
+网关未受保护	Gateway unprotected	ゲートウェイ保護なし
+请检查网络配置和网关规则。	Check network settings and gateway rules.	ネットワーク設定とゲートウェイルールを確認してください。
+启动失败	Startup failed	起動失敗
+仅静态 IPv4 白名单	Static IPv4 allowlist only	静的 IPv4 許可リストのみ
+本地套接字不存在，请检查主服务是否运行	Local socket missing. Check the main service.	ローカルソケットがありません。メインサービスを確認してください。
+无法连接本地套接字，请检查服务状态和权限	Cannot connect to the local socket. Check services and permissions.	ローカルソケットに接続できません。サービスと権限を確認してください。
+本地服务响应超时，请查看系统日志	Local service timed out. Check the system log.	ローカルサービスがタイムアウトしました。システムログを確認してください。
+LuCI 响应转发异常，请查看本地环境诊断	LuCI relay failed. Check local diagnostics.	LuCI の転送に失敗しました。ローカル診断を確認してください。
+本地服务返回的数据格式异常	Unexpected local service response	ローカルサービスの応答形式が不正です
+登录已失效或权限不足，请重新登录 LuCI	Session expired or access denied. Sign in to LuCI again.	セッション切れまたは権限不足です。LuCI に再ログインしてください。
+LuCI 运行组件不完整，请查看本地环境诊断	Missing LuCI components. Check local diagnostics.	LuCI の構成要素が不足しています。ローカル診断を確認してください。
+不支持此请求方法	Unsupported request method	未対応のリクエストメソッドです
+仅支持 POST	POST required	POST のみ対応しています
+请输入有效端口	Enter a valid port	有効なポートを入力してください
+端口范围为 1 到 65535	Port must be between 1 and 65535	ポートは 1 ～ 65535 の範囲で指定してください
+未知网络操作	Unknown network action	不明なネットワーク操作です
+无效的接口路径	Invalid API path	API パスが不正です
+不支持的请求类型	Unsupported content type	未対応のコンテンツ形式です
+文件名无效	Invalid file name	ファイル名が不正です
+上传需要明确的文件大小	Upload size required	アップロードサイズの指定が必要です
+概览	Overview	概要
+PS5 主机	PS5 consoles	PS5 本体
+访问策略	Access policy	アクセスポリシー
+插件仓库	Plugin repository	プラグインリポジトリ
+网络活动	Network activity	ネットワークアクティビティ
+高级功能	Advanced features	高度な機能
+网络与端口	Network and ports	ネットワークとポート
+网络诊断	Network diagnostics	ネットワーク診断
+设置与自检	Settings and self-check	設定とセルフチェック
+保存并应用会重新加载相关服务。请在传输或备份完成后再更改。	Saving and applying reloads the services. Wait for transfers and backups to finish first.	保存して適用するとサービスが再読み込みされます。転送やバックアップの完了を待ってください。
+启用服务	Enable service	サービスを有効にする
+在「PS5 主机」中添加管理地址。仅管理和只读检查均不接管流量。只读检查可查看本机连接记录和网络冲突，禁止修改访问策略。	Add management addresses under PS5 consoles. Management and read-only modes leave traffic alone. Read-only checks show local connections and conflicts and prevent policy edits.	管理対象は「PS5 本体」で追加します。管理のみと読み取り専用では通信を制御しません。読み取り専用では本機の接続や競合を確認でき、ポリシーは変更できません。
+检查或策略目标 IPv4 地址	IPv4 address for checks or policy	チェックまたはポリシー対象の IPv4 アドレス
+只读检查时可选，仅统计目标经过本机的连接。网关控制时必填，启用前请设置静态租约和白名单。仅管理时忽略此地址。	Optional for read-only checks, which count connections visible here. Required for gateway control. Reserve the address and set up the allowlist first. Gateway control can redirect DNS and the user guide and block external IPv4 destinations. Ignored in Management only.	読み取り専用では任意です。本機を通る接続だけを数えます。ゲートウェイ制御では必須です。先にアドレスを予約して許可リストを設定してください。DNS とガイドの転送、外部 IPv4 宛先の制限が可能です。管理のみでは使用しません。
+仅在网关控制下，将目标的 TCP 和 UDP 53 查询转到本机策略 DNS。请避免与 OpenClash 重复接管。	In gateway mode, redirect TCP and UDP port 53 for this client to local policy DNS. Avoid overlap with OpenClash.	ゲートウェイ制御時に対象の TCP と UDP の 53 番を本機のポリシー DNS に転送します。OpenClash との重複を避けてください。
+用户手册重定向	User guide redirection	ユーザーズガイドのリダイレクト
+仅在网关控制下，将手册请求转到本机。关闭后仍可直接访问手册服务。	Redirect guide requests to this router in gateway mode. Direct access remains available when off.	ゲートウェイ制御時にガイドのリクエストを本機へ転送します。無効でもガイドへの直接アクセスは可能です。
+IPv4 白名单限制	IPv4 allowlist filtering	IPv4 許可リストによる制限
+仅在网关控制下，拦截目标访问未放行的外网 IPv4 地址。关闭策略 DNS 后只能按静态 IPv4 地址和网段放行，域名白名单无法生效。	In gateway mode, block external IPv4 destinations outside the allowlist. Without policy DNS, only static IPv4 addresses and subnets are allowed. Domain rules will be inactive.	ゲートウェイ制御時、許可リスト外の外部 IPv4 宛先を遮断します。ポリシー DNS が無効な場合は静的 IPv4 アドレスとサブネットのみ許可され、ドメインルールは無効です。
+请选择网络模式	Select a network mode	ネットワークモードを選択してください
+网关控制需要指定策略目标 IPv4 地址	Gateway control requires a target IPv4 address	ゲートウェイ制御には対象の IPv4 アドレスが必要です
+网关控制至少需要启用一项功能。若全部关闭，请选择仅管理模式。	Enable at least one gateway feature or select Management only.	ゲートウェイ機能を 1 つ以上有効にするか、「管理のみ」を選択してください。
+路由器 LAN 地址	Router LAN address	ルーターの LAN アドレス
+留空时使用 LAN 接口地址。	Leave blank to use the LAN interface address.	空欄の場合は LAN インターフェースのアドレスを使用します。
+局域网网段	LAN subnet	LAN サブネット
+留空时使用 LAN 接口的子网。	Leave blank to use the LAN interface subnet.	空欄の場合は LAN インターフェースのサブネットを使用します。
+自动	Automatic	自動
+LAN 设备	LAN device	LAN デバイス
+留空时自动读取，例如 br-lan。	Leave blank to detect the LAN device, such as br-lan.	空欄の場合は br-lan などの LAN デバイスを自動検出します。
+设备名称无效	Invalid device name	無効なデバイス名です
+请填写 IPv4 地址，不包含前缀长度	Enter an IPv4 address without a prefix length	プレフィックス長を除いた IPv4 アドレスを入力してください
+请填写 PS5 的地址，不能使用路由器本机地址	Enter the PS5 address, not the router address	ルーターではなく PS5 のアドレスを入力してください
+请填写网段内可用的主机地址	Enter a usable address in this subnet	このサブネット内で使用可能なアドレスを入力してください
+各服务需要使用不同端口	Each service needs a different port	サービスごとに異なるポートを指定してください
+管理端口	Admin port	管理ポート
+仓库端口	Repository port	リポジトリポート
+手册端口	Guide port	ガイドポート
+本地环境诊断	Local diagnostics	ローカル診断
+重新检测	Run again	再チェック
+导出脱敏报告	Export redacted report	匿名化レポートを出力
+正在加载诊断脚本，若长时间无响应请强制刷新页面。	Loading diagnostics. If this takes too long, refresh without cache.	診断を読み込み中です。応答がない場合はキャッシュを無視して再読み込みしてください。
+只读检查本机环境。报告在浏览器中生成，仅包含版本、组件和状态，不含 IP、MAC、账号、密钥、原始规则、计数或连接明细。	Read-only checks. The browser report contains only versions, components and status. It excludes IP and MAC addresses, accounts, secrets, raw rules, counters and connection details.	読み取り専用の診断です。ブラウザーで作成するレポートにはバージョン、構成、状態のみを含めます。IP・MAC アドレス、アカウント、鍵、ルール原文、カウンター、接続明細は含みません。
+查看网络检查、运行环境和连接状态	View network checks, runtime and connections	ネットワーク診断、実行環境、接続状態を表示
+命中计数只反映本机规则处理过的流量，可能受流量卸载影响。零命中无法证明设备离线或连接被拦截。其他网关和路径未验证。	Counters show only traffic handled by local rules. Offloading can affect them. Zero matches cannot establish that a device is offline or blocked. Other gateways and paths are unverified.	カウンターは本機のルールで処理した通信のみを示し、オフロードの影響を受けます。0 件でもオフラインや遮断とは断定できません。他のゲートウェイや経路は未確認です。
+对照已保存的配置、服务运行状态和本机规则命中情况。诊断不会修改 DNS、防火墙或代理设置。	Compare saved settings, running services and local rule counters. Checks leave DNS, firewall and proxy settings unchanged.	保存済み設定、サービスの稼働状態、本機のルールの一致数を比較します。DNS、ファイアウォール、プロキシの設定は変更しません。
+网关运行状态	Gateway runtime status	ゲートウェイの稼働状態
+应用前预览	Preview changes	適用前のプレビュー
+以下内容随表单更新，尚未应用。只有经过本机的指定 IPv4 流量才受网关规则影响。	This preview follows the form. Changes are pending. Gateway rules affect only the selected IPv4 traffic passing through this router.	フォームに応じた適用前のプレビューです。ゲートウェイルールは本機を通る対象の IPv4 通信のみに適用されます。
+正在读取本机 OpenClash 配置…	Reading local OpenClash settings…	本機の OpenClash 設定を読み込み中…
+策略 DNS 端口检查	Policy DNS port check	ポリシー DNS のポート確認
+按当前已配置的 LAN 地址短暂尝试绑定 TCP 和 UDP，随后释放端口。应用时仍需验证实际监听和应答。	Briefly bind TCP and UDP on the configured LAN address and release them. Applying settings also tests the actual listeners and replies.	設定済み LAN アドレスで TCP と UDP を一時的に確保して解放します。適用時には実際の待ち受けと応答も確認します。
+检测端口	Check port	ポートを確認
+恢复网络配置	Restore network settings	ネットワーク設定の復元
+恢复本插件上次有效的整份网络与端口配置，可能重新启用网关控制。请先结束正在进行的传输或备份。	Restore all network and port settings from the last working configuration. This may re-enable gateway control. Finish transfers and backups first.	前回正常に動作したネットワークとポート設定をすべて復元します。ゲートウェイ制御が再び有効になる場合があります。先に転送とバックアップを完了してください。
+恢复上次有效配置	Restore last working settings	前回の正常な設定を復元

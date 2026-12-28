@@ -4,12 +4,16 @@ config main 'main'
 	# selects a target for observation or explicitly enabled gateway control.
 	option network_mode 'management'
 	option ps5_ip ''
+	# Only effective in gateway mode. Without DNS only static IPs can be allowed.
+	option gateway_dns '1'
+	option gateway_manual '1'
+	option gateway_filter '1'
 	# Empty values follow OpenWrt's logical lan interface.
 	option host_ip ''
 	option subnet ''
 	option interface ''
 	option manual_port '9443'
-	option dns_port '5353'
+	option dns_port '15353'
 	option admin_port '8443'
 	option repo_port '8080'
 	option cert '/etc/ps5-manage/tls/manuals.crt'

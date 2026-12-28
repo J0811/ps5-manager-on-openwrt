@@ -1,0 +1,13 @@
+<%+header%>
+<h2 name="content">网络诊断</h2>
+<div class="cbi-map-descr">对照已保存的配置、服务运行状态和本机规则命中情况。诊断不会修改 DNS、防火墙或代理设置。</div>
+<div class="cbi-section">
+	<h3>网关运行状态</h3>
+	<p role="status" id="diag-runtime">正在读取主服务状态…</p>
+	<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/network")%>">网络与端口</a>
+	<a class="cbi-button" href="<%=luci.dispatcher.build_url("admin/services/ps5-manage/settings")%>">设置与自检</a>
+</div>
+<%+ps5-manage/diagnostics_panel%>
+<%+ps5-manage/common%>
+<script src="<%=resource%>/ps5-manage/diagnostics.js?v=@PS5_VERSION@"></script>
+<%+footer%>

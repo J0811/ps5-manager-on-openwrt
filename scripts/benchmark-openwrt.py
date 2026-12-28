@@ -40,8 +40,9 @@ def service_pids():
     result = {}
     for name in SERVICES:
         raw = command('ubus', 'call', 'service', 'list', json.dumps({'name': name}))
-        instances = json.loads(raw)[name]['instances'].values()
-        live = [row['pid'] for row in instances if row.get('running') in (1, True)]
+        instances = json.loads(raw)[name]['instances']
+        live = [row['pid'] for key, row in instances.items()
+                if key != 'network_check' and row.get('running') in (1, True)]
         if len(live) != 1 or type(live[0]) is not int or live[0] < 1:
             raise ValueError('Expected one live service instance')
         result[name] = live[0]

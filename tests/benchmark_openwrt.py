@@ -18,6 +18,7 @@ class BenchmarkTests(unittest.TestCase):
     def test_service_pids(self):
         responses = [json.dumps({name: {'instances': {
             'old': {'running': False},
+            'network_check': {'running': True, 'pid': 20},
             'current': {'running': True, 'pid': index, 'command': ['private']}}}})
                      for index, name in enumerate(bench.SERVICES, 1)]
         with patch.object(bench, 'command', side_effect=responses):
