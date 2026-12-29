@@ -31,7 +31,7 @@
 		<p id="proxy-current" class="ps5-detail" role="status">正在读取当前配置…</p>
 		<p>代理用于检查更新、同步插件和发送外网通知。访问 PS5、NAS 和本机仓库时始终直连。</p>
 		<div class="ps5-fields">
-			<label>连接方式
+			<label>全局连接方式
 				<select id="proxy-mode" disabled>
 					<option value="env">跟随环境变量</option>
 					<option value="direct">直连</option>
@@ -48,8 +48,9 @@
 		</div>
 		<label id="proxy-clear-wrap" hidden><input id="proxy-clear" type="checkbox"> 清除已保存的密码</label>
 		<p id="proxy-hint"></p>
+		<div id="proxy-routes" hidden></div>
 		<div class="ps5-actions">
-			<button type="button" class="cbi-button" id="proxy-test" disabled>测试连接</button>
+			<button type="button" class="cbi-button" id="proxy-test" disabled>测试全局连接</button>
 			<button type="button" class="cbi-button cbi-button-apply" id="proxy-save" disabled>保存并生效</button>
 			<button type="button" class="cbi-button" id="proxy-retry" hidden>重新读取</button>
 			<span id="proxy-result" role="status" class="ps5-detail"></span>
@@ -124,6 +125,7 @@
 
 <%+ps5-manage/common%>
 <script src="<%=resource%>/ps5-manage/diagnostics.js?v=@PS5_VERSION@"></script>
+<script src="<%=resource%>/ps5-manage/proxy_routes.js?v=@PS5_VERSION@"></script>
 <script src="<%=resource%>/ps5-manage/proxy.js?v=@PS5_VERSION@"></script>
 <script>
 (function () {

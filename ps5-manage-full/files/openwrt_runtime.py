@@ -1,4 +1,5 @@
 """OpenWrt adaptations for the packaged upstream server."""
+from functools import lru_cache
 import ipaddress
 import json
 import logging
@@ -17,15 +18,37 @@ from policy import Firewall, LOCAL_DOMAINS, validate_config
 SOCKET = Path('/var/run/ps5-manage/luci.sock')
 
 
+@lru_cache(maxsize=1)
+def _luci_languages(inode, modified_ns):
+    """Cache only committed LuCI language metadata, never an HTTP preference."""
+    result = subprocess.run(['/sbin/uci', '-q', 'show', 'luci'], check=True, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=2)
+    language, installed = 'auto', set()
+    for line in result.stdout.splitlines():
+        key, _, value = line.partition('=')
+        if key == 'luci.main.lang':
+            language = value.strip("'").lower() or 'auto'
+        elif key.startswith('luci.languages.'):
+            installed.add(key.split('.', 2)[2].lower())
+    return language, frozenset(installed)
+
+
 def web_index(headers):
-    """Use only fixed file names. Share the preference with LuCI on the same host."""
-    pages = {'zh': 'index.html', 'en': 'index.en.html', 'ja': 'index.ja.html'}
-    for entry in headers.get('Cookie', '').split(';'):
-        key, _, value = entry.strip().partition('=')
-        if key == 'ps5_language' and value in pages:
-            return pages[value]
-    language = headers.get('Accept-Language', '').strip().lower()[:2]
-    return pages.get(language, 'index.html')
+    """Mirror LuCI's request language selection for the standalone page."""
+    try:
+        config = os.stat('/etc/config/luci')
+        language, installed = _luci_languages(config.st_ino, config.st_mtime_ns)
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        language, installed = 'en', ()
+    if language == 'auto':
+        # LuCI walks the request in order, trying the region before the base tag.
+        for entry in headers.get('Accept-Language', '').split(','):
+            tag = entry.partition(';')[0].strip().lower().split('-')
+            if '_'.join(tag[:2]) in installed or tag[0] in installed:
+                language = tag[0]
+                break
+    code = language.replace('_', '-').partition('-')[0]
+    return {'zh': 'index.html', 'ja': 'index.ja.html'}.get(code, 'index.en.html')
 
 
 def _secret(path, value):

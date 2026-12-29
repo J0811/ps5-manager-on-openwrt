@@ -6,9 +6,17 @@
 	var mode = field('mode'), host = field('host'), port = field('port');
 	var user = field('username'), password = field('password'), clear = field('clear');
 	var saved = null, busy = false;
+	var routes = window.PS5ProxyRoutes(field('routes'), {
+		buttonClass: 'cbi-button',
+		lock: function (value) { busy = value; sync(); },
+		changed: function () { message(''); },
+		test: function (purpose) {
+			return API.post('/api/proxy/test', Object.assign(values(), { purpose: purpose }));
+		}
+	});
 
 	function summary(data) {
-		if (data.error) return '代理配置不可用，' + data.error;
+		if (data.error) return '代理配置不可用，' + window.PS5Locale.message(data.error);
 		if (!data.configured) return data.mode === 'env' ? '直连（未设置环境变量）' : '直连（页面设置）';
 		var source = data.source === 'environment' ? '环境变量 ' + data.variable : '页面设置';
 		var type = data.effective_mode === 'socks5' ? 'SOCKS5' : 'HTTP';
@@ -26,6 +34,7 @@
 
 	function sync() {
 		var locked = busy || !saved, reuse = canReuse();
+		routes.lock(locked);
 		[mode, field('test'), field('save')].forEach(function (el) { el.disabled = locked; });
 		field('fields').hidden = !custom();
 		[host, port, user].forEach(function (el) { el.disabled = locked || !custom(); });
@@ -49,6 +58,7 @@
 			throw new Error('当前后端未提供代理配置，请检查服务版本。');
 		}
 		saved = data;
+		routes.populate(data);
 		mode.value = data.mode;
 		host.value = data.host || '';
 		port.value = data.port || '';
@@ -57,16 +67,17 @@
 		clear.checked = false;
 		field('current').textContent = data.error ? summary(data) : '当前使用' + summary(data);
 		field('current').classList.toggle('ps5-error', !!data.error);
-		document.getElementById('set-update-proxy').textContent = data.error ? summary(data) : '检查更新时使用' + summary(data);
+		document.getElementById('set-update-proxy').textContent = routes.summary(data) ||
+			(data.error ? summary(data) : '检查更新时使用' + summary(data));
 	}
 
 	function values() {
-		if (!custom()) return { mode: mode.value };
-		return {
+		if (!custom()) return Object.assign({ mode: mode.value }, routes.values());
+		return Object.assign({
 			mode: mode.value, host: host.value.trim(), port: port.value || defaultPort(),
 			username: user.value, password: clear.checked ? '' : password.value,
 			keep_password: !!canReuse() && !clear.checked && !password.value
-		};
+		}, routes.values());
 	}
 
 	function message(text, error) {
@@ -109,6 +120,7 @@
 	[mode, host, port, user, password, clear].forEach(function (el) {
 		el.addEventListener(el === mode || el === clear ? 'change' : 'input', function () {
 			if (el !== password) password.value = '';
+			routes.globalChanged();
 			message('');
 			sync();
 		});

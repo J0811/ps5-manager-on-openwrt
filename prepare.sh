@@ -57,6 +57,9 @@ if [ "$REF" = "$PIN" ] && [ "$REV" != "$PIN_COMMIT" ]; then
     exit 1
 fi
 
+echo "== backport selected fixes from wujiezero/ps5-manage 8311f02"
+git -C "$WORK/upstream" apply "$ROOT/ps5-manage-full/patches/upstream-ab.patch"
+
 echo "== copy runtime"
 cp -r "$WORK/upstream/server" "$WORK/upstream/web" "$WORK/upstream/rulesets" "$WORK/upstream/titledb" "$SRC/"
 cp "$WORK/upstream/LICENSE" "$SRC/LICENSE.ps5-manage"
@@ -79,6 +82,7 @@ fi
 
 echo "== apply OpenWrt integration"
 python3 "$ROOT/ps5-manage-full/patches/apply_openwrt.py" "$SRC"
+python3 "$ROOT/ps5-manage-full/patches/apply_proxy.py" "$SRC"
 printf '%s %s\n' "$REF" "$REV" > "$SRC/UPSTREAM"
 
 echo "== vendor dnspython"

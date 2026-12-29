@@ -1,0 +1,21 @@
+服务版本检查	Service version check	サービスのバージョン確認
+WebKit 版本检查	WebKit version check	WebKit のバージョン確認
+插件索引	Plugin index	プラグイン一覧
+插件下载	Plugin downloads	プラグインのダウンロード
+沿用全局设置	Use global setting	全体設定を使用
+应用直连	Direct from app	アプリから直接接続
+强制使用全局代理	Require global proxy	全体設定のプロキシを必ず使用
+自动选择本机代理	Auto-select local proxy	ローカルプロキシを自動選択
+代理不可用，请求已阻止	Proxy unavailable. Requests blocked.	プロキシを利用できないためリクエストをブロックします。
+尚未保存	Unsaved	未保存
+代理测试失败	Proxy test failed	プロキシテストに失敗しました
+测试通过	Test passed	テスト成功
+分项代理	Proxy by task	用途別プロキシ
+应用直连仍可能受透明代理影响。强制、自动或指定的代理不可用时，会阻止该项请求。	A transparent proxy can still intercept direct connections. Requests are blocked if the required, automatic or selected proxy is unavailable.	アプリからの直接接続も透過プロキシを経由する場合があります。必須、自動選択、または指定したプロキシを利用できない場合は、その用途のリクエストをブロックします。
+测试使用当前表单，不会保存。前两项访问实际版本接口，插件索引访问实际索引。下载和通知仅测试 GitHub 和 Telegram 连通性，不下载插件或发送通知。	Tests use the current form without saving. Version checks and the plugin index use their actual endpoints. Download and notification tests only check connectivity to GitHub and Telegram respectively. They do not download plugins or send messages.	入力中の設定でテストし、保存はしません。バージョン確認とプラグイン一覧は実際の接続先を使います。ダウンロードでは GitHub、通知では Telegram への接続のみを確認し、プラグインの取得や通知の送信は行いません。
+仅启用代理的通知渠道使用此设置。	Only channels with proxy use enabled follow the notification setting.	通知設定はプロキシが有効な通知先にのみ適用されます。
+检查直连，下载自动	Direct checks, auto proxy for downloads	確認は直接接続、ダウンロードは自動選択
+已检测到本机代理	Local proxies detected	検出したローカルプロキシ
+未检测到可用的本机代理	No local proxy detected	利用可能なローカルプロキシが見つかりません
+全局连接方式	Global connection mode	全体の接続方法
+测试全局连接	Test global connection	全体設定の接続テスト

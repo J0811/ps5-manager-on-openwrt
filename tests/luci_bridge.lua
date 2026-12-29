@@ -107,6 +107,7 @@ package.loaded["nixio.fs"] = {stat = function(path)
 	return {type = "sock"}
 end}
 package.loaded["luci.http"] = http
+package.loaded["luci.i18n"] = { context = { lang = "zh-cn" } }
 package.loaded["luci.util"] = {copcall = copcall, ubus = function(service, method, args)
 	assert(service == "service" and method == "list")
 	request.queries = request.queries + 1

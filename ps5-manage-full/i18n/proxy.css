@@ -1,0 +1,17 @@
+#proxy-routes { margin-block: 16px; min-width: 0; overflow-wrap: anywhere; }
+#proxy-routes p { margin-block: 6px; }
+#proxy-routes button { max-width: 100%; white-space: normal; height: auto; }
+#proxy-routes .ps5-route {
+	display: grid;
+	grid-template-columns: minmax(8rem, 1fr) minmax(10rem, 1.3fr) auto minmax(7rem, 1fr);
+	gap: 8px;
+	align-items: center;
+	margin-block: 10px;
+}
+#proxy-routes .ps5-route label, #proxy-routes .ps5-route span { margin: 0; }
+#proxy-routes .ps5-route select { min-width: 0; width: 100%; max-width: none; }
+#proxy-routes .ps5-error { color: var(--danger, #c0392b); }
+@media (max-width: 980px) {
+	#proxy-routes .ps5-route { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+	#proxy-routes .ps5-route label, #proxy-routes .ps5-route span { grid-column: 1 / -1; }
+}

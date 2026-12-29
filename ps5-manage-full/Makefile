@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ps5-manage-full
-PKG_VERSION:=0.3.3
-PKG_RELEASE:=2
+PKG_VERSION:=0.3.4
+PKG_RELEASE:=1
 PKG_LICENSE:=MIT GPL-3.0 ISC
 PKG_MAINTAINER:=local
 
@@ -51,7 +51,7 @@ Package/ps5-manage-full/postrm = $(Package/ps5-manage-full/postinst)
 
 define Build/Prepare
 	@[ -s ./src/UPSTREAM ] || { echo "Run ../prepare.sh to prepare the OpenWrt runtime first"; exit 1; }
-	@grep -qF 'openwrt_runtime.web_index(' ./src/server/server.py || { echo "Run ../prepare.sh to refresh OpenWrt patches"; exit 1; }
+	@grep -qF 'openwrt_proxy.status(' ./src/server/server.py || { echo "Run ../prepare.sh to refresh OpenWrt patches"; exit 1; }
 	mkdir -p $(PKG_BUILD_DIR)/vendor
 	$(CP) ./src/server ./src/web ./src/titledb ./src/rulesets ./src/LICENSES $(PKG_BUILD_DIR)/
 	$(CP) ./src/vendor/dns $(PKG_BUILD_DIR)/vendor/
@@ -75,6 +75,8 @@ define Package/ps5-manage-full/install
 	$(INSTALL_DIR) $(1)/usr/lib/ps5-manage
 	$(CP) $(PKG_BUILD_DIR)/server $(1)/usr/lib/ps5-manage/
 	$(INSTALL_DATA) ./files/openwrt_runtime.py $(1)/usr/lib/ps5-manage/server/openwrt_runtime.py
+	$(INSTALL_DATA) ./files/openwrt_proxy.py $(1)/usr/lib/ps5-manage/server/openwrt_proxy.py
+	$(INSTALL_DATA) ./files/openwrt_proxy_detect.py $(1)/usr/lib/ps5-manage/server/openwrt_proxy_detect.py
 	$(INSTALL_DATA) ./files/openwrt_network.py $(1)/usr/lib/ps5-manage/server/openwrt_network.py
 	$(INSTALL_DATA) ./files/openwrt_catalog.py $(1)/usr/lib/ps5-manage/server/openwrt_catalog.py
 	$(INSTALL_DATA) ./files/ps5-manage-common.sh $(1)/usr/lib/ps5-manage/common.sh

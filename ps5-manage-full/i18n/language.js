@@ -1,28 +1,9 @@
-// The server selects a fixed language variant for each request. This script
-// only changes the user's preference, never application settings or data.
+// LuCI serves a language-specific bundle. The standalone app uses the
+// server-rendered document language. Neither interface stores a preference.
 (function () {
 	'use strict';
-	const selectors = document.querySelectorAll('select[data-ps5-language]');
-	const lang = selectors.length ? selectors[0].dataset.ps5Language : 'zh';
+	const lang = __PS5_LANG__ || document.documentElement.lang.split('-')[0];
 	window.PS5Locale = { lang };
-	const saved = document.cookie.match(/(?:^|;\s*)ps5_language=(en|ja|zh)(?:;|$)/);
-	let edited = false;
-	document.addEventListener('input', function (event) {
-		if (!event.target.matches('[data-ps5-language]')) edited = true;
-	});
-	for (const select of selectors) {
-		select.value = saved ? saved[1] : '';
-		select.addEventListener('change', function () {
-			if (edited && !window.confirm(select.dataset.reload)) {
-				select.value = saved ? saved[1] : '';
-				return;
-			}
-			const value = select.value;
-			if (!['', 'en', 'ja', 'zh'].includes(value)) return;
-			document.cookie = 'ps5_language=' + value + '; Path=/; SameSite=Lax; Max-Age=' + (value ? 31536000 : 0);
-			window.location.reload();
-		});
-	}
 
 	// LuCI caches its menu separately. Only relabel this application's links.
 	const menu = __PS5_MENU__;

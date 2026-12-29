@@ -222,14 +222,20 @@ test_luci fresh
 stage="clean removal"
 remove_package
 
-stage="upgrade from 0.3.2-r1"
+stage="upgrade from 0.3.3-r2"
 opkg install /tmp/baseline.ipk
-version_is 0.3.2-r1
+version_is 0.3.3-r2
+test "$(uci get ps5-manage.main.dns_port)" = 15353
+# Simulate an existing installation retaining its previous DNS port.
+uci set ps5-manage.main.dns_port=5353
+uci commit ps5-manage
 test "$(uci get ps5-manage.main.dns_port)" = 5353
 wait_for ready management
 # Use slirp's DNS server for the upstream check. It is independent of the LAN.
 echo '# CI local setting' >> /etc/config/ps5-manage
 echo '# CI local setting' >> /etc/ps5-manage/config.toml
+echo '{"version":1,"mode":"direct","host":"","port":0,"username":"","secret":""}' > /etc/ps5-manage/data/proxy.json
+chmod 600 /etc/ps5-manage/data/proxy.json
 echo '{"active":{"domains":[],"networks":[],"upstream_dns":"10.0.2.3"},"previous":null}' > /etc/ps5-manage/data/config.json
 sha256sum /etc/config/ps5-manage /etc/ps5-manage/config.toml /etc/ps5-manage/data/config.json > /tmp/config.sha256
 opkg install /tmp/candidate.ipk
@@ -241,6 +247,7 @@ sha256sum -c /tmp/config.sha256
 # Service state is cached for ten seconds at startup.
 sleep 11
 test_luci online
+test_luci languages
 stage="stop service"
 /etc/init.d/ps5-manage stop
 wait_for stopped
@@ -269,6 +276,9 @@ stage="gateway defaults for pre-0.3.2 configuration"
 # The implicit gateway opt-in must still work when a legacy file lacks
 # network_mode and all three per-feature options. Keep the old DNS port.
 uci delete ps5-manage.main.network_mode
+for feature in gateway_dns gateway_manual gateway_filter; do
+    uci delete "ps5-manage.main.$feature"
+done
 uci commit ps5-manage
 echo 1 > /proc/sys/net/ipv6/conf/all/forwarding
 /etc/init.d/ps5-manage reload

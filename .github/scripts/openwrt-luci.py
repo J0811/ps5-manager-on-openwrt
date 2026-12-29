@@ -2,6 +2,7 @@
 import http.client
 import ipaddress
 import json
+from pathlib import Path
 import re
 import ssl
 import subprocess
@@ -11,7 +12,7 @@ from urllib.parse import urlencode
 
 ROOT = "/cgi-bin/luci/admin/services/ps5-manage"
 LOOPBACK = "127.0.0.1"
-MODES = ("fresh", "online", "offline", "recovered", "observe", "gateway",
+MODES = ("languages", "fresh", "online", "offline", "recovered", "observe", "gateway",
          "blocked-tcp", "blocked-udp", "matched", "filter-only", "redirect-only")
 
 
@@ -79,7 +80,7 @@ class LuCI:
         check(status == 200 and b"PS5_DIAGNOSTICS_URL" in body, f"diagnostics.js HTTP {status}")
         return params["PS5_CSRF"]
 
-    def api(self, name, token=None, expected=200, *, port=15353):
+    def api(self, name, token=None, expected=200, *, port=15353, payload=None):
         if name == "ports":
             path = ROOT + "/network_action?" + urlencode({"action": "ports", "port": port})
         elif name == "diagnostics":
@@ -89,7 +90,7 @@ class LuCI:
         if token is None:
             status, headers, body = self.request(path)
         else:
-            status, headers, body = self.request(path, b"{}", "application/json; csrf=" + token)
+            status, headers, body = self.request(path, json.dumps(payload or {}).encode(), "application/json; csrf=" + token)
         print("GET" if token is None else "POST", name, status)
         check(status == expected, f"{name} expected HTTP {expected}, got {status}")
         check(headers.get_content_type() == "application/json", f"{name} content type")
@@ -98,7 +99,7 @@ class LuCI:
         return obj
 
 
-def check_languages(client, state):
+def check_languages(client, state, language, expected):
     # The standalone service listens on the LAN address, not necessarily loopback.
     # Only contact a numeric IPv4 assigned here. Never forward LuCI credentials.
     host = str(ipaddress.IPv4Address(state["status"]["host_ip"]))
@@ -113,36 +114,71 @@ def check_languages(client, state):
         "overview": ("服务概览", "Service overview", "サービス概要"),
     }
     login = ("管理员登录", "Administrator sign-in", "管理者ログイン")
-    for language, preference, expected in (
-            ("en-US", "zh", "zh"), ("ja-JP", "en", "en"), ("zh-CN", "ja", "ja"),
-            ("en-GB,en;q=0.9", None, "en"), ("ja-JP", "invalid", "ja"), ("fr-FR", None, "zh")):
-        index = ("zh", "en", "ja").index(expected)
-        prefix = expected + "/" if index else ""
-        for path in labels if preference == expected else ("settings",):
-            status, _, body = client.request(ROOT + "/" + path, language=language, preference=preference)
-            check(status == 200 and b"data-ps5-language" in body and labels[path][index].encode() in body,
-                  f"LuCI {path} language {expected} HTTP {status}")
-            if path == "settings":
-                check(f"/ps5-manage/{prefix}diagnostics.js?v=".encode() in body,
-                      f"LuCI {expected} diagnostics script")
-        headers = {"Accept-Language": language, "Host": f"{host}:{port}"}
-        if preference:
-            headers["Cookie"] = "ps5_language=" + preference
-        conn = http.client.HTTPSConnection(host, port, timeout=30, context=ssl._create_unverified_context())
-        try:
-            conn.request("GET", "/", headers=headers)
-            response = conn.getresponse()
-            body = response.read()
-            tag = expected if index else "zh-CN"
-            suffix = "." + expected if index else ""
-            check(response.status == 200 and f'<html lang="{tag}">'.encode() in body
-                  and body.count(b"data-ps5-language") >= 2 and login[index].encode() in body
-                  and f'/core{suffix}.js'.encode() in body, f"standalone {expected} HTTP {response.status}")
-            vary = {v.strip().lower() for v in response.getheader("Vary", "").split(",")}
-            check({"cookie", "accept-language"} <= vary, "standalone language cache headers")
-        finally:
-            conn.close()
-    print("LuCI and standalone zh/en/ja, browser preferences and cookie overrides passed")
+    # Old plugin cookies and the browser must not override the router.
+    preference = "zh" if expected != "zh" else "ja"
+    index = ("zh", "en", "ja").index(expected)
+    prefix = expected + "/" if index else ""
+    for path in labels:
+        status, _, body = client.request(ROOT + "/" + path, language=language, preference=preference)
+        check(status == 200 and b"data-ps5-language" not in body and labels[path][index].encode() in body,
+              f"LuCI {path} language {expected} HTTP {status}")
+        if path == "settings":
+            check(f"/ps5-manage/{prefix}diagnostics.js?v=".encode() in body,
+                  f"LuCI {expected} diagnostics script")
+            check(f"/ps5-manage/{prefix}proxy_routes.js?v=".encode() in body,
+                  f"LuCI {expected} proxy editor")
+    headers = {"Accept-Language": language, "Host": f"{host}:{port}"}
+    headers["Cookie"] = "ps5_language=" + preference
+    conn = http.client.HTTPSConnection(host, port, timeout=30, context=ssl._create_unverified_context())
+    try:
+        conn.request("GET", "/", headers=headers)
+        response = conn.getresponse()
+        body = response.read()
+        tag = expected if index else "zh-CN"
+        suffix = "." + expected if index else ""
+        check(response.status == 200 and f'<html lang="{tag}">'.encode() in body
+              and b"data-ps5-language" not in body and login[index].encode() in body
+              and f'/core{suffix}.js'.encode() in body, f"standalone {expected} HTTP {response.status}")
+        vary = {v.strip().lower() for v in response.getheader("Vary", "").split(",")}
+        check("accept-language" in vary and "cookie" not in vary, "standalone language cache headers")
+    finally:
+        conn.close()
+    print("LuCI and standalone", expected, "passed with Accept-Language", language)
+
+
+def exercise_languages(client):
+    # Explicitly opt into changing configuration only on the disposable QEMU guest.
+    check(Path("/dev/vdb").is_block_device() and Path("/tmp/openwrt-guest.sh").exists(), "guest expected")
+    token = client.settings()
+    initial = client.api("proxy")
+    check(initial["mode"] == "direct" and set(initial["routes"].values()) == {"inherit"},
+          "legacy proxy migration")
+    changes = {"index": "direct", "download": "auto", "notify": "passwall2"}
+    saved = client.api("proxy", token, payload={"routes": changes})
+    check(saved["mode"] == "direct" and all(saved["routes"][k] == v for k, v in changes.items()),
+          "per-purpose save changed global proxy")
+    legacy = client.api("proxy", token, payload={"mode": "direct"})
+    check(legacy["routes"] == saved["routes"], "legacy editor erased per-purpose settings")
+    print("Migrated legacy proxy and preserved custom routes")
+    state = client.api("state")
+    config = Path("/etc/config/luci")
+    original = config.read_bytes()
+    try:
+        # No translation package downloads are needed to simulate registered tags.
+        subprocess.run(["uci", "set", "luci.languages=internal"], check=True)
+        for key in ("ja", "zh_cn"):
+            subprocess.run(["uci", "set", "luci.languages." + key + "=" + key], check=True)
+        for lang, accept, expected in (
+                ("zh_cn", "en-US", "zh"), ("en", "ja-JP", "en"), ("ja", "zh-CN", "ja"),
+                ("auto", "xx-YY,ja-JP;q=0.9", "ja"), ("auto", "zh-CN", "zh"),
+                ("auto", "xx-YY", "en")):
+            subprocess.run(["uci", "set", "luci.main.lang=" + lang], check=True)
+            subprocess.run(["uci", "commit", "luci"], check=True)
+            check_languages(client, state, accept, expected)
+    finally:
+        subprocess.run(["uci", "-q", "revert", "luci"], check=False)
+        config.write_bytes(original)
+    print("LuCI and standalone follow router language, including auto and legacy cookies")
 
 
 def check_ports(client, token, port):
@@ -256,7 +292,6 @@ def exercise(client, mode):
     else:
         check(not service["observe_ip"] and service["observed_connections"] is None, "unexpected observation")
     if mode == "online":
-        check_languages(client, state)
         for path, marker in (("network", "network_mode"), ("ps5", "ps5-add-form"),
                              ("policy", "pol-mode"), ("overview", "network_mode")):
             status, _, body = client.request(ROOT + "/" + path)
@@ -269,7 +304,17 @@ def exercise(client, mode):
         ports = check_ports(client, token, 15353)
         check(ports["tcp"] == ports["udp"] == "free", "fresh DNS ports")
         return
-    for name in ("selfcheck", "notify", "proxy", "updates", "host/updates", "saves/auto"):
+    proxy = client.api("proxy")
+    keys = {"service", "webkit", "index", "download", "notify"}
+    check(set(proxy["routes"]) == set(proxy["effective_routes"]) == keys, "proxy purposes")
+    check(isinstance(proxy["providers"], list) and "password" not in proxy, "proxy disclosure")
+    if mode == "online":
+        client.api("proxy/test", token, 400, payload={"purpose": "invalid"})
+        denied = client.api("proxy/test", token, 502, payload={
+            "mode": "direct", "routes": {"index": "configured"}, "purpose": "index"})
+        check(denied.get("error"), "unavailable proxy was not blocked")
+        check(client.api("proxy")["routes"] == proxy["routes"], "proxy test changed saved routes")
+    for name in ("selfcheck", "notify", "updates", "host/updates", "saves/auto"):
         client.api(name)
     check(client.api("selfcheck", "invalid", 403).get("code") == "E107", "invalid CSRF token accepted")
     rows = client.api("selfcheck", token)["last"]["results"]
@@ -299,7 +344,10 @@ def main():
     check(password, "an ephemeral guest password is required")
     client.login(password)
     try:
-        exercise(client, mode)
+        if mode == "languages":
+            exercise_languages(client)
+        else:
+            exercise(client, mode)
     finally:
         client.request("/cgi-bin/luci/admin/logout")
     print(f"LuCI {mode} passed")

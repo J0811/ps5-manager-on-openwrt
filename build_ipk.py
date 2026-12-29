@@ -93,6 +93,9 @@ def package_files(source, install, version, stage):
             raise ValueError(f'Unsupported install rule: {line}')
     required = {'usr/lib/ps5-manage/server/server.py', 'usr/lib/ps5-manage/UPSTREAM',
                 'usr/lib/ps5-manage/server/openwrt_network.py',
+                'usr/lib/ps5-manage/server/openwrt_proxy.py',
+                'usr/lib/ps5-manage/server/openwrt_proxy_detect.py',
+                'usr/lib/ps5-manage/server/storage.py',
                 'usr/lib/lua/luci/view/ps5-manage/network_diag.htm',
                 'usr/lib/lua/luci/view/ps5-manage/network_preview.htm',
                 'www/luci-static/resources/ps5-manage/network_preview.js',
@@ -108,7 +111,7 @@ def package_files(source, install, version, stage):
     missing = required.difference(payload)
     if missing:
         raise ValueError('Incomplete combined package: ' + ', '.join(sorted(missing)))
-    if b"openwrt_runtime.web_index(" not in payload['usr/lib/ps5-manage/server/server.py'][0]:
+    if b"openwrt_proxy.status(" not in payload['usr/lib/ps5-manage/server/server.py'][0]:
         raise ValueError('Outdated OpenWrt integration. Run ./prepare.sh and rebuild.')
     return payload
 

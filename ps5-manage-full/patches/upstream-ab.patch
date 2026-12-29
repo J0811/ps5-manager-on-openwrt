@@ -1,0 +1,1408 @@
+diff --git a/server/netproxy.py b/server/netproxy.py
+--- a/server/netproxy.py
++++ b/server/netproxy.py
+@@ -342,7 +342,7 @@
+         'host': str(form.get('host') or ''),
+         'port': int(form.get('port') or 0),
+         'username': str(form.get('username') or ''),
+-        'has_password': bool(form.get('password')),
++        'has_password': bool(form.get('password')) or not form.get('credentials_ok', True),
+         'credentials_ok': bool(form.get('credentials_ok', True)),
+         'error': effective['error'],
+     }
+@@ -364,9 +364,14 @@
+
+ # ------------------------------------------------------------------ SOCKS5 --
+
+-def _recv_exact(sock, size):
++def _recv_exact(sock, size, deadline=None):
+     data = b''
+     while len(data) < size:
++        if deadline is not None:
++            remaining = deadline - time.monotonic()
++            if remaining <= 0:
++                raise _Socks5Error('SOCKS5 代理握手超时')
++            sock.settimeout(remaining)
+         chunk = sock.recv(size - len(data))
+         if not chunk:
+             raise _Socks5Error('SOCKS5 代理提前关闭了连接')
+@@ -379,21 +384,23 @@
+     """Open a TCP tunnel to target_host:target_port through a SOCKS5 proxy."""
+     if timeout is socket._GLOBAL_DEFAULT_TIMEOUT:
+         timeout = None
++    deadline = (time.monotonic() + float(timeout)) if timeout is not None else None
+     sock = socket.create_connection((proxy_host, int(proxy_port)), timeout=timeout)
+     try:
+-        methods = [0x00, 0x02] if username or password else [0x00]
++        has_auth = bool(username or password)
++        methods = [0x00, 0x02] if has_auth else [0x00]
+         sock.sendall(bytes([0x05, len(methods), *methods]))
+-        version, method = _recv_exact(sock, 2)
++        version, method = _recv_exact(sock, 2, deadline)
+         if version != 5:
+             raise _Socks5Error('SOCKS5 代理返回了不识别的版本')
+-        if method == 0x02:
++        if method == 0x02 and has_auth:
+             user = username.encode('utf-8')
+             secret = password.encode('utf-8')
+             if len(user) > 255 or len(secret) > 255:
+                 raise _Socks5Error('SOCKS5 用户名或密码过长')
+             sock.sendall(bytes([0x01, len(user)]) + user + bytes([len(secret)]) + secret)
+-            reply = _recv_exact(sock, 2)
+-            if reply[1] != 0:
++            reply = _recv_exact(sock, 2, deadline)
++            if reply[0] != 0x01 or reply[1] != 0:
+                 raise _Socks5Error('SOCKS5 用户名或密码不正确')
+         elif method != 0x00:
+             raise _Socks5Error('SOCKS5 代理要求认证，但未填写用户名和密码'
+@@ -413,22 +420,24 @@
+                 raise _Socks5Error('目标主机名过长')
+             encoded = b'\x03' + bytes([len(host)]) + host
+         sock.sendall(b'\x05\x01\x00' + encoded + struct.pack('!H', int(target_port)))
+-        version, reply, _, family = _recv_exact(sock, 4)
++        version, reply, _, family = _recv_exact(sock, 4, deadline)
+         if version != 5:
+             raise _Socks5Error('SOCKS5 代理返回了不识别的版本')
+         if reply != 0:
+             raise _Socks5Error(f'SOCKS5 代理无法连接 {target_host}:{target_port}'
+                                f'（{_SOCKS_ERRORS.get(reply, f"错误 {reply}")}）')
+         if family == 1:
+-            _recv_exact(sock, 4)
++            _recv_exact(sock, 4, deadline)
+         elif family == 4:
+-            _recv_exact(sock, 16)
++            _recv_exact(sock, 16, deadline)
+         elif family == 3:
+-            length = _recv_exact(sock, 1)[0]
+-            _recv_exact(sock, length)
++            length = _recv_exact(sock, 1, deadline)[0]
++            _recv_exact(sock, length, deadline)
+         else:
+             raise _Socks5Error('SOCKS5 代理返回了不支持的地址类型')
+-        _recv_exact(sock, 2)
++        _recv_exact(sock, 2, deadline)
++        if timeout is not None:
++            sock.settimeout(timeout)
+         return sock
+     except Exception:
+         try:
+@@ -497,7 +506,9 @@
+ def opener(redirect=None, environ=None, config=None):
+     """Opener for internet fetches: the configured proxy, or a direct link."""
+     effective = _resolve(environ=environ, config=config)
+-    if effective['error'] or not effective['url'] or effective['mode'] in ('direct', ''):
++    if effective['error']:
++        raise ProxyError(f'代理配置不可用：{effective["error"]}')
++    if not effective['url'] or effective['mode'] in ('direct', ''):
+         handlers = [urllib.request.ProxyHandler({})]
+     elif effective['mode'] == 'http':
+         handlers = [urllib.request.ProxyHandler({'http': effective['url'], 'https': effective['url']})]
+@@ -521,6 +532,9 @@
+             code = getattr(response, 'status', None) or response.getcode()
+         return {'ok': True, 'status': int(code or 200), 'url': target,
+                 'elapsed_ms': int((time.monotonic() - started) * 1000)}
++    except ProxyError as exc:
++        return {'ok': False, 'error': str(exc),
++                'elapsed_ms': int((time.monotonic() - started) * 1000)}
+     except urllib.error.HTTPError as exc:
+         code = exc.code
+         exc.close()
+diff --git a/server/plugin_updates.py b/server/plugin_updates.py
+--- a/server/plugin_updates.py
++++ b/server/plugin_updates.py
+@@ -15,7 +15,6 @@
+ import hashlib
+ import json
+ import logging
+-import os
+ import re
+ import threading
+ import time
+@@ -49,13 +48,35 @@
+     return headers
+
+
++class _HttpsOnlyRedirect(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self, req, fp, code, msg, headers, newurl):
++        if urllib.parse.urlsplit(newurl).scheme != 'https':
++            raise urllib.error.HTTPError(req.full_url, code, '拒绝跳转到非 HTTPS 地址', headers, fp)
++        return super().redirect_request(req, fp, code, msg, headers, newurl)
++
++
+ def _open(request, timeout):
+     """Default opener: the upstream lives on the internet, so it may use the proxy."""
+-    return netproxy.opener().open(request, timeout=timeout)
++    return netproxy.opener(redirect=_HttpsOnlyRedirect).open(request, timeout=timeout)
+
+
+ class PluginUpdateError(RuntimeError):
+     pass
++
++
++_PRERELEASE = re.compile(r'[-._]?(alpha|a|beta|b|rc|pre)[._-]?(\d*)', re.IGNORECASE)
++
++
++def _version_key(text):
++    """Comparable key where '1.13-rc2' sorts below '1.13'."""
++    raw = str(text or '').strip()
++    match = _PRERELEASE.search(raw)
++    if match:
++        base = tuple(int(part) for part in re.findall(r'\d+', raw[:match.start()]))
++        stage = {'alpha': 0, 'a': 0, 'beta': 1, 'b': 1, 'pre': 2, 'rc': 3}.get(match.group(1).lower(), 2)
++        num = int(match.group(2)) if match.group(2) else 0
++        return (base, 0, stage, num)
++    return (tuple(int(part) for part in re.findall(r'\d+', raw)), 1, 0, 0)
+
+
+ def version_numbers(text):
+@@ -64,9 +85,9 @@
+
+
+ def local_is_newer(local, upstream):
+-    """True only when the numbers say so; anything uncertain is not 'newer'."""
+-    mine, theirs = version_numbers(local), version_numbers(upstream)
+-    return bool(mine and theirs) and mine > theirs
++    """True only when the version keys say so; pre-release stays below its final release."""
++    mine, theirs = _version_key(local), _version_key(upstream)
++    return bool(mine[0] and theirs[0]) and mine > theirs
+
+
+ def _clean_entry(raw):
+@@ -117,11 +138,11 @@
+     return None
+
+
+-def match_upstream(item, index):
++def match_upstream(item, index, _by_name=None, _sorted_index=None):
+     """The upstream entry describing this repository item, or None."""
+     filename = str(item.get('filename') or '')
+     pinned = item.get('upstream')
+-    by_name = {entry['name'].lower(): entry for entry in index}
++    by_name = _by_name if _by_name is not None else {entry['name'].lower(): entry for entry in index}
+     if isinstance(pinned, str) and pinned.lower() in by_name:
+         return by_name[pinned.lower()]
+     checksum = str(item.get('checksum') or '').lower()
+@@ -129,7 +150,8 @@
+         if entry['filename'] == filename or (checksum and entry['checksum'] == checksum):
+             return entry
+     # Longest name first: "ftpsrv-drakmor_1.16.elf" is not an "ftpsrv" build.
+-    for entry in sorted(index, key=lambda entry: len(entry['name']), reverse=True):
++    ordered = _sorted_index if _sorted_index is not None else sorted(index, key=lambda entry: len(entry['name']), reverse=True)
++    for entry in ordered:
+         if _follows_name(filename, entry['name']):
+             return entry
+     for key in (item.get('name'), item.get('id')):
+@@ -181,10 +203,8 @@
+         return document if isinstance(document, dict) else {}
+
+     def _save_cache(self, document):
+-        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+-        temporary = self.cache_path.with_name('.' + self.cache_path.name + '.tmp')
+-        temporary.write_text(json.dumps(document, ensure_ascii=False) + '\n', encoding='utf-8')
+-        os.replace(temporary, self.cache_path)
++        from storage import atomic_write_json
++        atomic_write_json(self.cache_path, document, mode=0o644, trailing_newline=True)
+
+     def _fetch(self, url, limit, timeout, progress=None):
+         request = urllib.request.Request(url, headers=_headers(url))
+@@ -208,7 +228,15 @@
+                         size += len(chunk)
+                         progress(size, total)
+                     data = b''.join(chunks)
+-        except OSError as exc:  # URLError, HTTPError, timeouts are all OSError
++        except urllib.error.HTTPError as exc:
++            code = exc.code
++            reason = getattr(exc, 'reason', '') or ''
++            try:
++                exc.close()
++            except Exception:
++                pass
++            raise PluginUpdateError(f'上游返回 HTTP {code}' + (f'（{reason}）' if reason else '')) from exc
++        except OSError as exc:  # URLError, timeouts are OSError
+             reason = getattr(exc, 'reason', None) or exc
+             raise PluginUpdateError(f'无法连接上游：{reason}{netproxy.hint()}') from exc
+         if len(data) > limit:
+@@ -265,11 +293,13 @@
+         items, available = {}, 0
+         if index:
+             payloads = self.repo.catalog()['payloads']
++            by_name = {entry['name'].lower(): entry for entry in index}
++            sorted_index = sorted(index, key=lambda entry: len(entry['name']), reverse=True)
+             for item in payloads:
+                 filename = item.get('filename')
+                 if not isinstance(filename, str):
+                     continue
+-                entry = match_upstream(item, index)
++                entry = match_upstream(item, index, _by_name=by_name, _sorted_index=sorted_index)
+                 if entry is None:
+                     continue
+                 local_sum = str(item.get('checksum') or '').lower()
+diff --git a/server/notify.py b/server/notify.py
+--- a/server/notify.py
++++ b/server/notify.py
+@@ -18,7 +18,6 @@
+ import ipaddress
+ import json
+ import logging
+-import os
+ import re
+ import socket
+ import threading
+@@ -63,6 +62,8 @@
+
+ def _check_url(value, what):
+     value = str(value or '').strip()
++    if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7f for ch in value):
++        raise NotifyError(f'{what}包含非法空白或控制字符')
+     parts = urllib.parse.urlsplit(value)
+     if parts.scheme not in ('http', 'https') or not parts.hostname:
+         raise NotifyError(f'{what}必须是 http:// 或 https:// 开头的地址')
+@@ -72,14 +73,8 @@
+
+
+ def _atomic(path, document):
+-    path = Path(path)
+-    temporary = path.with_name('.' + path.name + '.tmp')
+-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-    with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+-        json.dump(document, stream, ensure_ascii=False, indent=1)
+-        stream.flush()
+-        os.fsync(stream.fileno())
+-    os.replace(temporary, path)
++    from storage import atomic_write_json
++    atomic_write_json(path, document, mode=0o600, indent=1)
+
+
+ class NotifyStore:
+@@ -99,8 +94,8 @@
+         except (OSError, ValueError, AttributeError):
+             self.items = []
+
+-    def _save(self):
+-        _atomic(self.path, {'version': 1, 'channels': self.items})
++    def _save(self, items=None):
++        _atomic(self.path, {'version': 1, 'channels': self.items if items is None else items})
+
+     def _secrets(self, item):
+         if not item.get('secret'):
+@@ -148,7 +143,10 @@
+         with self.lock:
+             for item in self.items:
+                 if item['id'] == ident:
+-                    return {**item, **self._secrets(item)}
++                    try:
++                        return {**item, **self._secrets(item)}
++                    except Exception as exc:
++                        raise NotifyError('通知密钥无法解密，请重新填写') from exc
+         raise NotifyError('没有这个通知渠道')
+
+     def save(self, raw):
+@@ -201,24 +199,30 @@
+                 values['url'] = _check_url(values['url'], 'Webhook 地址')
+             if kind == 'telegram' and not re.fullmatch(r'\d{3,15}:[A-Za-z0-9_-]{20,100}', values['token']):
+                 raise NotifyError('Telegram 机器人令牌格式不正确（形如 123456:ABC…）')
+-            if kind == 'ntfy' and not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', values['topic']):
+-                raise NotifyError('ntfy 主题只能包含字母、数字、下划线和连字符')
++            if kind == 'ntfy':
++                if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', values['topic']):
++                    raise NotifyError('ntfy 主题只能包含字母、数字、下划线和连字符')
++                token = values.get('token', '')
++                if token and (len(token) > 512 or any(ord(ch) < 0x20 or ord(ch) == 0x7f or ch in '\r\n' for ch in token)):
++                    raise NotifyError('ntfy 访问令牌格式不正确')
+             if kind == 'bark' and not re.fullmatch(r'[A-Za-z0-9]{8,64}', values['device_key']):
+                 raise NotifyError('Bark 设备密钥格式不正确')
+             item['secret'] = self._seal(ident, values)
+             if existing is None:
+-                self.items.append(item)
++                updated = [*self.items, item]
+             else:
+-                self.items = [item if old['id'] == ident else old for old in self.items]
+-            self._save()
++                updated = [item if old['id'] == ident else old for old in self.items]
++            self._save(updated)
++            self.items = updated
+             return self.public(item)
+
+     def delete(self, ident):
+         with self.lock:
+             if not any(item['id'] == ident for item in self.items):
+                 raise NotifyError('没有这个通知渠道')
+-            self.items = [item for item in self.items if item['id'] != ident]
+-            self._save()
++            updated = [item for item in self.items if item['id'] != ident]
++            self._save(updated)
++            self.items = updated
+
+     # ---- backup ----
+     def document(self):
+@@ -244,28 +248,51 @@
+                     'events': [event for event in raw.get('events') or [] if event in EVENTS],
+                     'use_proxy': raw.get('use_proxy', True) is not False,
+                     'secret': str(raw.get('secret') or '')}
++            valid = True
+             for key in public:
+-                item[key] = str(raw.get(key) or '')
+-            items.append(item)
++                value = str(raw.get(key) or '').strip()
++                if key == 'server':
++                    try:
++                        value = _check_url(value or DEFAULT_SERVER[raw['type']], '服务器地址')
++                    except NotifyError:
++                        valid = False
++                        break
++                elif key == 'chat_id' and not re.fullmatch(r'-?\d{1,20}|@[A-Za-z][A-Za-z0-9_]{3,63}', value):
++                    valid = False
++                    break
++                item[key] = value
++            if valid:
++                items.append(item)
+         with self.lock:
+             if not with_key:
+                 current = {item['id']: item.get('secret', '') for item in self.items}
+                 for item in items:
+                     item['secret'] = current.get(item['id'], '')
++            self._save(items)
+             self.items = items
+-            self._save()
+             return len(items), sum(1 for item in items if not item['secret'])
+
+
+ # ------------------------------------------------------------- delivery ---
+
+ class _SameScheme(urllib.request.HTTPRedirectHandler):
+-    """Follow a redirect only when it keeps the scheme (no https -> http)."""
++    """Follow a redirect only when it keeps the scheme and doesn't cross into private hosts."""
+
+     def redirect_request(self, req, fp, code, msg, headers, newurl):
+-        if urllib.parse.urlsplit(newurl).scheme != urllib.parse.urlsplit(req.full_url).scheme:
++        old_parts = urllib.parse.urlsplit(req.full_url)
++        new_parts = urllib.parse.urlsplit(newurl)
++        if new_parts.scheme not in ('http', 'https') or new_parts.scheme != old_parts.scheme:
+             raise urllib.error.HTTPError(req.full_url, code, '拒绝跨协议重定向', headers, fp)
+-        return super().redirect_request(req, fp, code, msg, headers, newurl)
++        old_host = old_parts.hostname or ''
++        new_host = new_parts.hostname or ''
++        if not is_private(old_host) and is_private(new_host):
++            raise urllib.error.HTTPError(req.full_url, code, '拒绝跳转到内网地址', headers, fp)
++        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
++        if redirected is not None and (old_host.lower(), old_parts.port) != (new_host.lower(), new_parts.port):
++            redirected.remove_header('Authorization')
++            if redirected.unredirected_hdrs:
++                redirected.unredirected_hdrs.pop('Authorization', None)
++        return redirected
+
+
+ def is_private(host, resolver=socket.getaddrinfo):
+@@ -280,12 +307,23 @@
+     return bool(addresses) and all(a.is_private or a.is_loopback or a.is_link_local for a in addresses)
+
+
++def _http_only_opener(*handlers):
++    director = urllib.request.OpenerDirector()
++    for handler in (*handlers, urllib.request.HTTPHandler(), urllib.request.HTTPSHandler(),
++                    urllib.request.HTTPErrorProcessor(), urllib.request.HTTPDefaultErrorHandler()):
++        director.add_handler(handler)
++    return director
++
++
+ def default_opener(url, use_proxy):
+-    host = urllib.parse.urlsplit(url).hostname or ''
++    parsed = urllib.parse.urlsplit(url)
++    if parsed.scheme not in ('http', 'https'):
++        raise NotifyError('仅支持 http:// 或 https:// 通知地址')
++    host = parsed.hostname or ''
+     if use_proxy and not is_private(host):
+         import netproxy
+         return netproxy.opener(redirect=_SameScheme)
+-    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _SameScheme())
++    return _http_only_opener(urllib.request.ProxyHandler({}), _SameScheme())
+
+
+ def build_request(channel, message):
+@@ -310,6 +348,8 @@
+         url = f'{TELEGRAM_API}/bot{channel["token"]}/sendMessage'
+         payload = {'chat_id': channel['chat_id'], 'text': f'{message["title"]}\n{message["body"]}'.strip(),
+                    'disable_web_page_preview': True}
++    if urllib.parse.urlsplit(url).scheme not in ('http', 'https'):
++        raise NotifyError('仅支持 http:// 或 https:// 通知地址')
+     data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+     return urllib.request.Request(url, data=data, headers=headers, method='POST')
+
+@@ -375,6 +415,8 @@
+
+     def _ensure_worker(self):
+         with self.cond:
++            if self.stopped:
++                return
+             if self.thread is None or not self.thread.is_alive():
+                 self.thread = threading.Thread(target=self._work, name='notify', daemon=True)
+                 self.thread.start()
+diff --git a/server/backup.py b/server/backup.py
+--- a/server/backup.py
++++ b/server/backup.py
+@@ -26,6 +26,7 @@
+ import shutil
+ import tarfile
+ import tempfile
++import threading
+ import time
+ from pathlib import Path
+
+@@ -168,6 +169,7 @@
+         self.policy, self.apply_policy = policy, apply_policy
+         self.labels, self.console, self.repo, self.notify = labels, console, repo, notify
+         self.clock = clock
++        self._restore_lock = threading.Lock()
+
+     # ---------- housekeeping ----------
+     def cleanup(self):
+@@ -294,14 +296,17 @@
+         work = self._workdir()
+         path = work / 'upload'
+         remaining = length
+-        with _private(path) as writer:
+-            while remaining:
+-                chunk = stream.read(min(CHUNK, remaining))
+-                if not chunk:
+-                    shutil.rmtree(work, ignore_errors=True)
+-                    raise BackupError('上传中断，请重试')
+-                remaining -= len(chunk)
+-                writer.write(chunk)
++        try:
++            with _private(path) as writer:
++                while remaining:
++                    chunk = stream.read(min(CHUNK, remaining))
++                    if not chunk:
++                        raise BackupError('上传中断，请重试')
++                    remaining -= len(chunk)
++                    writer.write(chunk)
++        except BaseException:
++            shutil.rmtree(work, ignore_errors=True)
++            raise
+         return path
+
+     def _unpack(self, path, passphrase):
+@@ -367,7 +372,11 @@
+
+     def restore(self, path, passphrase=''):
+         """Apply an uploaded backup; returns {'manifest': ..., 'items': [...]}."""
+-        try:
++        if not self._restore_lock.acquire(blocking=False):
++            self.discard(path)
++            raise BackupError('已有恢复任务正在进行，请稍后再试')
++        try:
++            self._key_installed = False
+             manifest, folder = self._unpack(path, passphrase)
+             items = []
+             for part, step in (('policy', self._restore_policy), ('labels', self._restore_labels),
+@@ -388,6 +397,7 @@
+             return {'manifest': summary, 'items': items}
+         finally:
+             self.discard(path)
++            self._restore_lock.release()
+
+     @staticmethod
+     def _read(folder, name):
+@@ -446,6 +456,7 @@
+         key_path = folder / 'nas.key'
+         key = key_path.read_bytes() if key_path.is_file() else None
+         count, blank = self.nas.restore(raw, key=key)
++        self._key_installed = key is not None
+         if key is not None:
+             return 'restored', f'{count} 个连接，账号与密钥一起恢复'
+         detail = f'{count} 个连接'
+@@ -457,7 +468,7 @@
+         raw = self._read(folder, 'notify.json')
+         if raw is None or self.notify is None:
+             return None
+-        count, blank = self.notify.restore(raw, with_key=(folder / 'nas.key').is_file())
++        count, blank = self.notify.restore(raw, with_key=bool(getattr(self, '_key_installed', False)))
+         detail = f'{count} 个渠道'
+         if blank:
+             detail += f'；备份不含密钥，其中 {blank} 个需要重新填写令牌'
+@@ -472,6 +483,7 @@
+         if not isinstance(items, list):
+             raise ValueError('repo.json 格式不正确')
+         repo = self.repo
++        allowed_fields = set(getattr(repo, '_FIELDS', ('name', 'version', 'category', 'author', 'description', 'source'))) | {'upstream', 'last_update', 'size'}
+         added, skipped = [], []
+         with repo.lock:
+             document = repo.catalog()
+@@ -501,8 +513,9 @@
+                     continue
+                 temporary = repo.payloads / ('.' + filename + '.tmp')
+                 shutil.copyfile(source, temporary)
++                os.chmod(temporary, 0o644)
+                 os.replace(temporary, repo.payloads / filename)
+-                entry = {field: item[field] for field in item if isinstance(field, str)}
++                entry = {field: item[field] for field in item if field in allowed_fields}
+                 entry.update({'id': key, 'filename': filename, 'url': repo.base_url + filename,
+                               'checksum': digest})
+                 document['payloads'] = [p for p in document['payloads'] if p.get('filename') != repo._SEED_FILE]
+@@ -518,11 +531,14 @@
+                     stored = folder / 'repo' / 'versions' / checksum
+                     if not stored.is_file():
+                         continue
++                    if hashlib.sha256(stored.read_bytes()).hexdigest() != checksum:
++                        continue
+                     repo.versions.mkdir(parents=True, exist_ok=True)
+-                    target = repo.versions / record['checksum']
++                    target = repo.versions / checksum
+                     if not target.is_file():
+-                        temporary = repo.versions / ('.' + record['checksum'] + '.tmp')
++                        temporary = repo.versions / ('.' + checksum + '.tmp')
+                         shutil.copyfile(stored, temporary)
++                        os.chmod(temporary, 0o644)
+                         os.replace(temporary, target)
+                     records.append(record)
+                 if records:
+diff --git a/server/server.py b/server/server.py
+--- a/server/server.py
++++ b/server/server.py
+@@ -40,6 +40,7 @@
+ from host_updates import HostUpdates, HostUpdateError
+ from version import VERSION, WEB_FILE_PATTERN, version_info
+ from updates import UpdateManager, UpdateError, ACTIVE as UPDATE_ACTIVE
++from storage import atomic_write_json
+
+
+ class AuthManager:
+@@ -54,6 +55,7 @@
+         self.sessions = OrderedDict()
+         self.attempts = OrderedDict()
+         self.lock = threading.RLock()
++        self._pw_attempts = []
+         self.session_path = Path(session_path) if session_path else None
+         self._load()
+
+@@ -62,6 +64,10 @@
+     def _token_key(token):
+         return hashlib.sha256(token.encode()).hexdigest()
+
++    @staticmethod
++    def _is_number(value):
++        return isinstance(value, (int, float)) and not isinstance(value, bool)
++
+     def _load(self):
+         if not self.session_path:
+             return
+@@ -69,37 +75,43 @@
+             saved = json.loads(self.session_path.read_text(encoding='utf-8'))
+         except (OSError, ValueError):
+             return
++        items = saved.get('sessions', []) if isinstance(saved, dict) else []
++        if not isinstance(items, list):
++            return
+         now = time.time()
+-        for item in saved.get('sessions', []):
++        for item in items:
+             if not isinstance(item, dict):
+                 continue
+             key, csrf = item.get('key'), item.get('csrf')
+-            expires, created = item.get('expires'), item.get('created') or now
++            expires, created = item.get('expires'), item.get('created')
+             if not (isinstance(key, str) and isinstance(csrf, str)):
+                 continue
+-            if not isinstance(expires, (int, float)) or expires <= now:
++            if not self._is_number(expires) or expires <= now:
+                 continue
+-            self.sessions[key] = {'csrf': csrf, 'expires': expires, 'saved': expires,
+-                                  'created': float(created), 'hashed': True}
++            try:
++                created_val = float(created) if self._is_number(created) else now
++            except (TypeError, ValueError):
++                continue
++            if now - created_val > self.MAX_SECONDS:
++                continue
++            self.sessions[key] = {'csrf': csrf, 'expires': float(expires), 'saved': float(expires),
++                                  'created': created_val, 'hashed': True}
+
+     def _save(self):
+         if not self.session_path:
+             return
++        now = time.time()
++        payload = {'sessions': [
++            {'key': key, 'csrf': value['csrf'], 'expires': value['expires'],
++             'created': value.get('created', now)}
++            for key, value in self.sessions.items()]}
++        try:
++            atomic_write_json(self.session_path, payload, mode=0o600)
++        except OSError as exc:
++            logging.warning('Failed to persist sessions: %s', exc)
++            return
+         for value in self.sessions.values():
+             value['saved'] = value['expires']
+-        payload = {'sessions': [
+-            {'key': key, 'csrf': value['csrf'], 'expires': value['expires'],
+-             'created': value.get('created', time.time())}
+-            for key, value in self.sessions.items()]}
+-        try:
+-            self.session_path.parent.mkdir(parents=True, exist_ok=True)
+-            tmp = self.session_path.with_suffix('.tmp')
+-            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-            with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+-                json.dump(payload, handle)
+-            os.replace(tmp, self.session_path)
+-        except OSError:
+-            pass
+
+     @staticmethod
+     def make_credentials(password):
+@@ -110,12 +122,17 @@
+         digest = hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(salt), iterations).hex()
+         return {'salt': salt, 'iterations': iterations, 'password_hash': digest}
+
+-    def verify(self, password):
++    @staticmethod
++    def _verify_credentials(creds, password):
+         if not isinstance(password, str) or len(password) > 256:
+             return False
+-        c = self.credentials
+-        digest = hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(c['salt']), c['iterations']).hex()
+-        return hmac.compare_digest(digest, c['password_hash'])
++        digest = hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(creds['salt']), creds['iterations']).hex()
++        return hmac.compare_digest(digest, creds['password_hash'])
++
++    def verify(self, password):
++        with self.lock:
++            creds = dict(self.credentials)
++        return self._verify_credentials(creds, password)
+
+     def login(self, client, password):
+         with self.lock:
+@@ -123,7 +140,13 @@
+             attempts = [x for x in self.attempts.get(client, []) if x > now - 60]
+             if len(attempts) >= 6:
+                 raise PermissionError('尝试过于频繁，请稍后再试')
+-            if not self.verify(password):
++            creds = dict(self.credentials)
++        # Run expensive PBKDF2 outside self.lock so active authenticated API calls stay responsive.
++        ok = self._verify_credentials(creds, password)
++        with self.lock:
++            now = time.monotonic()
++            attempts = [x for x in self.attempts.get(client, []) if x > now - 60]
++            if not ok or creds != self.credentials:
+                 attempts.append(now)
+                 self.attempts[client] = attempts
+                 if len(self.attempts) > 1024:
+@@ -131,10 +154,10 @@
+                 raise PermissionError('密码不正确')
+             self.attempts.pop(client, None)
+             wall = time.time()
+-            monotonic = time.monotonic()
+             self.sessions = OrderedDict(
+                 (k, v) for k, v in self.sessions.items()
+-                if v['expires'] > (wall if v.get('hashed') else monotonic))
++                if v['expires'] > (wall if v.get('hashed') else now)
++                and (not v.get('hashed') or wall - float(v.get('created', wall)) <= self.MAX_SECONDS))
+             if len(self.sessions) >= 64:
+                 self.sessions.popitem(last=False)
+             token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+@@ -279,10 +302,7 @@
+         return re.sub(r'[^a-z0-9._-]+', '-', stem).strip('-') or 'payload'
+
+     def _write_json(self, path, document):
+-        temporary = path.with_name('.' + path.name + '.tmp')
+-        temporary.write_text(json.dumps(document, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+-        os.chmod(temporary, 0o644)
+-        os.replace(temporary, path)
++        atomic_write_json(path, document, mode=0o644, indent=2, trailing_newline=True)
+
+     def _write_catalog(self, document):
+         self._write_json(self.catalog_path, document)
+@@ -376,7 +396,11 @@
+             document['payloads'] = [p for p in document['payloads']
+                                     if p.get('filename') != self._SEED_FILE]
+             document['payloads'].append(entry)
+-            self._write_catalog(document)
++            try:
++                self._write_catalog(document)
++            except BaseException:
++                (self.payloads / filename).unlink(missing_ok=True)
++                raise
+             return entry
+
+     def _unique_id(self, document, key):
+@@ -521,6 +545,8 @@
+             self._write_history(history)
+             self._prune_versions(history)
+
++    _FIELD_LIMITS = {'name': 120, 'version': 32, 'category': 64, 'author': 64, 'description': 400, 'source': 400}
++
+     def update(self, filename, **fields):
+         self._check_name(filename)
+         with self.lock:
+@@ -529,8 +555,9 @@
+                 if item.get('filename') == filename:
+                     for key in self._FIELDS:
+                         if key in fields and fields[key] is not None:
+-                            item[key] = str(fields[key])[:400]
+-                    if not item.get('name'):
++                            limit = self._FIELD_LIMITS.get(key, 400)
++                            item[key] = str(fields[key]).strip()[:limit]
++                    if not str(item.get('name') or '').strip():
+                         raise ValueError('插件名称不能为空')
+                     self._write_catalog(document)
+                     return item
+@@ -552,30 +579,39 @@
+                 self._prune_versions(history)
+
+
++_PASSWORD_CHANGE_LOCK = threading.Lock()
++
++
+ def change_password(auth, credentials_path, current, new):
+     """Verify the old password, store the new hash, and drop every session."""
+-    if not auth.verify(current if isinstance(current, str) else ''):
+-        raise PermissionError('当前密码不正确')
+-    if not isinstance(new, str) or len(new) < 10:
+-        raise ValueError('新密码至少 10 个字符')
+-    if len(new) > 256:
+-        raise ValueError('新密码过长')
+-    credentials = AuthManager.make_credentials(new)
+-    path = Path(credentials_path)
+-    temporary = path.with_name('.' + path.name + '.tmp')
+-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-    with os.fdopen(descriptor, 'w') as stream:
+-        json.dump(credentials, stream)
+-        stream.flush()
+-        os.fsync(stream.fileno())
+-    os.replace(temporary, path)
+-    with auth.lock:
+-        auth.credentials = credentials
+-        auth.sessions.clear()
+-        # Persist the empty table too, otherwise a restart would revive the
+-        # sessions that the password change was meant to revoke.
+-        auth._save()
+-    return credentials
++    with _PASSWORD_CHANGE_LOCK:
++        with auth.lock:
++            now = time.monotonic()
++            recent = [x for x in getattr(auth, '_pw_attempts', []) if x > now - 60]
++            if len(recent) >= 6:
++                raise PermissionError('尝试过于频繁，请稍后再试')
++            creds = dict(auth.credentials)
++        if not AuthManager._verify_credentials(creds, current if isinstance(current, str) else ''):
++            with auth.lock:
++                recent = [x for x in getattr(auth, '_pw_attempts', []) if x > time.monotonic() - 60]
++                recent.append(time.monotonic())
++                auth._pw_attempts = recent
++            raise PermissionError('当前密码不正确')
++        if not isinstance(new, str) or len(new) < 10:
++            raise ValueError('新密码至少 10 个字符')
++        if len(new) > 256:
++            raise ValueError('新密码过长')
++        credentials = AuthManager.make_credentials(new)
++        with auth.lock:
++            # Revoke persisted sessions first. A full disk or a crash must not
++            # leave a new password paired with old sessions after a restart.
++            if auth.session_path:
++                atomic_write_json(auth.session_path, {'sessions': []}, mode=0o600)
++            atomic_write_json(credentials_path, credentials, mode=0o600)
++            auth._pw_attempts = []
++            auth.credentials = credentials
++            auth.sessions.clear()
++        return credentials
+
+
+ class _ConsoleMixin:
+diff --git a/server/activity.py b/server/activity.py
+--- a/server/activity.py
++++ b/server/activity.py
+@@ -3,11 +3,12 @@
+ import ipaddress
+ import json
+ import logging
+-import os
+ from pathlib import Path
+ import re
+ import threading
+ from collections import deque
++
++from storage import atomic_write_json
+
+ UNKNOWN = '未识别'
+ _TARGET_IP = re.compile(r'ip:(.+)')
+@@ -99,14 +100,8 @@
+             logging.exception('labels file unreadable; starting empty')
+             self.data = {}
+
+-    def _save(self):
+-        temporary = self.path.with_name('.' + self.path.name + '.tmp')
+-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-        with os.fdopen(descriptor, 'w') as stream:
+-            json.dump(self.data, stream, ensure_ascii=False, indent=1)
+-            stream.flush()
+-            os.fsync(stream.fileno())
+-        os.replace(temporary, self.path)
++    def _save(self, data=None):
++        atomic_write_json(self.path, self.data if data is None else data, mode=0o600, indent=1)
+
+     @staticmethod
+     def check_target(target):
+@@ -130,23 +125,26 @@
+         with self.lock:
+             return dict(self.data.get(target, {}))
+
++    def snapshot(self):
++        with self.lock:
++            return {key: dict(value) for key, value in self.data.items()}
++
+     def set(self, target, name='', category=''):
+         target = self.check_target(target)
+         name = (name or '').strip()[:_LABEL_MAX]
+         category = (category or '').strip()[:_CATEGORY_MAX]
+         with self.lock:
++            updated = {key: dict(value) for key, value in self.data.items()}
+             if not name and not category:
+-                self.data.pop(target, None)
++                updated.pop(target, None)
+             else:
+-                entry = self.data.setdefault(target, {})
+-                entry['name'] = name
+-                entry['category'] = category
+-            self._save()
+-            return self.get(target)
++                updated[target] = {'name': name, 'category': category}
++            self._save(updated)
++            self.data = updated
++            return dict(self.data.get(target, {}))
+
+     def all(self):
+-        with self.lock:
+-            return {key: dict(value) for key, value in self.data.items()}
++        return self.snapshot()
+
+     def replace(self, mapping):
+         """Swap in every label from a backup; returns (kept, dropped)."""
+@@ -167,8 +165,8 @@
+             if name or category:
+                 data[key] = {'name': name, 'category': category}
+         with self.lock:
++            self._save(data)
+             self.data = data
+-            self._save()
+         return len(data), dropped
+
+
+diff --git a/server/saves_manager.py b/server/saves_manager.py
+--- a/server/saves_manager.py
++++ b/server/saves_manager.py
+@@ -53,6 +53,10 @@
+     """User-fixable save management error."""
+
+
++class _NoSaveData(SaveError):
++    """The target save directory does not exist or contains no files yet."""
++
++
+ def parse_save_path(path):
+     """Validate and split a PS5/PS4 save directory path."""
+     if not isinstance(path, str):
+@@ -135,16 +139,26 @@
+     return items
+
+
+-def _ftp_walk(conn, root, max_depth=8):
++def _ftp_walk(conn, root, max_depth=8, strict=False):
+     """Yield `(abs_path, rel_path, is_dir, size)` below root."""
+     stack = [(root.rstrip('/'), '', 0)]
+     while stack:
+         current, rel, depth = stack.pop()
+         if depth > max_depth:
++            if strict:
++                raise SaveError('存档子目录超过深度上限，无法完整备份')
+             continue
+         try:
+             entries = _ftp_entries(conn, current)
+-        except ftplib.Error:
++        except ftplib.Error as exc:
++            if strict:
++                # 550 can mean either missing or inaccessible. Confirm an
++                # absent slot against its parent before skipping a snapshot.
++                if not depth and isinstance(exc, ftplib.error_perm) and str(exc).startswith('550'):
++                    parent, name = posixpath.split(current)
++                    if not any(item['name'] == name for item in _ftp_entries(conn, parent)):
++                        raise _NoSaveData('主机上尚无此存档') from exc
++                raise SaveError('无法完整读取存档目录，已中止备份') from exc
+             continue
+         for item in entries:
+             child_rel = posixpath.join(rel, item['name']) if rel else item['name']
+@@ -153,10 +167,12 @@
+                 stack.append((item['path'], child_rel, depth + 1))
+
+
+-def _ftp_download_file(conn, remote_path, local_path, on_bytes=None):
++def _ftp_download_file(conn, remote_path, local_path, on_bytes=None, cancel=None):
+     Path(local_path).parent.mkdir(parents=True, exist_ok=True)
+     with open(local_path, 'wb') as out:
+         def write_chunk(data):
++            if cancel is not None and cancel.is_set():
++                raise _Canceled()
+             out.write(data)
+             if on_bytes:
+                 on_bytes(len(data))
+@@ -173,17 +189,19 @@
+             pass
+
+
+-def _ftp_upload_file(conn, local_path, remote_path, on_bytes=None):
++def _ftp_upload_file(conn, local_path, remote_path, on_bytes=None, cancel=None):
+     _ftp_mkdirs(conn, posixpath.dirname(remote_path))
+     with open(local_path, 'rb') as stream:
+-        if on_bytes is None:
++        if on_bytes is None and cancel is None:
+             conn.storbinary('STOR ' + remote_path, stream, blocksize=CHUNK)
+             return
+
+         class _Meter:
+             def read(self, size=CHUNK):
++                if cancel is not None and cancel.is_set():
++                    raise _Canceled()
+                 data = stream.read(size)
+-                if data:
++                if data and on_bytes:
+                     on_bytes(len(data))
+                 return data
+
+@@ -210,12 +228,14 @@
+         client.mkdir(current)
+
+
+-def _nas_read_to_file(client, remote_path, local_path, max_bytes=MAX_SAVE_ZIP, on_bytes=None):
++def _nas_read_to_file(client, remote_path, local_path, max_bytes=MAX_SAVE_ZIP, on_bytes=None, cancel=None):
+     reader = client.open(remote_path)
+     total = 0
+     try:
+         with open(local_path, 'wb') as out:
+             while True:
++                if cancel is not None and cancel.is_set():
++                    raise _Canceled()
+                 chunk = reader.read(CHUNK)
+                 if not chunk:
+                     break
+@@ -296,6 +316,7 @@
+         title_id = str(meta.get('title_id') or prefix_title or '').upper()
+         root = Path(target_dir).resolve()
+         extracted = []
++        actual_total = 0
+         for info, parts in cleaned:
+             rel_parts = parts[1:] if prefix_title else parts
+             rel = '/'.join(rel_parts)
+@@ -304,7 +325,14 @@
+                 raise SaveError(f'存档备份路径越界：{info.filename[:80]}')
+             dest.parent.mkdir(parents=True, exist_ok=True)
+             with zf.open(info, 'r') as src, open(dest, 'wb') as out:
+-                shutil.copyfileobj(src, out, CHUNK)
++                while True:
++                    chunk = src.read(CHUNK)
++                    if not chunk:
++                        break
++                    actual_total += len(chunk)
++                    if actual_total > MAX_SAVE_ZIP:
++                        raise SaveError('存档解压体积超过安全上限')
++                    out.write(chunk)
+             extracted.append((rel, dest))
+     return meta, extracted, title_id
+
+@@ -566,10 +594,10 @@
+         conn, _port = self._open_ftp(host, timeout=30)
+         work = tempfile.mkdtemp(prefix='ps5-save-')
+         try:
+-            entries = list(_ftp_walk(conn, info['path']))
++            entries = list(_ftp_walk(conn, info['path'], strict=True))
+             files = [(abs_p, rel, sz) for abs_p, rel, is_d, sz in entries if not is_d]
+             if not files:
+-                raise SaveError(f'存档目录 {info["path"]} 为空，没有可备份的文件')
++                raise _NoSaveData(f'存档目录 {info["path"]} 为空，没有可备份的文件')
+             total = 0
+             local_files = []
+             for abs_p, rel, sz in files:
+@@ -579,7 +607,7 @@
+                 if total > MAX_SAVE_ZIP:
+                     raise SaveError('单个存档体积超过 4 GiB 安全上限')
+                 local_file = os.path.join(work, rel)
+-                _ftp_download_file(conn, abs_p, local_file, on_bytes=on_bytes)
++                _ftp_download_file(conn, abs_p, local_file, on_bytes=on_bytes, cancel=cancel)
+                 local_files.append((rel, local_file))
+             meta = {
+                 'schema': 1,
+@@ -952,7 +980,7 @@
+                 with self.lock:
+                     job['bytes_done'] += n
+
+-            _nas_read_to_file(client, job['nas_path'], local_zip, on_bytes=add_bytes)
++            _nas_read_to_file(client, job['nas_path'], local_zip, on_bytes=add_bytes, cancel=cancel)
+             if cancel.is_set():
+                 raise _Canceled()
+             extract_dir = os.path.join(temp_dir, 'unpacked')
+@@ -991,8 +1019,8 @@
+                     safety_nas = posixpath.join(safety_folder, safety_name)
+                     put_file(client, safety_nas, _file_chunks(safety_local), sz)
+                     self._set(job, safety_path=safety_nas)
+-                except (SaveError, NasError) as exc:
+-                    # Target save might not exist yet on console — only log and proceed.
++                except _NoSaveData as exc:
++                    # Target save does not exist yet or is empty on console — safe to proceed.
+                     logging.info('saves: pre-restore snapshot skipped for %s: %s', target_info['path'], exc)
+
+             if cancel.is_set():
+@@ -1005,7 +1033,7 @@
+                     if cancel.is_set():
+                         raise _Canceled()
+                     remote_file = posixpath.join(target_info['path'], rel)
+-                    _ftp_upload_file(conn, local_file, remote_file, on_bytes=add_bytes)
++                    _ftp_upload_file(conn, local_file, remote_file, on_bytes=add_bytes, cancel=cancel)
+             finally:
+                 _close_ftp(conn)
+             self._set(job, state='done', done=1, restored_path=target_info['path'], current='')
+@@ -1023,22 +1051,35 @@
+         try:
+             conn, _port = self._open_ftp(job['host'], timeout=30)
+             try:
+-                files = [(abs_p, rel) for abs_p, rel, is_d, _sz in _ftp_walk(conn, src['path']) if not is_d]
++                files = [(abs_p, rel, sz) for abs_p, rel, is_d, sz in _ftp_walk(conn, src['path']) if not is_d]
+                 if not files:
+                     raise SaveError(f'源存档目录 {src["path"]} 为空')
++                total = 0
+                 local_files = []
+-                for abs_p, rel in files:
++                for abs_p, rel, sz in files:
+                     if cancel.is_set():
+                         raise _Canceled()
++                    total += sz
++                    if total > MAX_SAVE_ZIP:
++                        raise SaveError('单个存档体积超过 4 GiB 安全上限')
+                     lf = os.path.join(temp_dir, rel)
+-                    _ftp_download_file(conn, abs_p, lf, on_bytes=lambda n: self._add_bytes(job, n))
++
++                    def add_checked(n):
++                        nonlocal total
++                        self._add_bytes(job, n)
++
++                    _ftp_download_file(conn, abs_p, lf, on_bytes=add_checked, cancel=cancel)
++                    if os.path.getsize(lf) > MAX_SAVE_ZIP:
++                        raise SaveError('单个存档体积超过 4 GiB 安全上限')
+                     local_files.append((rel, lf))
++                if sum(os.path.getsize(lf) for _, lf in local_files) > MAX_SAVE_ZIP:
++                    raise SaveError('单个存档体积超过 4 GiB 安全上限')
+                 _ftp_mkdirs(conn, target_path)
+                 for rel, lf in local_files:
+                     if cancel.is_set():
+                         raise _Canceled()
+                     _ftp_upload_file(conn, lf, posixpath.join(target_path, rel),
+-                                     on_bytes=lambda n: self._add_bytes(job, n))
++                                     on_bytes=lambda n: self._add_bytes(job, n), cancel=cancel)
+             finally:
+                 _close_ftp(conn)
+             self._set(job, state='done', done=1, current='')
+diff --git a/server/cheats_manager.py b/server/cheats_manager.py
+--- a/server/cheats_manager.py
++++ b/server/cheats_manager.py
+@@ -859,8 +859,13 @@
+         except (zipfile.BadZipFile, OSError) as exc:
+             raise CheatError('备份文件不是有效的 ZIP') from exc
+         written, warnings = [], []
++        remaining = CHEAT_ZIP_MAX
+         with zf:
+-            for info in zf.infolist()[:512]:
++            infos = zf.infolist()
++            if len(infos) > 4096:
++                warnings.append('备份 ZIP 条目超过 4096，仅处理前 4096 项')
++                infos = infos[:4096]
++            for info in infos:
+                 if info.is_dir():
+                     continue
+                 name = info.filename.replace('\\', '/')
+@@ -879,8 +884,17 @@
+                 if info.file_size > CHEAT_FILE_MAX:
+                     warnings.append(f'忽略过大文件：{base}')
+                     continue
+-                data = zf.read(info)
+-                if not data or len(data) > CHEAT_FILE_MAX:
++                if remaining <= 0:
++                    warnings.append('备份 ZIP 解压总大小超过 32 MiB 上限，剩余条目已跳过')
++                    break
++                cap = min(CHEAT_FILE_MAX, remaining)
++                if info.file_size > cap:
++                    warnings.append(f'忽略超过解压总大小上限的文件：{base}')
++                    continue
++                with zf.open(info, 'r') as member:
++                    data = member.read(cap + 1)
++                remaining -= len(data)
++                if not data or len(data) > cap:
+                     warnings.append(f'忽略空或过大文件：{base}')
+                     continue
+                 res = self.write_file(fmt, clean_name, data, overwrite=True)
+diff --git a/server/game_services.py b/server/game_services.py
+--- a/server/game_services.py
++++ b/server/game_services.py
+@@ -186,14 +186,30 @@
+     if len(infos) > max_files:
+         warnings.append('作弊文件数量超过上限，剩余条目未读取')
+         infos = infos[:max_files]
++    remaining = max_zip_bytes
+     for info in infos:
+         if info.is_dir() or info.file_size > max_member_bytes:
+             warnings.append(f'忽略超过大小上限或目录条目：{info.filename}')
+             continue
+-        try:
+-            entries.append((info.filename, archive.read(info)))
++        if remaining <= 0:
++            warnings.append('作弊文件解压总大小超过上限，剩余条目未读取')
++            break
++        cap = min(max_member_bytes, remaining)
++        if info.file_size > cap:
++            warnings.append(f'忽略超过解压总大小上限的条目：{info.filename}')
++            continue
++        try:
++            with archive.open(info, 'r') as member:
++                data = member.read(cap + 1)
+         except (OSError, RuntimeError, zipfile.BadZipFile):
+             warnings.append(f'无法读取作弊文件：{info.filename}')
++            remaining -= info.file_size
++            continue
++        remaining -= len(data)
++        if len(data) > cap:
++            warnings.append(f'忽略超过大小上限的条目：{info.filename}')
++            continue
++        entries.append((info.filename, data))
+     result = parse_cheat_files(entries, title=title, version=version,
+                                max_files=max_files, max_bytes=max_zip_bytes)
+     result['warnings'] = warnings + result['warnings']
+diff --git a/server/extract_worker.py b/server/extract_worker.py
+--- a/server/extract_worker.py
++++ b/server/extract_worker.py
+@@ -24,6 +24,7 @@
+
+ import archive  # noqa: E402
+ import netproxy  # noqa: E402
++import storage  # noqa: E402
+ from files import FileProxy, FileServiceError  # noqa: E402
+ from nas import NasError, NasStore  # noqa: E402
+
+@@ -172,11 +173,7 @@
+
+
+ def _write_json(path, document):
+-    temporary = path + '.tmp'
+-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-    with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+-        json.dump(document, stream, ensure_ascii=False)
+-    os.replace(temporary, path)
++    storage.atomic_write_json(path, document, mode=0o600, ensure_ascii=False, fsync=False)
+
+
+ def main(spec_path):
+diff --git a/server/library.py b/server/library.py
+--- a/server/library.py
++++ b/server/library.py
+@@ -24,12 +24,12 @@
+ import hashlib
+ import json
+ import logging
+-import os
+ import posixpath
+ import threading
+ import time
+ from pathlib import Path
+
++import storage
+ from files import VOLUME_PATTERN, FileServiceError
+ from settings import DEFAULT_GAME_DIRS, clean_dirs
+ from titles import extract_id
+@@ -145,11 +145,7 @@
+
+
+ def _atomic_json(path, document):
+-    temporary = path.with_name(path.name + '.tmp')
+-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-    with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+-        json.dump(document, stream, ensure_ascii=False)
+-    os.replace(temporary, path)
++    storage.atomic_write_json(path, document, mode=0o600, ensure_ascii=False, fsync=False)
+
+
+ class Library:
+@@ -448,11 +444,7 @@
+         try:
+             self.icon_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+             cached = self.icon_dir / f'{key}{suffix}'
+-            temporary = cached.with_name(cached.name + '.tmp')
+-            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-            with os.fdopen(descriptor, 'wb') as stream:
+-                stream.write(data)
+-            os.replace(temporary, cached)
++            storage.atomic_write_bytes(cached, data, mode=0o600, fsync=False)
+             icons = sorted([*self.icon_dir.glob('*.png'), *self.icon_dir.glob('*.jpg')],
+                            key=lambda item: item.stat().st_mtime)
+             for old in icons[:max(0, len(icons) - MAX_ICONS)]:
+diff --git a/server/nas_library.py b/server/nas_library.py
+--- a/server/nas_library.py
++++ b/server/nas_library.py
+@@ -15,13 +15,13 @@
+ import hashlib
+ import json
+ import logging
+-import os
+ import posixpath
+ import re
+ import threading
+ import time
+ from pathlib import Path
+
++import storage
+ from library import JPEG, MAX_ICON, PNG, LibraryError, image_type, platform
+ from nas import NasError, clean_path, folder_size
+ from titles import extract_id
+@@ -84,14 +84,14 @@
+         except (OSError, ValueError):
+             return {}
+
+-    def _save_sizes(self):
++    def _save_sizes(self, snapshot=None):
++        if snapshot is None:
++            with self.lock:
++                snapshot = dict(self.sizes)
+         try:
+             self.data_dir.mkdir(parents=True, exist_ok=True)
+-            temporary = self.size_path.with_name(self.size_path.name + '.tmp')
+-            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-            with os.fdopen(descriptor, 'w', encoding='utf-8') as stream:
+-                json.dump(self.sizes, stream, ensure_ascii=False)
+-            os.replace(temporary, self.size_path)
++            storage.atomic_write_json(self.size_path, snapshot, mode=0o600,
++                                      ensure_ascii=False, fsync=False)
+         except OSError as exc:
+             logging.warning('nas library: cannot write %s: %s', self.size_path, exc)
+
+@@ -301,7 +301,8 @@
+             return {'path': game['path'], 'size': int(size or 0),
+                     'files': int(game.get('parts') or 1), 'cached': size is not None}
+         key = f'{nas_id}:{game["path"]}'
+-        cached = self.sizes.get(key)
++        with self.lock:
++            cached = self.sizes.get(key)
+         if cached and cached.get('mtime') == game.get('mtime'):
+             return {'path': game['path'], 'size': int(cached.get('size') or 0),
+                     'files': cached.get('files'), 'cached': True}
+@@ -320,7 +321,8 @@
+         with self.lock:
+             self.sizes[key] = {'mtime': game.get('mtime') or 0, 'size': size,
+                                'files': result.get('files')}
+-            self._save_sizes()
++            snapshot = dict(self.sizes)
++        self._save_sizes(snapshot)
+         return {'path': game['path'], 'size': size, 'files': result.get('files'), 'cached': False}
+
+     def _read_cover(self, config, path):
+@@ -374,11 +376,7 @@
+         try:
+             self.icon_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+             cached = self.icon_dir / f'{key}{suffix}'
+-            temporary = cached.with_name(cached.name + '.tmp')
+-            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+-            with os.fdopen(descriptor, 'wb') as stream:
+-                stream.write(data)
+-            os.replace(temporary, cached)
++            storage.atomic_write_bytes(cached, data, mode=0o600, fsync=False)
+             icons = sorted([*self.icon_dir.glob('*.png'), *self.icon_dir.glob('*.jpg')],
+                            key=lambda item: item.stat().st_mtime)
+             for old in icons[:max(0, len(icons) - MAX_ICONS)]:
+diff --git a/server/telemetry.py b/server/telemetry.py
+--- a/server/telemetry.py
++++ b/server/telemetry.py
+@@ -8,6 +8,7 @@
+ import time
+ import urllib.parse
+
++import storage
+ from titles import extract_id
+ from usbnet import UsbnetError
+
+@@ -277,9 +278,7 @@
+         try:
+             self.covers_dir.mkdir(parents=True, exist_ok=True)
+             target = self.covers_dir / f'{title_id}{ext}'
+-            tmp = target.with_suffix('.tmp')
+-            tmp.write_bytes(data)
+-            tmp.replace(target)
++            storage.atomic_write_bytes(target, data, mode=0o600, fsync=False)
+             return f'/api/ps5/telemetry/cover?title={title_id}'
+         except OSError:
+             return ''
+diff --git a/server/titles.py b/server/titles.py
+--- a/server/titles.py
++++ b/server/titles.py
+@@ -13,7 +13,6 @@
+ """
+ import json
+ import logging
+-import os
+ import posixpath
+ import re
+ import struct
+@@ -165,11 +164,11 @@
+     def _save_cache(self):
+         if not self.cache_path:
+             return
+-        temporary = self.cache_path.with_name(self.cache_path.name + '.tmp')
+         try:
++            import storage
+             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+-            temporary.write_text(json.dumps({'titles': self.local}, ensure_ascii=False), encoding='utf-8')
+-            os.replace(temporary, self.cache_path)
++            storage.atomic_write_json(self.cache_path, {'titles': self.local},
++                                      mode=0o644, ensure_ascii=False, fsync=False)
+         except OSError as exc:
+             logging.warning('could not write title cache %s: %s', self.cache_path, exc)
+
+diff --git a/server/storage.py b/server/storage.py
+new file mode 100644
+--- /dev/null
++++ b/server/storage.py
+@@ -0,0 +1,44 @@
++"""Shared atomic file write helpers for durable, race-free local state."""
++import json
++import os
++from pathlib import Path
++import tempfile
++
++
++def atomic_write_bytes(path, data, mode=0o600, fsync=True):
++    """Write bytes to a unique sibling temp file and atomically replace path."""
++    target = Path(path)
++    target.parent.mkdir(parents=True, exist_ok=True)
++    fd, tmp_name = tempfile.mkstemp(prefix=f'.{target.name}.', suffix='.tmp', dir=target.parent)
++    try:
++        try:
++            os.fchmod(fd, mode)
++        except (AttributeError, OSError):
++            os.chmod(tmp_name, mode)
++        with os.fdopen(fd, 'wb') as handle:
++            fd = -1
++            handle.write(data)
++            handle.flush()
++            if fsync:
++                os.fsync(handle.fileno())
++        os.replace(tmp_name, target)
++    except BaseException:
++        if fd >= 0:
++            try:
++                os.close(fd)
++            except OSError:
++                pass
++        try:
++            os.unlink(tmp_name)
++        except OSError:
++            pass
++        raise
++
++
++def atomic_write_json(path, document, mode=0o600, indent=None, ensure_ascii=False,
++                      fsync=True, trailing_newline=False):
++    """Serialize document as UTF-8 JSON and atomically replace path."""
++    text = json.dumps(document, ensure_ascii=ensure_ascii, indent=indent)
++    if trailing_newline:
++        text += '\n'
++    atomic_write_bytes(path, text.encode('utf-8'), mode=mode, fsync=fsync)

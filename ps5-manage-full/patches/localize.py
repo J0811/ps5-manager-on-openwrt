@@ -50,19 +50,9 @@ def translate(source, lang, rows):
                    else TEXT.sub(render, line) for line in source.splitlines(keepends=True))
 
 
-def selector(lang):
-    label, auto, prompt = {
-        "zh": ("界面语言", "自动", "切换语言会刷新页面，未保存的更改可能丢失。继续吗？"),
-        "en": ("Language", "Auto", "Switching languages reloads the page. Discard unsaved changes?"),
-        "ja": ("表示言語", "自動", "言語を変更すると再読み込みされます。未保存の変更を破棄しますか？"),
-    }[lang]
-    return (f'<select data-ps5-language="{lang}" aria-label="{label}" title="{label}" data-reload="{prompt}">'
-            f'<option value="">{auto} · {lang.upper()}</option><option value="zh">简体中文</option>'
-            '<option value="en">English</option><option value="ja">日本語</option></select>')
-
-
-def driver(menu=None):
-    return read(I18N / "language.js").replace("__PS5_MENU__", json.dumps(menu)) + read(I18N / "runtime.js")
+def driver(lang=None, menu=None):
+    js = read(I18N / "language.js").replace("__PS5_LANG__", json.dumps(lang))
+    return js.replace("__PS5_MENU__", json.dumps(menu)) + read(I18N / "runtime.js")
 
 
 def luci(root, rows):
@@ -90,10 +80,12 @@ def luci(root, rows):
         if lang != "zh":
             for script in scripts:
                 write(dest / script.name, translate(read(script), lang, rows))
-        write(dest / "language.js", driver({slug: rows[key][lang] for slug, key in menu}))
+        write(dest / "language.js", driver(lang, {slug: rows[key][lang] for slug, key in menu}))
 
     for view in views.glob("*.htm"):
         source = read(view)
+        if view.stem == "settings":
+            source = once(source, "</style>", read(I18N / "proxy.css") + "</style>")
         if view.stem == "common":
             src = re.search(r'<script src="[^"]+/api\.js\?[^"]+"></script>', source)[0]
             source = src.replace("/api.js", "/language.js") + "\n" + source
@@ -101,11 +93,6 @@ def luci(root, rows):
             result = translate(source, lang, rows)
             if lang != "zh":
                 result = result.replace("<%=resource%>/ps5-manage/", f"<%=resource%>/ps5-manage/{lang}/")
-            picker = '<div style="text-align:right;margin:0.5em 0">' + selector(lang) + '</div>'
-            if view.stem == "network_preview":
-                result = picker + "\n" + result
-            else:
-                result = result.replace("<%+header%>", "<%+header%>\n" + picker)
             write(views / lang / view.name, result)
         # Use literal includes for both legacy and ucode-based LuCI dispatchers.
         write(view, '<% local lang = require("luci.ps5manage.language").current() %>'
@@ -120,11 +107,46 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
+def proxy_form(root, index, sources):
+    """Embed the same route editor in the standalone Web settings bundle."""
+    assets = root.parent / "luci/htdocs/luci-static/resources/ps5-manage"
+    write(root / "shell.css", read(root / "shell.css") + "\n" + read(I18N / "proxy.css"))
+    hint = '<p id="proxy-hint" class="field-help"></p>'
+    index = once(index, hint, hint + '\n              <div id="proxy-routes" hidden></div>')
+    index = once(index, 'for="proxy-mode">代理类型', 'for="proxy-mode">全局连接方式')
+    before, marker, after = index.partition('id="proxy-test"')
+    test, end, rest = after.partition("</button>")
+    index = before + marker + once(test, "测试连接", "测试全局连接") + end + rest
+    js = sources["settings"]
+    js = once(js, "str(proxy.error)", "window.PS5Locale.message(str(proxy.error))")
+    js = once(js, "function proxyValues() {\n  return {",
+              "function proxyValues() {\n  return {\n    ...proxyRoutes.values(),")
+    js = once(js, "  $('proxy-mode').value = mode;",
+              "  proxyRoutes.populate(proxy);\n  $('proxy-mode').value = mode;")
+    js = once(js, "  const busy = proxyState.loading || proxyState.saving || proxyState.testing;",
+              """  const busy = !proxyState.loaded || proxyState.loading || proxyState.saving || proxyState.testing;
+  $('proxy-mode').disabled = !authenticated || busy;
+  proxyRoutes.lock(!authenticated || busy);""")
+    js = once(js, "  cell.textContent = proxy ? proxySummary(proxy) : '未知';",
+              """  const summary = proxyRoutes.summary(proxy);
+  if (summary) {
+    cell.textContent = summary;
+    cell.dataset.tone = '';
+    cell.title = '';
+    return;
+  }
+  cell.textContent = proxy ? proxySummary(proxy) : '未知';""")
+    js = once(js, "buttonBusy('proxy-test', false, '测试连接')", "buttonBusy('proxy-test', false, '测试全局连接')")
+    sources["settings"] = js + "\n" + read(assets / "proxy_routes.js") + "\n" + read(I18N / "proxy_web.js")
+    return index
+
+
 def web(root, rows):
     index = read(root / "index.html")
     index = once(index, 'systemctl disable --now ps5-manage-host ps5-manage ps5-manage-repo',
                  '/etc/init.d/ps5-manage stop\n/etc/init.d/ps5-manage disable')
     sources = {path.stem: read(path) for path in root.glob("*.js")}
+    index = proxy_form(root, index, sources)
     sources["core"] = once(sources["core"], 'super(message);', 'super(window.PS5Locale.message(message));')
     sources["settings"] = once(sources["settings"], 'function selfcheckItem(item) {',
                                'function selfcheckItem(item) {\n  item = window.PS5Locale.check(item);')
@@ -142,20 +164,8 @@ def web(root, rows):
         page = translate(index, lang, rows).replace('lang="zh-CN"', f'lang="{tag}"')
         page = re.sub(r'<script src="/([\w-]+)\.js"', rf'<script src="/\1{suffix}.js"', page)
         page = page.replace('<script src="/core', '<script src="/ps5-language.js" defer></script>\n  <script src="/core')
-        for marker in ('<h2 id="login-title">', '<div class="app-bar-actions">'):
-            replacement = selector(lang) + marker if marker.startswith('<h2') else marker + selector(lang)
-            page = once(page, marker, replacement)
         write(root / f"index{suffix}.html", page)
     write(root / "ps5-language.js", driver())
-    css = root / "shell.css"
-    write(css, read(css) + """
-select[data-ps5-language] { width: auto; max-width: 9rem; min-height: 36px; font: inherit; }
-.login-card select[data-ps5-language] { float: right; }
-@media (max-width: 640px) {
-  .app-bar { flex-wrap: wrap; }
-  .app-bar-actions { max-width: 100%; flex-wrap: wrap; }
-}
-""")
 
 
 if __name__ == "__main__":

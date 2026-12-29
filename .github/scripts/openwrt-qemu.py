@@ -18,8 +18,8 @@ import time
 HERE = Path(__file__).resolve().parent
 IMAGES = json.loads((HERE / 'openwrt-images.json').read_text())
 BASELINE = ('https://github.com/J0811/ps5-manager-on-openwrt/releases/download/'
-            'v0.3.2-beta.7/{arch}-ps5-manage-full_0.3.2-r1_all.ipk')
-BASELINE_SHA256 = 'c185ad2904a3b01ed4af9a143361f0e31b35c1bde7b28b4ab5d4e4046953ec25'
+            'v0.3.3-beta.9/{arch}-ps5-manage-full_0.3.3-r2_all.ipk')
+BASELINE_SHA256 = 'dc95f636ba77b7b83c117fdc867a4a36f110c7ba8b51c444ed38f5341999f256'
 
 
 def digest(file):

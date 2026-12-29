@@ -36,12 +36,14 @@ jobs:
           lua5.1 tests/luci_bridge.lua ucode
           lua5.1 tests/luci_network.lua
           lua5.1 tests/luci_cbi.lua
+          lua5.1 tests/luci_language.lua
           python3 -B tests/benchmark_openwrt.py
 
       - name: Check diagnostics, translations and bridge failures
         run: |
           node tests/luci_diagnostics.js
           node tests/runtime_locale.js
+          node tests/proxy_ui.js
 
   build:
     name: Build and check (${{ matrix.arch }})
@@ -78,10 +80,15 @@ jobs:
           ./build-ipk.sh
           python3 -B tests/network_modes.py
           python3 -B tests/network_recovery.py
+          python3 -B tests/web_language.py
+          python3 -B tests/upstream_ab.py
+          python3 -B tests/proxy_detect.py
+          python3 -B tests/proxy_routes.py
           cd out
           set -- *.ipk
           python3 ../.github/scripts/check-ipk.py "$@"
           python3 -B ../tests/locales.py "$@"
+          node ../tests/proxy_ui.js "$@"
 
           # Keep opkg's Architecture: all. The prefix identifies the native runner.
           file="$ARCH-$1"
@@ -185,7 +192,7 @@ jobs:
             if [ "$TIER" = apk-preflight ]; then
               echo 'Boot and APK detection only. No IPK installation.'
             else
-              echo 'IPK installation, upgrade from 0.3.2-r1, LuCI, network modes, independent IPv6 warning and removal.'
+              echo 'IPK installation, upgrade from 0.3.3-r2, LuCI, network modes, independent IPv6 warning and removal.'
               echo 'TCP/UDP bind failures, API availability, automatic recovery, local DNS and isolated LAN client checks.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -262,9 +269,11 @@ jobs:
 
           - 在 Assets 中下载 arm64 或 x86_64 开头的一个 IPK。两个构建均为通用包（Architecture: all），各自包含后端、Web 管理页和 LuCI。
           - 在「网络与端口」选择仅管理、只读检查或网关控制。旧配置未指定模式且已填写 PS5 策略地址时，会沿用网关控制。网关策略仅覆盖 IPv4。
-          - LuCI 和独立 Web 管理页内置简体中文、英文和日文。默认跟随浏览器，也可在页面中手动切换。
+          - LuCI 和独立 Web 管理页内置简体中文、英文和日文。界面语言随路由器的 LuCI 语言设置变化。
+          - 服务版本、WebKit、插件索引、插件下载及通知可以分别设置代理。支持检测 OpenClash、PassWall、PassWall2、Nikki 和 HomeProxy 的本地代理入口。应用直连仍受路由器透明代理规则影响。
+          - 基于上游 v1.19.1 回移代理、插件下载、配置写入、会话及存档恢复修复。插件仍由用户手动更新。
           - 新装策略 DNS 默认使用 15353，升级沿用保留的 UCI 配置。未经修改的默认配置可能随包更新，请核对端口。启用网关前可预检 TCP 和 UDP 占用。PS5 仍使用 53 端口查询。
-          - 两个 IPK 均已通过 OpenWrt 24.10.5 和 24.10.8 的 QEMU 安装、从 0.3.2-r1 升级、LuCI、网络模式切换和端口冲突恢复测试。隔离客户端已验证 TCP 和 UDP 的 DNS 重定向及普通客户端对照。请用 SHA256SUMS 核对文件。
+          - 两个 IPK 均已通过 OpenWrt 24.10.5 和 24.10.8 的 QEMU 安装、从 0.3.3-r2 升级、LuCI、网络模式切换和端口冲突恢复测试。隔离客户端已验证 TCP 和 UDP 的 DNS 重定向及普通客户端对照。请用 SHA256SUMS 核对文件。
           - 23.05.6 仅供兼容性观察，25.12.7 只检查启动和 APK 环境。定制固件和实际 PS5 仍需单独验证。
           - [安装和升级说明]($repo/blob/$GITHUB_SHA/README.md) · [构建记录]($repo/actions/runs/$GITHUB_RUN_ID) · [第三方组件]($repo/blob/$GITHUB_SHA/NOTICE.md)
 

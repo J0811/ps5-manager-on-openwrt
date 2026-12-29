@@ -6,6 +6,7 @@ local saved, form, fields, preview
 package.loaded["luci.ip"] = {}
 package.preload["luci.ps5manage.language"] = assert(loadfile(source .. "/ps5manage/language.lua"))
 package.loaded["luci.http"] = { getenv = function() return "" end }
+package.loaded["luci.i18n"] = { context = { lang = "zh-cn" } }
 SimpleSection, NamedSection, Flag, ListValue, Value = {}, {}, {}, {}, {}
 
 function Map(config)

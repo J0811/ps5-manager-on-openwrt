@@ -10,13 +10,13 @@ macOS または Linux に Git、curl、Python 3.9 以降、pip を用意し、�
 ./build-ipk.sh
 ```
 
-生成されるファイルは `out/ps5-manage-full_0.3.3-r2_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
+生成されるファイルは `out/ps5-manage-full_0.3.4-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
 
 [インストール手順](../README.ja.md#ビルドとインストール)も参照してください。更新時は[最初にバックアップを取り](../README.ja.md#旧版から更新する場合の準備)、`ps5-manage-full` とその設定を残します。旧版の単体 LuCI パッケージがインストールされている場合に限り、新しい IPK をインストールする前に `opkg remove luci-app-ps5-manage` を実行します。
 
 ## 翻訳のメンテナンス
 
-ビルド時に `ps5-manage-full/patches/localize.py` が `ps5-manage-full/i18n/*.tsv` を読み込み、LuCI 画面と独立した Web 管理画面の翻訳を IPK に組み込みます。1 行に 1 件ずつ、**簡体字中国語の原文、英語、日本語**の順に 3 列をタブで区切ります。原文を変更したときは、変数の前後にある空白や句読点を保ちながら該当する行を更新してください。`./build-ipk.sh` で再ビルドし、両画面で手動の言語切り替えと自動選択を確認してください。
+ビルド時に `ps5-manage-full/patches/localize.py` が `ps5-manage-full/i18n/*.tsv` を読み込み、LuCI 画面と独立した Web 管理画面の翻訳を IPK に組み込みます。1 行に 1 件ずつ、**簡体字中国語の原文、英語、日本語**の順に 3 列をタブで区切ります。原文を変更したときは、変数の前後にある空白や句読点を保ちながら該当する行を更新してください。`./build-ipk.sh` で再ビルドして IPK をインストールし、LuCI で簡体字中国語、英語、日本語、「自動」を順に試してください。設定を保存して適用するたびに、プラグインの LuCI 画面と独立した Web 管理画面を再読み込みし、表示言語を確認します。「自動」ではブラウザーの送信順に照合し、LuCI に登録されている最初の言語を使います。一致する言語がない場合や、プラグインがその言語に対応していない場合は英語で表示されます。
 
 ## LuCI 互換性テスト
 
@@ -27,16 +27,25 @@ lua5.1 tests/luci_bridge.lua legacy
 lua5.1 tests/luci_bridge.lua ucode
 lua5.1 tests/luci_network.lua
 lua5.1 tests/luci_cbi.lua
+lua5.1 tests/luci_language.lua
 python3 -B tests/benchmark_openwrt.py
 node tests/luci_diagnostics.js
+node tests/proxy_ui.js
+python3 -B tests/proxy_detect.py
 ```
 
-ビルド後にリポジトリのルートで次のコマンドを実行し、各モードのファイアウォールルールと設定の復元処理をオフラインで確認します。
+ビルド後にリポジトリのルートで次のコマンドを実行し、ファイアウォールルール、設定復元、表示言語の判定、上流の修正をオフラインで確認します。
 
 ```sh
 python3 -B tests/network_modes.py
 python3 -B tests/network_recovery.py
+python3 -B tests/web_language.py
+python3 -B tests/upstream_ab.py
+python3 -B tests/proxy_routes.py
+node tests/proxy_ui.js out/ps5-manage-full_0.3.4-r1_all.ipk
 ```
+
+用途別テストでは、入力中の設定でサービスと WebKit のバージョン確認先および既定のプラグイン一覧に接続します。ダウンロードと通知はそれぞれ GitHub と Telegram の接続確認のみで、ファイルの取得や通知送信は行いません。自動検出では UCI 設定のポート、待受プロセスとプロトコルを確認します。実際のプロキシ接続はルーター上で別途確認してください。
 
 GitHub Actions は構文チェックと模擬テストを実行し、アーキテクチャごとに 1 つの IPK をビルドしてネットワークモードとパッケージを検証します。続いて QEMU で各バージョンの OpenWrt 公式イメージを x86_64 と ARM64 の両方で起動します。
 
@@ -52,7 +61,7 @@ IPK のテストでは opkg での依存関係の解決とインストール、�
 
 プレリリースは `beta` へのプッシュ時に、すべての必須テストに合格した場合のみ自動で公開されます。参考項目の失敗は公開に影響しません。
 
-更新テストでは [v0.3.2-beta.7](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.2-beta.7) で公開された `0.3.2-r1` の IPK の SHA-256 を確認し、変更を加えずにインストールします。新規インストールと更新には今回ビルドした同じ候補 IPK を使い、公開前に必須 4 件のテスト結果とハッシュを照合します。
+更新テストでは [v0.3.3-beta.9](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.3-beta.9) で公開された `0.3.3-r2` の IPK の SHA-256 を確認し、変更を加えずにインストールします。新規インストールと更新には今回ビルドした同じ候補 IPK を使い、公開前に必須 4 件のテスト結果とハッシュを照合します。
 
 ## ネットワーク設定の復元
 
@@ -151,7 +160,7 @@ SDK イメージ自体は `linux/amd64` で動作し、ターゲット向けに�
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.3-r2_all.ipk repo/
+cp out/ps5-manage-full_0.3.4-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
@@ -167,5 +176,5 @@ opkg install ps5-manage-full
 ## トラブルシューティング
 
 - SDK のフィードが利用できない場合は、直接ビルドを使用できます。`python3-cryptography` は機器に合うフィードからインストールしてください。
-- 更新確認に失敗したときは、時刻、CA 証明書、DNS と **设置与自检** のプロキシ設定を確認してください。
+- 更新確認に失敗したときは、時刻、CA 証明書、DNS と **設定とセルフチェック** のプロキシ設定を確認してください。
 - `ps5-manage-doctor` でサービスやポートの状態を確認できます。ゲートウェイ制御モードでは独立した nftables テーブル `inet ps5guard` を使用し、JSON 出力なしの nft にも対応します。

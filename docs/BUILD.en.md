@@ -10,13 +10,13 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.3-r2_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.4-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
 
 ## Maintaining translations
 
-At build time, `ps5-manage-full/patches/localize.py` reads `ps5-manage-full/i18n/*.tsv` and bundles translations for LuCI and the standalone web interface into the IPK. Each line contains the **Simplified Chinese source text**, its **English** translation and its **Japanese** translation, separated by tabs. Update the matching entry when the source text changes, preserving spaces and punctuation around variables. Rebuild with `./build-ipk.sh` and check manual and automatic language selection in both interfaces.
+At build time, `ps5-manage-full/patches/localize.py` reads `ps5-manage-full/i18n/*.tsv` and bundles translations for LuCI and the standalone web interface into the IPK. Each line contains the **Simplified Chinese source text**, its **English** translation and its **Japanese** translation, separated by tabs. Update the matching entry when the source text changes, preserving spaces and punctuation around variables. Rebuild with `./build-ipk.sh` and install the IPK. Test Simplified Chinese, English, Japanese and Auto in LuCI. After saving and applying each setting, reload the plugin’s LuCI pages and the standalone web interface to check both. Auto uses the first language in the browser’s list that is registered in LuCI. Expect English if there is no match or the plugin does not support the matched language.
 
 ## LuCI compatibility tests
 
@@ -27,16 +27,25 @@ lua5.1 tests/luci_bridge.lua legacy
 lua5.1 tests/luci_bridge.lua ucode
 lua5.1 tests/luci_network.lua
 lua5.1 tests/luci_cbi.lua
+lua5.1 tests/luci_language.lua
 python3 -B tests/benchmark_openwrt.py
 node tests/luci_diagnostics.js
+node tests/proxy_ui.js
+python3 -B tests/proxy_detect.py
 ```
 
-After building, run these offline checks from the repository root to verify firewall rules and configuration recovery.
+After building, run these offline checks from the repository root for firewall rules, configuration recovery, language selection and upstream fixes.
 
 ```sh
 python3 -B tests/network_modes.py
 python3 -B tests/network_recovery.py
+python3 -B tests/web_language.py
+python3 -B tests/upstream_ab.py
+python3 -B tests/proxy_routes.py
+node tests/proxy_ui.js out/ps5-manage-full_0.3.4-r1_all.ipk
 ```
+
+Per-task tests use the form values to contact both version endpoints and the default plugin index. Download and notification tests check GitHub and Telegram connectivity respectively without fetching plugins or sending messages. Discovery checks UCI ports, listener ownership and the local protocol. Verify actual proxy connectivity on the router separately.
 
 GitHub Actions checks syntax and runs simulations, then builds one combined IPK per architecture, tests the network modes and validates the packages. It boots official OpenWrt images in QEMU for each version on x86_64 and ARM64.
 
@@ -52,7 +61,7 @@ On an isolated QEMU LAN, a second VM queries the router on port 53 over both UDP
 
 Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
-Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.2-r1` IPK from [v0.3.2-beta.7](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.2-beta.7). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
+Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.3-r2` IPK from [v0.3.3-beta.9](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.3-beta.9). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
 
 ## Network configuration recovery
 
@@ -150,7 +159,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.3-r2_all.ipk repo/
+cp out/ps5-manage-full_0.3.4-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
@@ -166,5 +175,5 @@ opkg install ps5-manage-full
 ## Troubleshooting
 
 - If SDK feeds are unavailable, use the direct build script. Install `python3-cryptography` from the matching target feed.
-- For update errors, check the clock, certificates, DNS and proxy connectivity under **设置与自检**.
+- For update errors, check the clock, certificates, DNS and proxy connectivity under **Settings and self-check**.
 - Run `ps5-manage-doctor` to inspect service status and listeners. Gateway mode uses the independent nftables table `inet ps5guard` with support for builds without JSON output.

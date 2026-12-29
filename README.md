@@ -17,13 +17,15 @@
 
 ## 简介
 
-在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.3-r2** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
+在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.4-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 
 ## 界面语言
 
-PS5 Manage 的 LuCI 页面和独立 Web 管理页支持简体中文、英语和日语。默认跟随浏览器首选语言，无法匹配时使用简体中文。可在页面上手动选择语言，或切回自动。用同一浏览器和主机名访问两个界面时，它们通过 `ps5_language` Cookie 共用选择，即使端口不同也一样。
+PS5 Manage 的 LuCI 页面和独立 Web 管理页都跟随路由器的 **LuCI 语言设置**，插件内不再提供语言选择器。在 LuCI 中修改语言，保存并应用后，刷新两个页面即可。插件不会改写 LuCI 的全局设置。旧版的 `ps5_language` Cookie 已不再生效，无需手动清除。
 
-翻译已内置在 IPK 中，路由器无需联网翻译。语言选择只影响插件页面，LuCI 全局菜单和系统语言保持原设置。日志、设备或上游返回的错误可能保留原文。
+LuCI 设为「自动」时，按浏览器发送的语言顺序，使用首个在 LuCI 中登记的语言。插件支持简体中文、英文和日文。中文地区设置（包括 `zh-CN` 和 `zh-TW`）统一显示简体中文。没有匹配项或插件不支持所选语言时，显示英文。
+
+翻译已内置在 IPK 中，可离线使用。日志和设备或上游服务返回的错误可能保留原文。
 
 ## 快速安装
 
@@ -41,7 +43,7 @@ PS5 Manage 的 LuCI 页面和独立 Web 管理页支持简体中文、英语和�
 sh ./build-ipk.sh
 ```
 
-将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.3-r2_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
+将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.4-r1_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
 
 ### 从旧版升级
 
@@ -124,6 +126,14 @@ cat /etc/ps5-manage/data/initial-password
 NAS 支持 WebDAV 和 FTP。SMB 需另外提供 Python 的 `smbc` 模块。自动备份由后端执行，需可写的 NAS 和可连接的主机。出站代理不代理 PS5、NAS 或本机仓库。大文件传输还受 uhttpd 和反向代理超时设置影响。
 
 LuCI 的账号页仅显示账号状态。需要修改账号或按具体插件、进程执行主机操作时，请使用概览中的「后端管理页」。
+
+## 分项代理
+
+在 LuCI 的 **设置与自检** 或独立 Web 页的 **设置** 中打开 **网络代理**，可分别设置服务版本检查、WebKit 版本检查、插件索引、插件下载和通知，升级后默认沿用全局设置。选择 **检查直连，下载自动** 可让前 3 项直连、下载自动选择本机代理，通知设置保持不变。逐项测试后再保存。通知渠道关闭代理时，该渠道始终直连。
+
+自动选择依次检查 OpenClash、PassWall、PassWall2、Nikki (Mihomo)、HomeProxy (sing-box)，只采用能在路由器本机核实进程和协议的 HTTP 或 SOCKS5 监听端口。强制使用的全局代理、自动代理或指定软件不可用时，对应请求会报错。也可手动填写全局 HTTP 或 SOCKS5 代理。应用直连仍可能被透明代理接管。分项设置不改变 PS5、NAS 或本机仓库的连接方式。
+
+0.3.4 还合入了部分上游修复，涉及登录会话、配置写入、备份恢复、插件与通知。为上传的插件指定 GitHub 来源和 PS5 开机自动更新插件仍在计划中。
 
 ## 配置与维护
 

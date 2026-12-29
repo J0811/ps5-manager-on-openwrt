@@ -17,13 +17,15 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.3-r2** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.4-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Interface language
 
-The PS5 Manage pages in LuCI and the standalone web interface support Simplified Chinese, English and Japanese. They follow your browser’s preferred language and fall back to Simplified Chinese. Use the language selector on either page to override the choice or return to automatic detection. Both interfaces share the `ps5_language` cookie in the same browser when you use the same hostname, even on different ports.
+The PS5 Manage pages in LuCI and the standalone web interface both follow the router’s **LuCI language setting**. The plugin no longer has a language selector. To change languages, save and apply your choice in LuCI, then reload both pages. The plugin leaves LuCI’s global settings unchanged and ignores the old `ps5_language` cookie. You can leave that cookie in place.
 
-The IPK includes the translations, so the router can display them offline. The selector only affects plugin pages. LuCI’s global menus and system language keep their existing settings. Logs and errors from devices or upstream services may appear in their original language.
+When LuCI is set to **Auto**, it checks the languages sent by your browser in order and uses the first one registered in LuCI. The plugin supports Simplified Chinese, English and Japanese. All Chinese variants, including `zh-CN` and `zh-TW`, use Simplified Chinese. Both interfaces fall back to English if there’s no match or the plugin doesn’t support the selected language.
+
+The IPK includes the translations for offline use. Logs and errors from devices or upstream services may appear in their original language.
 
 ## Build and install
 
@@ -39,7 +41,7 @@ Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://g
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.3-r2_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.4-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 
@@ -58,21 +60,21 @@ opkg update
 opkg install /tmp/ps5-manage-full.ipk
 ```
 
-In LuCI open **Services → PS5 Manage → 网络与端口**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. New installations use `8443` for administration, `15353` for policy DNS, `8080` for the repository and `9443` for the guide. **Upgrades honor explicit ports in retained UCI settings, including the old `5353` value.** If the old configuration was untouched, opkg may install the new default. Check the port after upgrading. Select **Check port** to check TCP and UDP separately for policy DNS. If a port is busy, you can accept the suggested port, then save and apply.
+In LuCI open **Services → PS5 Manage → Network and ports**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. New installations use `8443` for administration, `15353` for policy DNS, `8080` for the repository and `9443` for the guide. **Upgrades honor explicit ports in retained UCI settings, including the old `5353` value.** If the old configuration was untouched, opkg may install the new default. Check the port after upgrading. Select **Check port** to check TCP and UDP separately for policy DNS. If a port is busy, you can accept the suggested port, then save and apply.
 
 ### Choose a network mode
 
-Add a LAN management address manually under **PS5 主机**. Adding a console leaves the gateway policy unchanged. Select a mode under **网络与端口 → Network mode**.
+Add a LAN management address manually under **PS5 consoles**. Adding a console leaves the gateway policy unchanged. Select a mode under **Network and ports → Network mode**.
 
 | Mode | When to use it | Target IPv4 address (`ps5_ip`) |
 |---|---|---|
 | Management only `management` | Default for new installations. Use it when another gateway or OpenClash manages traffic | Ignored |
 | Read-only checks `observe` | Check this router for conflicts without active scans. Policy changes, rollbacks and configuration restores are disabled | Optional. On demand, count this console's IPv4 connections outside the LAN in the router's local `conntrack` table |
-| Gateway control `gateway` | This router applies the selected controls to the console's IPv4 traffic | Required. Reserve the console's DHCP address and configure **访问策略** before enabling the IPv4 allowlist |
+| Gateway control `gateway` | This router applies the selected controls to the console's IPv4 traffic | Required. Reserve the console's DHCP address and configure **Access policy** before enabling the IPv4 allowlist |
 
 Management and observation leave policy DNS off and install no gateway rules. In management mode you can save or roll back policies in advance. They take effect when you enable gateway control.
 
-In observation mode open **概览** to see the local connection count. A zero count does not prove the PS5 is offline. Local records alone cannot tell you which gateway the PS5 uses or whether another gateway enforces its rules.
+In observation mode open **Overview** to see the local connection count. A zero count does not prove the PS5 is offline. Local records alone cannot tell you which gateway the PS5 uses or whether another gateway enforces its rules.
 
 **Check the mode after upgrading.** If a legacy configuration omits `network_mode`, a nonempty `ps5_ip` retains gateway control. An empty address selects management. If a single-interface N1 running OpenClash already handles the PS5's DNS and routing, use management or observation on a separate device running this plugin.
 
@@ -86,9 +88,9 @@ Gateway mode has three independent switches. All default to on and at least one 
 
 ### Check and recover network settings
 
-Open **网络诊断** to see separate packet counts for DNS, guide and forwarding rules, plus local IPv6 forwarding, default route and LAN router advertisement (RA) settings. A DNS hit alone cannot confirm the PS5 routes external connections through this device. The main router may advertise an IPv6 route independently.
+Open **Network diagnostics** to see separate packet counts for DNS, guide and forwarding rules, plus local IPv6 forwarding, default route and LAN router advertisement (RA) settings. A DNS hit alone cannot confirm the PS5 routes external connections through this device. The main router may advertise an IPv6 route independently.
 
-The plugin checks its network settings when the service starts or reloads. If a gateway error persists for 20 seconds or the service is still unavailable after about 75 seconds, it tries to restore the last verified settings. Automatic recovery keeps gateway control off in management and observation modes. Manual recovery under **网络与端口 → Restore last working settings** may re-enable it. Recovery covers only the plugin's network and port settings. Traffic may pass unfiltered during a failure.
+The plugin checks its network settings when the service starts or reloads. If a gateway error persists for 20 seconds or the service is still unavailable after about 75 seconds, it tries to restore the last verified settings. Automatic recovery keeps gateway control off in management and observation modes. Manual recovery under **Network and ports → Restore last working settings** may re-enable it. Recovery covers only the plugin's network and port settings. Traffic may pass unfiltered during a failure.
 
 ## Access and upgrades
 
@@ -98,20 +100,30 @@ LuCI uses the current session and a local Unix socket. The direct management pag
 cat /etc/ps5-manage/data/initial-password
 ```
 
-Change it under **设置与自检 → Admin password**. This removes the initial password file. Upgrades preserve existing credentials. Change any old shared default password promptly.
+Change it under **Settings and self-check → Admin password**. This removes the initial password file. Upgrades preserve existing credentials. Change any old shared default password promptly.
 
 After upgrading from 0.1, review existing UCI values, clear obsolete sample addresses, check upstream DNS and reboot when convenient to remove leftover iptables rules. Keep the services on a trusted LAN.
 
 ## Features
 
 - Overview and network pages show procd status, backup activity and editable network settings.
-- **高级功能** provides NAS management with the console offline, PS5 and NAS libraries, manual and automatic save backups, version retention and restore. WebDAV and FTP are supported. SMB requires the optional Python `smbc` module. A writable NAS and reachable console are required for save backups.
-- **设置与自检** manages notifications, configuration backups and outbound HTTP or SOCKS5 proxy settings. PS5 and NAS connections remain direct. Upgrade the server, guide and LuCI interface together through `ps5-manage-full`.
+- **Advanced features** provides NAS management with the console offline, PS5 and NAS libraries, manual and automatic save backups, version retention and restore. WebDAV and FTP are supported. SMB requires the optional Python `smbc` module. A writable NAS and reachable console are required for save backups.
+- **Settings and self-check** manages notifications, configuration backups and outbound HTTP or SOCKS5 proxy settings. PS5 and NAS connections remain direct. Upgrade the server, guide and LuCI interface together through `ps5-manage-full`.
 - Review policy and activity, export history by time range as CSV, download diagnostic logs as text, check repository updates and roll back individual files.
 
-If the connection fails, open **设置与自检 → Local diagnostics**. Firmware, LuCI and service details remain available when the backend is down. Compare the local backend and API bridge checks and follow the E101–E108 hints. Run `logread | grep -F 'ps5-manage LuCI'` to see bridge errors and the stage where they occurred.
+## Proxy by task
 
-**网络诊断** also shows local OpenClash status, signs of transparent proxy settings, Fake-IP, DNS interception and port conflicts. Select **Export redacted report** to generate `ps5-manage-diagnostics.json` in the browser. The report includes versions, components and check results. It excludes packet counts, addresses, accounts, keys, raw configuration and logs.
+Open **Network proxy** under **Settings and self-check** in LuCI or **Settings** in the standalone web interface. Service and WebKit version checks, plugin index requests, downloads and notifications inherit the global setting by default. **Direct checks, auto proxy for downloads** sets the first three to direct and selects a local proxy for downloads. It leaves notifications unchanged. Test each connection, then save. Channels with proxy use disabled always connect directly.
+
+Automatic selection checks OpenClash, PassWall, PassWall2, Nikki (Mihomo) and HomeProxy (sing-box) in that order. It only uses local HTTP or SOCKS5 listeners whose process and protocol the router can verify. If a required global, automatic or named proxy is unavailable, the affected request fails. You can also configure HTTP or SOCKS5 manually in the global settings. Transparent proxies can still intercept direct connections. These settings leave PS5, NAS and local repository connections unchanged.
+
+Version 0.3.4 also includes selected upstream fixes for sessions, configuration writes, backup and restore, plugins and notifications. GitHub sources for uploaded plugins and automatic updates at PS5 startup are planned for later.
+
+## Diagnostics and maintenance
+
+If the connection fails, open **Settings and self-check → Local diagnostics**. Firmware, LuCI and service details remain available when the backend is down. Compare the local backend and API bridge checks and follow the E101–E108 hints. Run `logread | grep -F 'ps5-manage LuCI'` to see bridge errors and the stage where they occurred.
+
+**Network diagnostics** also shows local OpenClash status, signs of transparent proxy settings, Fake-IP, DNS interception and port conflicts. Select **Export redacted report** to generate `ps5-manage-diagnostics.json` in the browser. The report includes versions, components and check results. It excludes packet counts, addresses, accounts, keys, raw configuration and logs.
 
 To compare resource use across versions, follow the [performance baseline guide](docs/BUILD.en.md#performance-baseline) to sample CPU, memory and local API latency with `scripts/benchmark-openwrt.py`.
 

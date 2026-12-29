@@ -31,7 +31,7 @@ replace('        name = static_name(self.path)',
 vary = "self.send_header('Vary', 'Accept-Encoding')"
 if source.count(vary) != 2:
     raise SystemExit("Expected cache variation for static files and 304 replies")
-source = source.replace(vary, "self.send_header('Vary', 'Accept-Encoding, Cookie, Accept-Language')")
+source = source.replace(vary, "self.send_header('Vary', 'Accept-Encoding, Accept-Language')")
 replace("def _read_conntrack():\n    result = subprocess.run(['conntrack', '-L'],",
         "def _read_conntrack(console):\n"
         "    if not console:\n"
@@ -63,8 +63,8 @@ replace("'dns': 'running', 'gateway': gateway",
 replace("autoscan=True)", "autoscan=engine.firewall.mode != 'observe')")
 replace("json.loads((data / 'credentials.json').read_text())",
         "openwrt_runtime.credentials(data, AuthManager.make_credentials)")
-replace("    return credentials\n", "    (path.parent / 'initial-password').unlink(missing_ok=True)\n"
-                                    "    return credentials\n")
+replace("        return credentials\n", "        (Path(credentials_path).parent / 'initial-password').unlink(missing_ok=True)\n"
+                                    "        return credentials\n")
 replace("HostUpdates(data, unit=host_unit, program_dir=program_dir)",
         "HostUpdates(data, unit=host_unit, host_path=program_dir.parent / 'host.py')")
 replace("        document.setdefault('payloads', [])\n        return document",

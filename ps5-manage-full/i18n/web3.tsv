@@ -194,7 +194,7 @@ SOCKS5 代理（支持用户名/密码认证）；默认端口 1080。	SOCKS5 pr
 当前生效：	Currently active: 	現在の設定：
 读取代理配置失败：	Could not read proxy settings: 	プロキシ設定を読み込めませんでした：
 读取代理配置失败	Could not read proxy settings	プロキシ設定を読み込めませんでした
-正在通过代理访问 GitHub…	Connecting to GitHub via the proxy…	プロキシ経由で GitHub に接続しています…
+正在通过代理访问 GitHub…	Connecting to GitHub with the global settings…	全体設定で GitHub に接続しています…
 连接成功：网络可达 GitHub（	Connected to GitHub (	GitHub に接続できました（
 代理设置已保存并立即生效。	Proxy settings saved and applied.	プロキシ設定を保存して適用しました。
 当前安装不支持更新用户手册宿主。	This installation does not support updating the user guide host.	この環境ではユーザーズガイドのホストを更新できません。
@@ -376,7 +376,7 @@ PS5 打开「用户手册」时看到的页面由本机的用户手册宿主（h
 检查/更新服务版本、插件上游与通知等外网请求使用的代理，可在页面直接配置 HTTP 或 SOCKS5 代理；PS5、NAS 和本机插件仓库始终直连。	Configure HTTP or SOCKS5 for update checks, plugin sources and notifications. PS5, NAS and local repository connections are always direct.	更新確認、プラグイン配布元、通知用の HTTP または SOCKS5 を設定します。PS5、NAS、ローカルリポジトリには常に直接接続します。
 默认跟随服务环境变量（PS5_MANAGE_PROXY / PS5JB_PROXY / HTTPS_PROXY 等）；也可以设为直连或页面配置的 HTTP / SOCKS5 代理。	The default uses environment variables such as PS5_MANAGE_PROXY, PS5JB_PROXY and HTTPS_PROXY. You can choose direct access or set HTTP or SOCKS5 here.	既定では PS5_MANAGE_PROXY、PS5JB_PROXY、HTTPS_PROXY などの環境変数を使います。直接接続または HTTP、SOCKS5 も選べます。
 HTTP 代理支持 https:// 目标（CONNECT 隧道），SOCKS5 支持用户名密码认证；保存后立即生效，无需重启服务。	HTTP supports HTTPS via CONNECT. SOCKS5 supports password authentication. Changes take effect immediately.	HTTP は CONNECT 経由の HTTPS に、SOCKS5 はパスワード認証に対応します。保存後すぐに反映されます。
-「测试连接」会通过当前表单配置访问 GitHub 验证代理是否可用；密码使用服务密钥加密保存，不会回传页面。	Test connection checks GitHub using the form settings. The service encrypts the password and never sends it back to the page.	「接続をテスト」で入力内容を使って GitHub に接続します。パスワードはサービスの鍵で暗号化し、画面に返しません。
+「测试连接」会通过当前表单配置访问 GitHub 验证代理是否可用；密码使用服务密钥加密保存，不会回传页面。	Test global connection uses the current global settings to reach GitHub. Each task has a separate test. The service encrypts the password and never sends it back to the page.	「全体設定の接続テスト」は現在の全体設定で GitHub に接続します。各項目の「テスト」ではその項目の設定を使います。パスワードは暗号化して保存し、画面には返しません。
 一次检查 PS5 用到的各个环节：本机 DNS 是否劫持内置域名、用户手册与管理页证书、插件仓库、网关规则与网卡、上游 DNS、conntrack、每台已知 PS5 的 DNS 和网关是否指向本机、IPv6 绕过风险、可选组件和磁盘空间。	Check built-in DNS answers, guide and admin certificates, repository, gateway rules and interfaces, upstream DNS, conntrack, PS5 routing, IPv6 risks, optional components and disk space.	内蔵 DNS 応答、ガイドと管理画面の証明書、リポジトリ、ゲートウェイルールとインターフェース、上流 DNS、conntrack、PS5 の経路、IPv6 リスク、追加機能、空き容量を確認します。
 自检会主动发出 DNS 查询和连接，每项最多几秒，整体不超过 10 秒。	Self-check issues DNS queries and connections. Each check takes a few seconds, up to 10 seconds overall.	セルフチェックで DNS 問い合わせや接続を行います。各項目は数秒、全体で最大 10 秒です。
 「PS5 网络指向」看的是最近的 DNS 记录和连接表：PS5 待机或刚开机时可能显示「注意」，开机用一会儿后再检查。	PS5 network checks use recent DNS records and connections. Rest mode or startup may trigger a warning. Retry after the console has been active.	PS5 のネットワーク確認には最近の DNS 記録と接続情報を使います。レストモードや起動直後に注意が表示されたら、しばらく使ってから再確認します。

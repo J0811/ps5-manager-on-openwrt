@@ -1,15 +1,18 @@
--- LuCI workers may handle several sessions. Never cache a request's language.
+-- Read the effective language on each request. LuCI may reuse Lua workers.
 local M = {}
-local known = { zh = true, en = true, ja = true }
 
 function M.current()
-	local http = require "luci.http"
-	local cookie = http.getenv("HTTP_COOKIE") or ""
-	for key, value in cookie:gmatch("([^;= ]+)=([^;]*)") do
-		if key == "ps5_language" and known[value] then return value end
+	-- ucode supplies the dispatcher language. Legacy LuCI exposes the
+	-- selected catalog through its request-local i18n context.
+	local dispatcher = _G.L and _G.L.dispatcher
+	local language = dispatcher and dispatcher.lang
+	if not language or language == "auto" then
+		local context = require("luci.i18n").context
+		language = context and context.lang
 	end
-	local lang = (http.getenv("HTTP_ACCEPT_LANGUAGE") or ""):lower():match("^%s*(%a%a)")
-	return known[lang] and lang or "zh"
+	local code = (language or ""):lower():match("^([a-z]+)")
+	if code == "zh" or code == "ja" then return code end
+	return "en"
 end
 
 function M.translator()
