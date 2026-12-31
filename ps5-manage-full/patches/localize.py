@@ -86,6 +86,8 @@ def luci(root, rows):
         source = read(view)
         if view.stem == "settings":
             source = once(source, "</style>", read(I18N / "proxy.css") + "</style>")
+        if view.stem == "repo":
+            source = once(source, "</style>", read(I18N / "plugin_auto.css") + "</style>")
         if view.stem == "common":
             src = re.search(r'<script src="[^"]+/api\.js\?[^"]+"></script>', source)[0]
             source = src.replace("/api.js", "/language.js") + "\n" + source
@@ -141,12 +143,43 @@ def proxy_form(root, index, sources):
     return index
 
 
+def plugin_schedule(root, index, sources):
+    """Use the LuCI schedule form in the standalone repository panel too."""
+    assets = root.parent / "luci/htdocs/luci-static/resources/ps5-manage"
+    write(root / "shell.css", read(root / "shell.css") + "\n" + read(I18N / "plugin_auto.css"))
+    hint = '<p id="repo-ps5-hint"'
+    index = once(index, hint, '<section id="plugin-auto"></section>\n            ' + hint)
+    sources["settings"] = once(sources["settings"], "wrapper.append(input, makeElement('span', '', str(label)));",
+                               "wrapper.append(input, makeElement('span', '', "
+                               "event === 'plugin.updates' ? '插件更新摘要' : str(label)));")
+    sources["shell"] = once(sources["shell"], "  if (section === 'repository' && !repo.loaded) refreshRepo();",
+                            """  if (section === 'repository') {
+    if (!repo.loaded) refreshRepo();
+    pluginSchedule.refresh();
+  }""")
+    js = once(sources["repository"], "function resetRepoPanel() {",
+              "function resetRepoPanel() {\n  pluginSchedule.reset();")
+    js = once(js, "    applyRepo(data);", """    applyRepo(data);
+    if (manual) pluginSchedule.refresh();""")
+    js = once(js, "  const next = normalizeRepo(data);", """  const next = normalizeRepo(data);
+  if (currentSection === 'repository' && JSON.stringify(next.items) !== JSON.stringify(repo.items))
+    pluginSchedule.refresh();""")
+    sources["repository"] = js + "\n" + read(assets / "plugin_auto.js") + """
+const pluginSchedule = window.PS5PluginAuto($('plugin-auto'), {
+  primary: 'button button-primary button-small', secondary: 'button button-secondary button-small',
+  get: api, post: api, refresh: refreshRepo, logout: showLogin
+});
+"""
+    return index
+
+
 def web(root, rows):
     index = read(root / "index.html")
     index = once(index, 'systemctl disable --now ps5-manage-host ps5-manage ps5-manage-repo',
                  '/etc/init.d/ps5-manage stop\n/etc/init.d/ps5-manage disable')
     sources = {path.stem: read(path) for path in root.glob("*.js")}
     index = proxy_form(root, index, sources)
+    index = plugin_schedule(root, index, sources)
     sources["core"] = once(sources["core"], 'super(message);', 'super(window.PS5Locale.message(message));')
     sources["settings"] = once(sources["settings"], 'function selfcheckItem(item) {',
                                'function selfcheckItem(item) {\n  item = window.PS5Locale.check(item);')

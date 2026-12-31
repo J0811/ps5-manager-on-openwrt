@@ -1,0 +1,16 @@
+#plugin-auto { overflow-wrap: anywhere; margin-block: 16px; min-width: 0; }
+#plugin-auto [hidden] { display: none !important; }
+#plugin-auto h3, #plugin-auto p { margin-block: 6px; }
+#plugin-auto .auto-fields, #plugin-auto .auto-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 10px; align-items: center; }
+#plugin-auto .auto-fields label { display: grid; gap: 4px; margin: 0; min-width: 0; }
+#plugin-auto select, #plugin-auto button { max-width: 100%; min-width: 0; height: auto; white-space: normal; }
+#plugin-auto .auto-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 6px; }
+#plugin-auto .auto-choices label { display: flex; align-items: center; gap: 6px; margin: 0; }
+#plugin-auto .auto-choices input { flex: none; margin: 0; }
+#plugin-auto .auto-choices, #plugin-auto ul { max-height: 14rem; overflow: auto; padding: 3px; }
+#plugin-auto ul { padding-inline-start: 1.5rem; font-size: 0.875rem; }
+#plugin-auto ul:empty, #plugin-auto p:empty { display: none; }
+#plugin-auto .auto-error { color: var(--danger, #c0392b); }
+.card #plugin-auto { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.card #plugin-auto h3 { font-size: 0.9375rem; }
+.card #plugin-auto label { font-size: 0.8125rem; }

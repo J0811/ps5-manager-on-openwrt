@@ -1,0 +1,24 @@
+仅手动检查	Manual checks only	手動チェックのみ
+定时检查并通知	Check on a schedule and notify	定期チェックと通知
+定时检查并同步到本地仓库	Check and sync to the local repository	定期チェックとローカルリポジトリへの同期
+部分失败	Partially failed	一部失敗
+仓库忙，已跳过	Skipped while the repository was busy	リポジトリが使用中のためスキップ
+仓库暂无插件	No plugins in the repository	リポジトリにプラグインがありません
+插件更新计划	Plugin update schedule	プラグイン更新のスケジュール
+更新方式	Update mode	更新方法
+检查间隔	Check interval	チェック間隔
+只同步勾选的插件，保留历史版本。不会在 PS5 上安装或运行插件。	Only selected plugins are synced. Previous versions are retained. Nothing is installed or run on your PS5.	選択したプラグインだけを同期し、以前のバージョンを保持します。PS5 へのインストールや実行は行いません。
+仅同步可核实的正式新版。匹配不唯一、版本不明确或曾回滚的版本将跳过，请手动核对。	Only verified newer stable releases are synced. Review skipped items manually if the match or version is unclear or the release was rolled back.	確認できた新しい安定版だけを同期します。候補が複数ある場合、バージョンが不明な場合、以前ロールバックした場合はスキップするため、手動で確認してください。
+保存计划	Save schedule	スケジュールを保存
+立即执行计划	Run schedule now	今すぐ実行
+已订阅插件更新摘要的渠道数	Channels subscribed to plugin update summaries	プラグイン更新の概要を受信するチャンネル数
+尚无订阅渠道。请在设置的通知渠道中勾选「插件更新摘要」。	No subscribers yet. Select Plugin update summary in a notification channel under Settings.	購読中のチャンネルはありません。設定の通知チャンネルで「プラグイン更新の概要」を選択してください。
+插件文件已变更，原授权已失效。请重新勾选并保存计划。	Approval expired for changed plugin files. Select them again and save the schedule.	ファイルが変更されたプラグインの許可が失効しました。もう一度選択してスケジュールを保存してください。
+暂无可选插件，请先上传插件。	Upload a plugin to select it for syncing.	選択できるプラグインがありません。先にプラグインをアップロードしてください。
+上次执行	Last run	前回の実行
+下次执行	Next run	次回の実行
+通知已入队	Notifications queued	送信待ちの通知
+无法读取插件更新计划。	Could not load the plugin update schedule.	プラグイン更新のスケジュールを読み込めません。
+执行中，可改为仅手动检查并保存以停用计划。	Running. To disable the schedule, select Manual checks only and save.	実行中です。「手動チェックのみ」を選択して保存するとスケジュールを無効にできます。
+请选择要自动同步的本地插件	Select local plugins to sync automatically.	自動同期するローカルプラグインを選択してください。
+插件更新摘要	Plugin update summary	プラグイン更新の概要

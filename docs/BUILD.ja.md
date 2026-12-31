@@ -10,7 +10,7 @@ macOS または Linux に Git、curl、Python 3.9 以降、pip を用意し、�
 ./build-ipk.sh
 ```
 
-生成されるファイルは `out/ps5-manage-full_0.3.4-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
+生成されるファイルは `out/ps5-manage-full_0.3.5-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
 
 [インストール手順](../README.ja.md#ビルドとインストール)も参照してください。更新時は[最初にバックアップを取り](../README.ja.md#旧版から更新する場合の準備)、`ps5-manage-full` とその設定を残します。旧版の単体 LuCI パッケージがインストールされている場合に限り、新しい IPK をインストールする前に `opkg remove luci-app-ps5-manage` を実行します。
 
@@ -34,7 +34,7 @@ node tests/proxy_ui.js
 python3 -B tests/proxy_detect.py
 ```
 
-ビルド後にリポジトリのルートで次のコマンドを実行し、ファイアウォールルール、設定復元、表示言語の判定、上流の修正をオフラインで確認します。
+ビルド後にリポジトリのルートで次のコマンドを実行し、ファイアウォールルール、設定復元、表示言語の判定、上流の修正、用途別プロキシ、プラグインの定期更新とローカル同期をオフラインで確認します。
 
 ```sh
 python3 -B tests/network_modes.py
@@ -42,10 +42,13 @@ python3 -B tests/network_recovery.py
 python3 -B tests/web_language.py
 python3 -B tests/upstream_ab.py
 python3 -B tests/proxy_routes.py
-node tests/proxy_ui.js out/ps5-manage-full_0.3.4-r1_all.ipk
+python3 -B tests/plugin_sync.py
+python3 -B tests/plugin_auto.py
+node tests/proxy_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
+node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
 ```
 
-用途別テストでは、入力中の設定でサービスと WebKit のバージョン確認先および既定のプラグイン一覧に接続します。ダウンロードと通知はそれぞれ GitHub と Telegram の接続確認のみで、ファイルの取得や通知送信は行いません。自動検出では UCI 設定のポート、待受プロセスとプロトコルを確認します。実際のプロキシ接続はルーター上で別途確認してください。
+管理画面で用途別プロキシを手動テストすると、入力中の設定でサービスと WebKit のバージョン確認先および既定のプラグイン一覧に接続します。ダウンロードと通知はそれぞれ GitHub と Telegram の接続確認のみで、ファイルの取得や通知送信は行いません。自動検出では UCI 設定のポート、待受プロセスとプロトコルを確認します。実際のプロキシ接続はルーター上で別途確認してください。
 
 GitHub Actions は構文チェックと模擬テストを実行し、アーキテクチャごとに 1 つの IPK をビルドしてネットワークモードとパッケージを検証します。続いて QEMU で各バージョンの OpenWrt 公式イメージを x86_64 と ARM64 の両方で起動します。
 
@@ -57,11 +60,13 @@ GitHub Actions は構文チェックと模擬テストを実行し、アーキ�
 
 IPK のテストでは opkg での依存関係の解決とインストール、起動、LuCI ログイン、API、セルフチェック、CSRF 検証、停止中の診断、再起動、アンインストールを確認します。ポリシー用 DNS は新規インストール時に `15353` を使い、更新時はユーザーが変更した UCI 設定の `5353` を引き継ぐことを確認します。3 つのモード、フィルターのみ、転送のみの各構成と、TCP または UDP の片方でポートが競合した場合の復元も検証します。
 
+隔離した仮想マシンでは、LuCI から[プラグインの定期更新](../README.ja.md#プラグインの定期更新)を検証します。初期状態で無効になっていること、不正な設定を拒否すること、空のリポジトリで実行できること、サービス再起動後も設定と結果が残ることを確認し、手動に戻します。空のリポジトリではプラグインのダウンロードや通知の送信は行いません。
+
 隔離された QEMU の LAN で、第 2 の仮想マシンが送信元アドレスを 2 通りに切り替え、UDP と TCP でルーターのポート 53 に問い合わせます。通常のクライアントには dnsmasq が、対象の PS5 を模したクライアントにはポリシー用 DNS が応答することを確認し、両方の DNAT カウンターも検証します。実機のデフォルトゲートウェイと IPv6 経路は別途確認してください。
 
 プレリリースは `beta` へのプッシュ時に、すべての必須テストに合格した場合のみ自動で公開されます。参考項目の失敗は公開に影響しません。
 
-更新テストでは [v0.3.3-beta.9](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.3-beta.9) で公開された `0.3.3-r2` の IPK の SHA-256 を確認し、変更を加えずにインストールします。新規インストールと更新には今回ビルドした同じ候補 IPK を使い、公開前に必須 4 件のテスト結果とハッシュを照合します。
+更新テストでは [v0.3.4-beta.10](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.4-beta.10) で公開された `0.3.4-r1` の IPK の SHA-256 を確認し、変更を加えずにインストールします。新規インストールと更新には今回ビルドした同じ候補 IPK を使い、公開前に必須 4 件のテスト結果とハッシュを照合します。
 
 ## ネットワーク設定の復元
 
@@ -160,7 +165,7 @@ SDK イメージ自体は `linux/amd64` で動作し、ターゲット向けに�
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.4-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.5-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

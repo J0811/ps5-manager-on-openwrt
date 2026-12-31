@@ -83,6 +83,7 @@ fi
 echo "== apply OpenWrt integration"
 python3 "$ROOT/ps5-manage-full/patches/apply_openwrt.py" "$SRC"
 python3 "$ROOT/ps5-manage-full/patches/apply_proxy.py" "$SRC"
+python3 "$ROOT/ps5-manage-full/patches/apply_plugin_auto.py" "$SRC"
 printf '%s %s\n' "$REF" "$REV" > "$SRC/UPSTREAM"
 
 echo "== vendor dnspython"

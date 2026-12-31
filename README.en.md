@@ -17,7 +17,7 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.4-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.5-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Interface language
 
@@ -41,7 +41,7 @@ Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://g
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.4-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.5-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
 
 ### Before upgrading
 
@@ -117,7 +117,17 @@ Open **Network proxy** under **Settings and self-check** in LuCI or **Settings**
 
 Automatic selection checks OpenClash, PassWall, PassWall2, Nikki (Mihomo) and HomeProxy (sing-box) in that order. It only uses local HTTP or SOCKS5 listeners whose process and protocol the router can verify. If a required global, automatic or named proxy is unavailable, the affected request fails. You can also configure HTTP or SOCKS5 manually in the global settings. Transparent proxies can still intercept direct connections. These settings leave PS5, NAS and local repository connections unchanged.
 
-Version 0.3.4 also includes selected upstream fixes for sessions, configuration writes, backup and restore, plugins and notifications. GitHub sources for uploaded plugins and automatic updates at PS5 startup are planned for later.
+## Scheduled plugin updates
+
+Open **Plugin repository → Plugin update schedule** in LuCI or the standalone web interface. The default is **Manual checks only**. The existing service runs the schedule even when the page is closed. No extra daemon is required.
+
+1. Choose **Check on a schedule and notify** or **Check and sync to the local repository**. For sync, select each plugin you want to update. **Sync updates only the router’s repository. It never installs or runs plugins on your PS5.**
+2. Under **Settings and self-check → Notification channels**, select **Plugin update summary** (`plugin.updates`) for each enabled channel you want to use. Each run combines results and suppresses duplicates. Webhook, Bark, ntfy and Telegram are supported. For email, use a webhook relay. There is no built-in SMTP client.
+3. Choose an interval of 6, 12, 24, 48 or 168 hours (default 24) and select **Save schedule**. The first check runs one interval later. Select **Run schedule now** to apply the saved check or sync settings immediately.
+
+Scheduled checks and automatic sync use the built-in mirror and respect the separate proxy settings for the index and downloads. Automatic sync requires a unique exact match, a higher stable numeric version and a verified SHA-256 checksum. Review ambiguous matches, pre-releases and unknown versions manually. After replacing a file manually or rolling back, select the plugin again and save to resume syncing. Custom GitHub sources for uploads are not yet supported.
+
+The router stores the schedule and run status in `/etc/ps5-manage/data/plugin-auto.json`. Configuration backups exported from the management interface exclude this file.
 
 ## Diagnostics and maintenance
 

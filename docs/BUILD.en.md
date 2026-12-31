@@ -10,7 +10,7 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.4-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.5-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
 
@@ -34,7 +34,7 @@ node tests/proxy_ui.js
 python3 -B tests/proxy_detect.py
 ```
 
-After building, run these offline checks from the repository root for firewall rules, configuration recovery, language selection and upstream fixes.
+After building, run these offline checks from the repository root for firewall rules, configuration recovery, language selection, upstream fixes, proxy routing, scheduled plugin checks and local sync.
 
 ```sh
 python3 -B tests/network_modes.py
@@ -42,10 +42,13 @@ python3 -B tests/network_recovery.py
 python3 -B tests/web_language.py
 python3 -B tests/upstream_ab.py
 python3 -B tests/proxy_routes.py
-node tests/proxy_ui.js out/ps5-manage-full_0.3.4-r1_all.ipk
+python3 -B tests/plugin_sync.py
+python3 -B tests/plugin_auto.py
+node tests/proxy_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
+node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
 ```
 
-Per-task tests use the form values to contact both version endpoints and the default plugin index. Download and notification tests check GitHub and Telegram connectivity respectively without fetching plugins or sending messages. Discovery checks UCI ports, listener ownership and the local protocol. Verify actual proxy connectivity on the router separately.
+When run manually in the management interface, per-task proxy tests use the form values to contact both version endpoints and the default plugin index. Download and notification tests check GitHub and Telegram connectivity respectively without fetching plugins or sending messages. Discovery checks UCI ports, listener ownership and the local protocol. Verify actual proxy connectivity on the router separately.
 
 GitHub Actions checks syntax and runs simulations, then builds one combined IPK per architecture, tests the network modes and validates the packages. It boots official OpenWrt images in QEMU for each version on x86_64 and ARM64.
 
@@ -57,11 +60,13 @@ GitHub Actions checks syntax and runs simulations, then builds one combined IPK 
 
 Full tests cover opkg installation and dependencies, startup, LuCI login, API calls, self-checks, CSRF validation, diagnostics with the backend stopped, restart and removal. A fresh install must default to policy DNS port `15353`. An upgrade must preserve `5353` in a locally modified UCI configuration. Tests cover all three modes, filtering alone, redirects alone and recovery from separate TCP and UDP port conflicts.
 
+In the disposable VM, LuCI tests check that [scheduled plugin updates](../README.en.md#scheduled-plugin-updates) start disabled, reject invalid settings, run on an empty repository and retain the schedule and result after a service restart. The tests then switch back to manual mode. The empty run downloads no plugins and sends no notifications.
+
 On an isolated QEMU LAN, a second VM queries the router on port 53 over both UDP and TCP. It uses two source addresses in turn. An ordinary client must get the dnsmasq answer and the selected console must get the policy DNS answer. The test checks both DNAT counters. This verifies DNS routing in the test LAN. Check the actual console's default gateway and IPv6 path separately.
 
 Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
-Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.3-r2` IPK from [v0.3.3-beta.9](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.3-beta.9). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
+Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.4-r1` IPK from [v0.3.4-beta.10](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.4-beta.10). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
 
 ## Network configuration recovery
 
@@ -159,7 +164,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.4-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.5-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```

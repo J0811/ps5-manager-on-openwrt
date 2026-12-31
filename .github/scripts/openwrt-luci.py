@@ -7,13 +7,14 @@ import re
 import ssl
 import subprocess
 import sys
+import time
 from urllib.parse import urlencode
 
 
 ROOT = "/cgi-bin/luci/admin/services/ps5-manage"
 LOOPBACK = "127.0.0.1"
-MODES = ("languages", "fresh", "online", "offline", "recovered", "observe", "gateway",
-         "blocked-tcp", "blocked-udp", "matched", "filter-only", "redirect-only")
+MODES = ("languages", "plugin-auto", "plugin-resumed", "fresh", "online", "offline", "recovered",
+         "observe", "gateway", "blocked-tcp", "blocked-udp", "matched", "filter-only", "redirect-only")
 
 
 def check(condition, message):
@@ -146,9 +147,13 @@ def check_languages(client, state, language, expected):
     print("LuCI and standalone", expected, "passed with Accept-Language", language)
 
 
+def disposable_guest():
+    return Path("/dev/vdb").is_block_device() and Path("/tmp/openwrt-guest.sh").is_file()
+
+
 def exercise_languages(client):
     # Explicitly opt into changing configuration only on the disposable QEMU guest.
-    check(Path("/dev/vdb").is_block_device() and Path("/tmp/openwrt-guest.sh").exists(), "guest expected")
+    check(disposable_guest(), "guest expected")
     token = client.settings()
     initial = client.api("proxy")
     check(initial["mode"] == "direct" and set(initial["routes"].values()) == {"inherit"},
@@ -179,6 +184,54 @@ def exercise_languages(client):
         subprocess.run(["uci", "-q", "revert", "luci"], check=False)
         config.write_bytes(original)
     print("LuCI and standalone follow router language, including auto and legacy cookies")
+
+
+def check_plugin_defaults(plan):
+    check(plan["mode"] == "manual" and plan["interval_hours"] == 24 and plan["plugins"] == [],
+          "plugin schedule was enabled or preselected by default")
+    check(plan["running"] is False and plan["last_run"] == plan["next_run"] == 0,
+          "unexpected plugin check on startup")
+
+
+def exercise_plugins(client, resumed):
+    # Only the empty, disposable guest may change or run a schedule. No upstream
+    # fetch or notification should be needed, even on the first manual run.
+    check(disposable_guest(), "guest expected")
+    token = client.settings()
+    plan = client.api("repo/auto")
+    check(plan["choices"] == [] and plan["subscribers"] == 0, "expected an empty plugin test environment")
+    check("plugin.updates" in client.api("notify")["events"], "plugin update event missing")
+    if not resumed:
+        check_plugin_defaults(plan)
+        settings = {"mode": "notify", "interval_hours": 12, "plugins": []}
+        for path, body in (("repo/auto", settings), ("repo/auto/run", {})):
+            check(client.api(path, "invalid", 403, payload=body).get("code") == "E107",
+                  f"invalid CSRF token accepted for {path}")
+        client.api("repo/auto/run", token, 400)
+        for invalid in ({"mode": "invalid"}, {"interval_hours": 1}, {"mode": "sync", "plugins": ["missing"]}):
+            client.api("repo/auto", token, 400, payload={**settings, **invalid})
+        check_plugin_defaults(client.api("repo/auto"))
+        saved = client.api("repo/auto", token, payload=settings)
+        check(saved["mode"] == "notify" and saved["interval_hours"] == 12, "plugin schedule save")
+        client.api("repo/auto/run", token)
+        deadline = time.monotonic() + 20
+        while True:
+            plan = client.api("repo/auto")
+            if not plan["running"] and plan["last_result"]:
+                break
+            check(time.monotonic() < deadline, "empty plugin check did not finish")
+            time.sleep(0.5)
+    check(plan["mode"] == "notify" and plan["interval_hours"] == 12 and plan["plugins"] == [],
+          "plugin schedule did not persist")
+    check(plan["running"] is False and 0 < plan["last_run"] < plan["next_run"],
+          "plugin schedule timestamps missing")
+    result = plan["last_result"] or {}
+    check(result.get("status") == "empty" and result["synced"] == result["queued"] == 0,
+          "expected an empty plugin run without writes or notifications")
+    if resumed:
+        client.api("repo/auto", token, payload={"mode": "manual", "interval_hours": 24, "plugins": []})
+        disabled = client.api("repo/auto")
+        check(disabled["mode"] == "manual" and disabled["next_run"] == 0, "plugin schedule still active")
 
 
 def check_ports(client, token, port):
@@ -301,6 +354,7 @@ def exercise(client, mode):
                       and b'network_preview.js?v=' in body and b'@PS5_VERSION@' not in body, "gateway preview")
             print("LuCI page", path, status)
     if mode == "fresh":
+        check_plugin_defaults(client.api("repo/auto"))
         ports = check_ports(client, token, 15353)
         check(ports["tcp"] == ports["udp"] == "free", "fresh DNS ports")
         return
@@ -314,12 +368,16 @@ def exercise(client, mode):
             "mode": "direct", "routes": {"index": "configured"}, "purpose": "index"})
         check(denied.get("error"), "unavailable proxy was not blocked")
         check(client.api("proxy")["routes"] == proxy["routes"], "proxy test changed saved routes")
-    for name in ("selfcheck", "notify", "updates", "host/updates", "saves/auto"):
+    for name in ("selfcheck", "notify", "updates", "host/updates", "saves/auto", "repo/auto"):
         client.api(name)
     check(client.api("selfcheck", "invalid", 403).get("code") == "E107", "invalid CSRF token accepted")
     rows = client.api("selfcheck", token)["last"]["results"]
     statuses = {row["id"]: row["status"] for row in rows}
     print("Self-check:", statuses)
+    if disposable_guest():
+        for row in rows:
+            if row["status"] == "fail":
+                print("Guest self-check failed:", row["id"], repr(str(row.get("detail", ""))[:180]))
     for name in ("certificates", "repo", "conntrack", "resources"):
         check(statuses.get(name) in ("ok", "warn"), f"missing or unsuccessful {name} self-check")
     check(statuses.get("dns") == ("ok" if gateway else "skip"), "policy DNS self-check")
@@ -346,6 +404,8 @@ def main():
     try:
         if mode == "languages":
             exercise_languages(client)
+        elif mode in ("plugin-auto", "plugin-resumed"):
+            exercise_plugins(client, resumed=mode == "plugin-resumed")
         else:
             exercise(client, mode)
     finally:

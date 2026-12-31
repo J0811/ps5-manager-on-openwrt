@@ -193,12 +193,15 @@
 	}
 
 	function renderNotify() {
-		var h = '<tr><th>名称</th><th>类型</th><th>事件</th><th>操作</th></tr>';
-		if (!notify.length) h += '<tr><td colspan="4">未配置通知</td></tr>';
+		var h = '<tr><th>名称</th><th>类型</th><th>事件</th><th>插件更新摘要</th><th>操作</th></tr>';
+		if (!notify.length) h += '<tr><td colspan="5">未配置通知</td></tr>';
 		notify.forEach(function (c) {
 			var note = c.secret_ok === false || !c.has_secret ? '（缺少有效密钥）' : !c.enabled ? '（停用）' : '';
 			h += '<tr><td>' + UI.esc(c.name) + note + '</td><td>' + UI.esc(c.type) + '</td><td>' + (c.events || []).length +
-				'</td><td><button class="cbi-button" data-nt-test="' + UI.esc(c.id) + '">测试</button> ' +
+				'</td><td><input type="checkbox" data-nt-plugin="' + UI.esc(c.id) + '" aria-label="' +
+				UI.esc(c.name) + ' · ' + '插件更新摘要' + '"' + ((c.events || []).includes('plugin.updates') ? ' checked' : '') +
+				(c.secret_ok === false || !c.has_secret ? ' disabled' : '') + '></td>' +
+				'<td><button class="cbi-button" data-nt-test="' + UI.esc(c.id) + '">测试</button> ' +
 				'<button class="cbi-button cbi-button-remove" data-nt-del="' + UI.esc(c.id) + '">删除</button></td></tr>';
 		});
 		$('set-notify').innerHTML = h;
@@ -215,7 +218,7 @@
 					box.type = 'checkbox';
 					box.value = key;
 					box.checked = /^(transfer|extract|backup)\.|^gateway\.error$/.test(key);
-					option.append(box, ' ' + d.events[key]);
+					option.append(box, ' ' + (key === 'plugin.updates' ? '插件更新摘要' : d.events[key]));
 					events.appendChild(option);
 				});
 			}
@@ -337,6 +340,24 @@
 			toastErr(e);
 		} finally {
 			UI.busy(this, false);
+		}
+	});
+
+	$('set-notify').addEventListener('change', async function (ev) {
+		var box = ev.target, id = box.getAttribute('data-nt-plugin');
+		var item = notify.find(function (c) { return c.id === id; });
+		if (!item) return;
+		var events = (item.events || []).filter(function (key) { return key !== 'plugin.updates'; });
+		if (box.checked) events.push('plugin.updates');
+		box.disabled = true;
+		try {
+			var data = await API.post('/api/notify/save', { channel: Object.assign({}, item, { events: events }) });
+			notify = data.channels;
+			UI.toast('已保存');
+		} catch (e) {
+			toastErr(e);
+		} finally {
+			renderNotify();
 		}
 	});
 

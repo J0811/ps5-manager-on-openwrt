@@ -222,9 +222,9 @@ test_luci fresh
 stage="clean removal"
 remove_package
 
-stage="upgrade from 0.3.3-r2"
+stage="upgrade from 0.3.4-r1"
 opkg install /tmp/baseline.ipk
-version_is 0.3.3-r2
+version_is 0.3.4-r1
 test "$(uci get ps5-manage.main.dns_port)" = 15353
 # Simulate an existing installation retaining its previous DNS port.
 uci set ps5-manage.main.dns_port=5353
@@ -248,6 +248,7 @@ sha256sum -c /tmp/config.sha256
 sleep 11
 test_luci online
 test_luci languages
+test_luci plugin-auto
 stage="stop service"
 /etc/init.d/ps5-manage stop
 wait_for stopped
@@ -257,6 +258,7 @@ stage="restart service"
 wait_for ready management
 sleep 11
 test_luci recovered
+test_luci plugin-resumed
 sha256sum -c /tmp/config.sha256
 
 # Observation has the same socket and table state as management. Stop first

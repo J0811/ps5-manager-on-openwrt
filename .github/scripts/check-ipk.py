@@ -30,6 +30,8 @@ def check(path):
                 "./etc/init.d/ps5-manage",
                 "./usr/lib/ps5-manage/server/server.py",
                 "./usr/lib/ps5-manage/server/openwrt_network.py",
+                "./usr/lib/ps5-manage/server/openwrt_plugin_auto.py",
+                "./usr/lib/ps5-manage/server/openwrt_plugin_sync.py",
                 "./usr/lib/ps5-manage/server/openwrt_proxy.py",
                 "./usr/lib/ps5-manage/server/openwrt_proxy_detect.py",
                 "./usr/lib/ps5-manage/server/storage.py",

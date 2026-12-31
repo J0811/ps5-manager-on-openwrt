@@ -23,6 +23,8 @@
 			<button class="cbi-button cbi-button-action" id="repo-check">检查上游</button>
 		</div>
 
+		<section class="cbi-section" id="plugin-auto"></section>
+
 		<div class="cbi-section">
 			<h3>目录</h3>
 			<p id="repo-summary"></p>
@@ -52,6 +54,7 @@
 </div>
 
 <%+ps5-manage/common%>
+<script src="<%=resource%>/ps5-manage/plugin_auto.js?v=@PS5_VERSION@"></script>
 <script>
 (function () {
 	var API = window.PS5API, UI = window.PS5UI;
@@ -66,6 +69,11 @@
 
 	var repo = null, editing = null, busy = false;
 	var fields = ['name', 'version', 'category', 'author', 'description'];
+	var schedule = window.PS5PluginAuto($('plugin-auto'), {
+		primary: 'cbi-button cbi-button-apply', secondary: 'cbi-button',
+		get: API.get, post: API.post,
+		refresh: function () { if (!editing) run('读取目录', load); }
+	});
 
 	function controls() {
 		$('repo-refresh').disabled = busy || !!editing;
@@ -183,6 +191,7 @@
 		if (!data || !data.catalog || !Array.isArray(data.catalog.items)) throw new Error('无法读取仓库目录。');
 		repo = data;
 		render();
+		schedule.refresh();
 	}
 
 	async function run(label, action) {
