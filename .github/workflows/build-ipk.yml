@@ -196,6 +196,9 @@ jobs:
               echo 'Boot and APK detection only. No IPK installation.'
             else
               echo 'IPK installation, upgrade from 0.3.4-r1, LuCI, network modes, independent IPv6 warning and removal.'
+              if grep -qF 'Missing python3-cryptography in live feed' dist/guest.log; then
+                echo 'The live ARM64 feed lacked python3-cryptography. This guest requested the signed 24.10 mirror fallback.'
+              fi
               echo 'Plugin update schedule validation, empty repository check and persistence across a service restart.'
               echo 'TCP/UDP bind failures, API availability, automatic recovery, local DNS and isolated LAN client checks.'
             fi
@@ -272,6 +275,7 @@ jobs:
           适用于 OpenWrt 24.10.x（opkg）。这是 beta 测试版，升级前请先备份配置。
 
           - 在 Assets 中下载 arm64 或 x86_64 开头的一个 IPK。两个构建均为通用包（Architecture: all），各自包含后端、Web 管理页和 LuCI。
+          - 安装前请运行 opkg update。部分 ARM64 软件源可能暂时缺少 python3-cryptography。若尚未安装且软件源中找不到它，请等待软件源恢复，切勿跳过依赖检查。测试虚拟机可从经 OpenWrt 验签的同架构镜像补齐此依赖，IPK 不会改动路由器软件源。
           - 在「网络与端口」选择仅管理、只读检查或网关控制。旧配置未指定模式且已填写 PS5 策略地址时，会沿用网关控制。网关策略仅覆盖 IPv4。
           - LuCI 和独立 Web 管理页内置简体中文、英文和日文。界面语言随路由器的 LuCI 语言设置变化。
           - 服务版本、WebKit、插件索引、插件下载及通知可以分别设置代理。支持检测 OpenClash、PassWall、PassWall2、Nikki 和 HomeProxy 的本地代理入口。应用直连仍受路由器透明代理规则影响。

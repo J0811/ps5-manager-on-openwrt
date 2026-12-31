@@ -126,6 +126,54 @@ test_luci() {
 	stage="LuCI $1"
 	printf '%s\n' "$secret" | python3 -Bu /tmp/openwrt-luci.py "$1"
 }
+opkg_fetch() {
+	# Retry transport errors only. A broken package, signature or install
+	# script must still fail the test, even alongside a failed download.
+	local attempt=1 log=/tmp/opkg-fetch.log
+	while ! opkg "$@" > "$log" 2>&1; do
+		cat "$log"
+		[ "$attempt" -lt 4 ] || return 1
+		grep -q 'opkg_download: Failed to download .*wget returned 4' "$log" || return 1
+		if grep '^ \* ' "$log" | grep -Ev 'opkg_download: (Failed to download .*wget returned 4\.|Check your network settings)|opkg_install_pkg: Failed to download '; then
+			return 1
+		fi
+		sleep "$((attempt * 5))"
+		attempt=$((attempt + 1))
+	done
+	cat "$log"
+}
+mirror_fetch() {
+	local attempt=1 code
+	while :; do
+		wget -T 45 -O "$1" "$2/$1" && return 0
+		code=$?
+		[ "$code" = 4 ] && [ "$attempt" -lt 3 ] || return "$code"
+		sleep 5
+		attempt=$((attempt + 1))
+	done
+}
+arm64_dependency() {
+	# A failed upstream 24.10 build can drop this one IPK from the live
+	# feed. Keep all configured feeds, versions and opkg checks intact.
+	local mirror=https://mirrors.aliyun.com/openwrt/releases/packages-24.10/aarch64_generic/packages
+	local ipk=python3-cryptography_41.0.7-r1_aarch64_generic.ipk
+	local sha=5c643aaa59f641b27002c4a86caa425534b8c7c8a4592ae75db02192c91e18b3
+	stage="signed OpenWrt 24.10 ARM64 dependency"
+	echo "Missing python3-cryptography in live feed. Verifying the signed OpenWrt 24.10 mirror."
+	mirror_fetch Packages.gz "$mirror"
+	mirror_fetch Packages.sig "$mirror"
+	gzip -dc Packages.gz > Packages
+	usign -V -p /etc/opkg/keys/d310c6f2833e97f7 -m Packages -x Packages.sig
+	awk -v file="$ipk" -v sha="$sha" '
+		/^Package: / { pkg=$2; name="" }
+		/^Filename: / { name=$2 }
+		/^SHA256sum: / && pkg=="python3-cryptography" && name==file && $2==sha { found=1 }
+		END { exit !found }
+	' Packages
+	mirror_fetch "$ipk" "$mirror"
+	echo "$sha  $ipk" | sha256sum -c -
+	opkg_fetch install "/tmp/$ipk"
+}
 switch_mode() {
 	stage="switch to $3"
 	uci set "ps5-manage.main.network_mode=$1"
@@ -193,21 +241,29 @@ printf '%s\n%s\n' "$secret" "$secret" | passwd root >/dev/null 2>&1
 stage=feeds
 # Only these signed distribution feeds supply our dependencies.
 sed -i '/openwrt_routing /d; /openwrt_telephony /d' /etc/opkg/distfeeds.conf
-opkg update || { sleep 5; opkg update; }
-if ! opkg list-installed luci-base | grep -q '^luci-base '; then opkg install luci; fi
+opkg_fetch update
+case "$1/$3" in
+	24.10.5/aarch64|24.10.8/aarch64)
+		available="$(opkg list python3-cryptography)"
+		if ! echo "$available" | grep -q '^python3-cryptography - '; then
+			arm64_dependency
+		fi ;;
+esac
+if ! opkg list-installed luci-base | grep -q '^luci-base '; then opkg_fetch install luci; fi
 wait_for /etc/init.d/uhttpd running
 stage="clean install"
 echo "Installing candidate on clean OpenWrt"
-# Retry only a feed download failure, never a failing installation script.
-if ! opkg install /tmp/candidate.ipk > /tmp/ps5-install.log 2>&1; then
-	cat /tmp/ps5-install.log
-	grep -q 'opkg_download: Failed to download' /tmp/ps5-install.log || exit 1
-	sleep 5
-	opkg install /tmp/candidate.ipk
-else
-	cat /tmp/ps5-install.log
-fi
+opkg_fetch install /tmp/candidate.ipk
 version_is "$4"
+PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor python3 -B - <<'PY'
+from tempfile import TemporaryDirectory
+from nas import SecretBox
+with TemporaryDirectory() as folder:
+    box = SecretBox(folder + '/test.key')
+    blob = box.seal('ci', 'example', 'test')
+    assert box.open('ci', blob) == ('example', 'test')
+print('Credential storage round trip passed')
+PY
 test "$(uci get ps5-manage.main.dns_port)" = 15353
 # Reproduce the restricted command path of the LuCI worker on 23.05.
 PATH=/bin:/usr/bin python3 -B /usr/lib/ps5-manage/server/openwrt_network.py ports 15353 |

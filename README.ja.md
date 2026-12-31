@@ -31,6 +31,8 @@ LuCI の設定が「自動」の場合は、ブラウザーが送信した言語
 
 対象は opkg、fw4、Lua 互換機能付き LuCI を使用する OpenWrt 24.10.x です。対象のフィードに Python 3.11 以降、`python3-cryptography`、SQLite、OpenSSL、`nftables` があることを確認し、Python、ログ、リポジトリ用の空き容量を確保してください。
 
+インストール前に `opkg update` を実行し、`opkg list python3-cryptography` で依存パッケージを確認してください。一部の ARM64 フィードでは一時的にこのパッケージが欠ける場合があります。未導入で一覧にもない場合は依存関係の確認を無効にせず、フィードの復旧をお待ちください。CI の 24.10.5 と 24.10.8 の ARM64 仮想マシンに限り、不足時にこのパッケージだけをミラーから取得します。ファームウェア内の OpenWrt 24.10 公開鍵で一覧の署名を検証し、ファイル名と固定した SHA-256 を照合します。プラグインはルーターのフィード設定を変更しません。
+
 **テスト用 IPK のダウンロード**。[Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases) で最新の **Pre-release** を開き、**Assets** から IPK を 1 つダウンロードしてください。ファイル名の `arm64-` と `x86_64-` はビルド環境を示します。どちらも `Architecture: all` で、バックエンドと LuCI が含まれます。同じリリースの `SHA256SUMS` でファイルを検証できます。
 
 プレリリースの自動公開は `beta` へのプッシュ時に限ります。[GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) で両方の IPK のビルドと検証に成功し、OpenWrt 24.10.5 と 24.10.8 を x86_64 と ARM64 で実行する計 4 通りの QEMU テストにすべて合格すると公開されます。他のバージョンのテスト範囲は[ビルドガイド](docs/BUILD.ja.md#luci-互換性テスト)を参照してください。

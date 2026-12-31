@@ -31,6 +31,8 @@ The IPK includes the translations for offline use. Logs and errors from devices 
 
 The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables`. Allow space for Python, logs and the repository.
 
+Run `opkg update` and check `opkg list python3-cryptography` before installation. Some ARM64 feeds may temporarily lack this package. If it is missing from both your router and the feed, wait for the feed to recover. Keep dependency checks enabled. Only the isolated 24.10.5 and 24.10.8 ARM64 CI guests can fetch this single missing dependency from a mirror. They verify the index with the firmware’s OpenWrt 24.10 public key and check the filename and pinned SHA-256. The plugin leaves router feeds unchanged.
+
 **Download a test build.** Open [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases), find the newest **Pre-release** and download one IPK under **Assets**. The `arm64-` and `x86_64-` prefixes identify the build runners. Both packages use `Architecture: all` and include the backend and LuCI. Verify the download against `SHA256SUMS` from the same release.
 
 Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) requires both IPKs to build and pass validation, plus four successful QEMU tests covering OpenWrt 24.10.5 and 24.10.8 on x86_64 and ARM64. See the [build guide](docs/BUILD.en.md#luci-compatibility-tests) for coverage of other versions.

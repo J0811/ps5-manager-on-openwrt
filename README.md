@@ -31,6 +31,8 @@ LuCI 设为「自动」时，按浏览器发送的语言顺序，使用首个在
 
 目标环境为 OpenWrt 24.10.x、opkg、fw4 和带 Lua 兼容层的 LuCI。请确认软件源有对应架构的 Python 3.11 或更新版本、`python3-cryptography`、`python3-sqlite3`、`python3-openssl` 和 `nftables` 等依赖。预留 Python 运行环境和后续日志、仓库所需的存储空间。
 
+安装前先运行 `opkg update`，再用 `opkg list python3-cryptography` 检查依赖。部分 ARM64 软件源可能临时缺包。如果设备尚未安装该依赖且列表为空，请等待软件源恢复，切勿强制跳过依赖。CI 仅在隔离的 24.10.5 和 24.10.8 ARM64 虚拟机中，按需从镜像补齐此包，使用固件内置的 OpenWrt 24.10 公钥验证索引，再核对文件名和固定的 SHA-256。插件不会修改设备的软件源。
+
 ### 准备安装包
 
 **下载测试包**。打开 [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases)，选择最新的 **Pre-release**，在 **Assets** 中下载一个以 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构，两个包都标记为 `Architecture: all`，均包含后端和 LuCI。可用同一版本的 `SHA256SUMS` 校验文件。
