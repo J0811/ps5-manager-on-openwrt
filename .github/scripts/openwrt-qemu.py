@@ -27,11 +27,21 @@ def digest(file):
 
 
 def fetch(path, url, expected):
-    if not path.exists():
-        subprocess.run(['curl', '-q', '-fsSL', '--proto', '=https', '--proto-redir', '=https',
-                        '--max-time', '180', '--retry', '3', '-o', str(path), url], check=True)
-    if digest(path) != expected:
-        raise ValueError(f'Incorrect SHA-256 for {path.name}')
+    if path.exists():
+        if digest(path) != expected:
+            raise ValueError(f'Incorrect SHA-256 for {path.name}')
+        return path
+    # Some mirrors reset HTTP/2 streams mid-kernel. Retry transport errors
+    # over HTTPS/1.1 and never expose a partial file to the persistent cache.
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        part = Path(folder) / path.name
+        subprocess.run(['curl', '-q', '-fsSL', '--http1.1', '--proto', '=https',
+                        '--proto-redir', '=https', '--connect-timeout', '20', '--max-time', '180',
+                        '--retry', '3', '--retry-all-errors', '--retry-max-time', '240',
+                        '-o', str(part), url], check=True)
+        if digest(part) != expected:
+            raise ValueError(f'Incorrect SHA-256 for {path.name}')
+        part.replace(path)
     return path
 
 
