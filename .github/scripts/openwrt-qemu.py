@@ -20,6 +20,10 @@ IMAGES = json.loads((HERE / 'openwrt-images.json').read_text())
 BASELINE = ('https://github.com/J0811/ps5-manager-on-openwrt/releases/download/'
             'v0.3.4-beta.10/{arch}-ps5-manage-full_0.3.4-r1_all.ipk')
 BASELINE_SHA256 = 'e266a18f1a3cc3938a64ccafb9ed4af3a9997dd23a6a9622e284e3cba98c0d8e'
+OPENWRT = 'https://downloads.openwrt.org/releases/'
+MIRRORS = ('https://mirrors.ustc.edu.cn/openwrt/releases/',
+           'https://mirror.accum.se/mirror/openwrt.org/releases/',
+           'https://mirrors.tuna.tsinghua.edu.cn/openwrt/releases/')
 
 
 def digest(file):
@@ -31,14 +35,25 @@ def fetch(path, url, expected):
         if digest(path) != expected:
             raise ValueError(f'Incorrect SHA-256 for {path.name}')
         return path
-    # Some mirrors reset HTTP/2 streams mid-kernel. Retry transport errors
-    # over HTTPS/1.1 and never expose a partial file to the persistent cache.
+    # A failing CDN edge may repeatedly truncate the same kernel. Only
+    # pinned firmware images have alternate origins, never GitHub assets.
+    sources = [url]
+    if url.startswith(OPENWRT):
+        sources.extend(base + url[len(OPENWRT):] for base in MIRRORS)
     with tempfile.TemporaryDirectory(dir=path.parent) as folder:
         part = Path(folder) / path.name
-        subprocess.run(['curl', '-q', '-fsSL', '--http1.1', '--proto', '=https',
-                        '--proto-redir', '=https', '--connect-timeout', '20', '--max-time', '180',
-                        '--retry', '3', '--retry-all-errors', '--retry-max-time', '240',
-                        '-o', str(part), url], check=True)
+        options = ['curl', '-q', '-fsSL', '--http1.1', '--proto', '=https',
+                   '--proto-redir', '=https', '--connect-timeout', '20', '--max-time', '120']
+        if len(sources) == 1:
+            options.extend(['--retry', '3', '--retry-all-errors', '--retry-max-time', '240'])
+        for index, source in enumerate(sources):
+            try:
+                subprocess.run([*options, '-o', str(part), source], check=True)
+                break
+            except subprocess.CalledProcessError:
+                if index + 1 == len(sources):
+                    raise
+                print(f'Retrying {path.name} from {sources[index + 1]}', flush=True)
         if digest(part) != expected:
             raise ValueError(f'Incorrect SHA-256 for {path.name}')
         part.replace(path)
@@ -105,7 +120,7 @@ def test(args, work):
     cache = args.cache or work
     version = args.version
     prefix = f"openwrt-{version}-{target.replace('/', '-')}-generic-"
-    url = f'https://downloads.openwrt.org/releases/{version}/targets/{target}/'
+    url = f'{OPENWRT}{version}/targets/{target}/'
     images = {name: fetch(cache / (prefix + name), url + prefix + name, sha)
               for name, sha in IMAGES[version][args.arch].items()}
     disk = work / 'root.img'
