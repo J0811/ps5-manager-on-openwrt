@@ -133,10 +133,16 @@ opkg_fetch() {
 	while ! opkg "$@" > "$log" 2>&1; do
 		cat "$log"
 		[ "$attempt" -lt 4 ] || return 1
-		grep -q 'opkg_download: Failed to download .*wget returned 4' "$log" || return 1
-		if grep '^ \* ' "$log" | grep -Ev 'opkg_download: (Failed to download .*wget returned 4\.|Check your network settings)|opkg_install_pkg: Failed to download '; then
-			return 1
-		fi
+		# opkg appends "Cannot install package" to dependency download
+		# failures. This summary alone must never qualify for a retry.
+		awk '
+			/^ \* opkg_download: Failed to download .*wget returned 4\.$/ { network=1; next }
+			/^ \* opkg_download: Check your network settings/ { next }
+			/^ \* opkg_install_pkg: Failed to download / { next }
+			/^ \* opkg_install_cmd: Cannot install package / { next }
+			/^ \* / { other=1 }
+			END { exit (!network || other) }
+		' "$log" || return 1
 		sleep "$((attempt * 5))"
 		attempt=$((attempt + 1))
 	done
