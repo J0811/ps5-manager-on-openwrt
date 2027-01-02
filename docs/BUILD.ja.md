@@ -10,9 +10,36 @@ macOS または Linux に Git、curl、Python 3.9 以降、pip を用意し、�
 ./build-ipk.sh
 ```
 
-生成されるファイルは `out/ps5-manage-full_0.3.5-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
+生成されるファイルは `out/ps5-manage-full_0.3.6-r1_all.ipk` の 1 つです。サーバー、LuCI 画面、API ブリッジ、サービススクリプトがすべて含まれます。実行時の依存パッケージは対象機器の OpenWrt 24.10 フィードから取得します。
 
 [インストール手順](../README.ja.md#ビルドとインストール)も参照してください。更新時は[最初にバックアップを取り](../README.ja.md#旧版から更新する場合の準備)、`ps5-manage-full` とその設定を残します。旧版の単体 LuCI パッケージがインストールされている場合に限り、新しい IPK をインストールする前に `opkg remove luci-app-ps5-manage` を実行します。
+
+## インストーラーの生成
+
+IPK をビルドした後、プロジェクトのルートで次のコマンドを実行します。バージョン、依存関係、必要容量の目安、SHA-256 を埋め込むため、IPK を作り直すたびにインストーラーも再生成してください。`scripts/install.sh.in` はテンプレートです。生成されたスクリプトを使用してください。
+
+```sh
+python3 -B scripts/build-installer.py --output out/install.sh out/ps5-manage-full_0.3.6-r1_all.ipk
+sh -n out/install.sh
+```
+
+ローカル版にはリリースタグがないため、`--ipk` でファイルを指定します。`out/install.sh` と IPK をルーターにコピーし、両方を置いたディレクトリで root として実行します。
+
+```sh
+sh install.sh --check --ipk ps5-manage-full_0.3.6-r1_all.ipk &&
+    sh install.sh --ipk ps5-manage-full_0.3.6-r1_all.ipk
+```
+
+`--check` はローカル環境をオフラインで確認し、`--ipk` を指定した場合はファイルのハッシュも照合します。既定ではインストール前に確認を求めます。`--yes` は確認だけを省略し、`--check` とは併用できません。`--lang zh`、`--lang en`、`--lang ja` は今回のメッセージの言語だけを変更します。
+
+GitHub Actions では `--tag v0.3.6-beta.<実行番号>` と `arm64-`、`x86_64-` で始まる 2 つの IPK から共通のリリース版インストーラーを生成します。端末のアーキテクチャに合わせて IPK をダウンロードできます。検証方法は[パッケージのインストール](../README.ja.md#パッケージのインストール)を参照してください。
+
+対象は opkg を使用する OpenWrt 24.10.x の `x86_64` と `aarch64_*` です。依存パッケージが不足している場合、まず設定済みのフィードを更新します。公式フィードの更新と署名検証が成功し、インデックスに `python3-cryptography` がない場合に限り、検証済みの次の 2 つの公式 `aarch64_generic` ビルドで代替ミラーを利用できます。
+
+- OpenWrt 24.10.5 `r29087-d9c5716d1d`
+- OpenWrt 24.10.8 `r29233-443ec4032a`
+
+代替パッケージは `python3-cryptography 41.0.7-r1` に固定しています。端末にある OpenWrt 鍵でミラーのインデックス署名を検証し、パッケージ名、バージョン、アーキテクチャ、ファイル名、サイズ、SHA-256 を照合します。opkg の模擬実行後にインストールし、フィード設定は変更しません。再確認期限の **2027-04-01 00:00 UTC** 以降、この版では代替ミラーを使用できません。検証に失敗した場合は依存関係のチェックを有効にしたまま、時刻、フィード、ファームウェアを確認してください。中断時には追加済みのパッケージを一覧表示し、そのまま残します。
 
 ## 翻訳のメンテナンス
 
@@ -29,7 +56,9 @@ lua5.1 tests/luci_network.lua
 lua5.1 tests/luci_cbi.lua
 lua5.1 tests/luci_language.lua
 python3 -B tests/benchmark_openwrt.py
+python3 -B tests/doctor.py
 node tests/luci_diagnostics.js
+node tests/runtime_locale.js
 node tests/proxy_ui.js
 python3 -B tests/proxy_detect.py
 ```
@@ -44,8 +73,11 @@ python3 -B tests/upstream_ab.py
 python3 -B tests/proxy_routes.py
 python3 -B tests/plugin_sync.py
 python3 -B tests/plugin_auto.py
-node tests/proxy_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
-node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
+python3 -B tests/installer.py
+python3 -B .github/scripts/check-ipk.py out/ps5-manage-full_0.3.6-r1_all.ipk
+python3 -B tests/locales.py out/ps5-manage-full_0.3.6-r1_all.ipk
+node tests/proxy_ui.js out/ps5-manage-full_0.3.6-r1_all.ipk
+node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.6-r1_all.ipk
 ```
 
 管理画面で用途別プロキシを手動テストすると、入力中の設定でサービスと WebKit のバージョン確認先および既定のプラグイン一覧に接続します。ダウンロードと通知はそれぞれ GitHub と Telegram の接続確認のみで、ファイルの取得や通知送信は行いません。自動検出では UCI 設定のポート、待受プロセスとプロトコルを確認します。実際のプロキシ接続はルーター上で別途確認してください。
@@ -55,7 +87,7 @@ GitHub Actions は構文チェックと模擬テストを実行し、アーキ�
 | OpenWrt | テスト範囲 | 公開条件 |
 |---|---|---|
 | 24.10.5、24.10.8 | IPK の全項目 | 4 通りすべての合格が必須 |
-| 23.05.6 | IPK の全項目 | 参考のみ |
+| 23.05.6 | インストーラーを使わず opkg で直接導入・更新 | 参考のみ |
 | 25.12.7 | 起動と APK パッケージマネージャーのみ。IPK の互換性は検証対象外 | 参考のみ |
 
 IPK のテストでは opkg での依存関係の解決とインストール、起動、LuCI ログイン、API、セルフチェック、CSRF 検証、停止中の診断、再起動、アンインストールを確認します。ポリシー用 DNS は新規インストール時に `15353` を使い、更新時はユーザーが変更した UCI 設定の `5353` を引き継ぐことを確認します。3 つのモード、フィルターのみ、転送のみの各構成と、TCP または UDP の片方でポートが競合した場合の復元も検証します。
@@ -66,7 +98,33 @@ IPK のテストでは opkg での依存関係の解決とインストール、�
 
 プレリリースは `beta` へのプッシュ時に、すべての必須テストに合格した場合のみ自動で公開されます。参考項目の失敗は公開に影響しません。
 
-更新テストでは [v0.3.4-beta.10](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.4-beta.10) で公開された `0.3.4-r1` の IPK の SHA-256 を確認し、変更を加えずにインストールします。新規インストールと更新には今回ビルドした同じ候補 IPK を使い、公開前に必須 4 件のテスト結果とハッシュを照合します。
+更新テストでは [v0.3.5-beta.15](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.5-beta.15) から `0.3.5-r1` の元の IPK を取得し、SHA-256 を検証します。必須の 4 環境で、読み取り専用の事前確認、インストーラー経由と直接のインストール、再実行、更新前の改変 IPK の拒否、サービス停止中の依存関係の診断、フィード設定の保持を確認します。一時的な認証情報を使用して暗号化保存を検証します。更新後にはプロキシ、プラグインのバージョン履歴、スケジュール、次回確認時刻、重複通知の抑制状態を確認します。公開前に各環境で使った IPK とインストーラーの SHA-256 を再照合し、`python3-cryptography` の取得元を記録します。
+
+## ローカルでの QEMU テスト
+
+ビルド環境に curl と `qemu-system-aarch64` または `qemu-system-x86_64` を用意します。テスト用ディスクを拡張する場合は `resize2fs` も使用できます。前述のローカル版インストーラーを生成してから実行してください。次の例では IPK をコピーし、ファイル名の先頭にアーキテクチャを付けます。イメージ、更新元の IPK、依存パッケージの取得にはネットワーク接続が必要です。`--cache` には作成済みのディレクトリを指定します。
+
+```sh
+arch=arm64
+ipk=ps5-manage-full_0.3.6-r1_all.ipk
+mkdir -p out/qemu-cache
+cp "out/$ipk" "out/qemu-cache/$arch-$ipk"
+python3 -Bu .github/scripts/openwrt-qemu.py --version 24.10.8 --arch "$arch" \
+    --cache out/qemu-cache --installer out/install.sh "out/qemu-cache/$arch-$ipk"
+```
+
+`arch=arm64` と `arch=x86_64` のそれぞれで `24.10.5` と `24.10.8` を実行すると必須の 4 環境を確認できます。`23.05.6` では `--installer` の指定が必要ですが、ゲスト内では opkg を直接使用します。`25.12.7` ではパッケージのパスを引数に残し、起動と APK だけを確認します。
+
+## パッケージフィードの点検
+
+開発環境に curl と Python 3 の `cryptography` モジュールを用意します。最初のコマンドはオフラインでテストデータを使用します。次のコマンドは OpenWrt 24.10 共通の `base`、`packages`、`luci` のインデックス署名と依存関係をオンラインで確認し、代替ミラーを含む暗号化パッケージの IPK のサイズとハッシュを検証します。
+
+```sh
+python3 -B tests/feed_check.py
+python3 -B .github/scripts/check-feeds.py
+```
+
+`.github/workflows/check-feeds.yml` は `beta` へのプッシュごとに独立して実行されます。点検では `x86_64` と `aarch64_generic` を必須とし、`aarch64_cortex-a53` と `aarch64_cortex-a72` は参考情報として扱います。読み取り専用の点検で、公開の可否には影響しません。毎日 02:37 UTC の定期点検と手動実行は、ワークフローが既定ブランチ `main` に取り込まれた後に有効になります。
 
 ## ネットワーク設定の復元
 
@@ -165,7 +223,7 @@ SDK イメージ自体は `linux/amd64` で動作し、ターゲット向けに�
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.5-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.6-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
@@ -180,6 +238,7 @@ opkg install ps5-manage-full
 
 ## トラブルシューティング
 
+- `ps5-manage-doctor --dependencies` はサービス停止中でもオフラインで JSON を出力します。`D201` / `D202` は Python の未導入または起動失敗、`D203` / `D204` は暗号化パッケージの未導入または読み込み失敗です。`D205` はキャッシュしたインデックスにパッケージがないことだけを示し、`unknown` はローカルの情報だけでは状態を判定できないことを示します。
 - SDK のフィードが利用できない場合は、直接ビルドを使用できます。`python3-cryptography` は機器に合うフィードからインストールしてください。
 - 更新確認に失敗したときは、時刻、CA 証明書、DNS と **設定とセルフチェック** のプロキシ設定を確認してください。
 - `ps5-manage-doctor` でサービスやポートの状態を確認できます。ゲートウェイ制御モードでは独立した nftables テーブル `inet ps5guard` を使用し、JSON 出力なしの nft にも対応します。

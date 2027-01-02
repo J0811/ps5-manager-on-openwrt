@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ps5-manage-full
-PKG_VERSION:=0.3.5
+PKG_VERSION:=0.3.6
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT GPL-3.0 ISC
 PKG_MAINTAINER:=local

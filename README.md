@@ -17,7 +17,7 @@
 
 ## 简介
 
-在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.5-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
+在 OpenWrt 上通过 LuCI 管理 PS5、NAS、存档和访问策略。**ps5-manage-full 0.3.6-r1** 将后端服务、原版 Web 管理页、LuCI 界面和本地 API 桥合并在一个 IPK 中。上游版本固定为 [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1)。第三方组件见 [NOTICE.md](NOTICE.md)。
 
 ## 界面语言
 
@@ -31,11 +31,10 @@ LuCI 设为「自动」时，按浏览器发送的语言顺序，使用首个在
 
 目标环境为 OpenWrt 24.10.x、opkg、fw4 和带 Lua 兼容层的 LuCI。请确认软件源有对应架构的 Python 3.11 或更新版本、`python3-cryptography`、`python3-sqlite3`、`python3-openssl` 和 `nftables` 等依赖。预留 Python 运行环境和后续日志、仓库所需的存储空间。
 
-安装前先运行 `opkg update`，再用 `opkg list python3-cryptography` 检查依赖。部分 ARM64 软件源可能临时缺包。如果设备尚未安装该依赖且列表为空，请等待软件源恢复，切勿强制跳过依赖。CI 仅在隔离的 24.10.5 和 24.10.8 ARM64 虚拟机中，按需从镜像补齐此包，使用固件内置的 OpenWrt 24.10 公钥验证索引，再核对文件名和固定的 SHA-256。插件不会修改设备的软件源。
+从 [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases) 的同一份 **Pre-release → Assets** 下载 `SHA256SUMS`，再根据安装方式选择文件。升级前请先[备份配置](#从旧版升级)。
 
-### 准备安装包
-
-**下载测试包**。打开 [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases)，选择最新的 **Pre-release**，在 **Assets** 中下载一个以 `arm64-` 或 `x86_64-` 开头的 IPK。前缀标明构建机器的架构，两个包都标记为 `Architecture: all`，均包含后端和 LuCI。可用同一版本的 `SHA256SUMS` 校验文件。
+- **终端安装**。下载 `install.sh`，助手会按设备架构下载并校验本版 IPK。建议在首次安装或软件源缺包时使用。
+- **LuCI 安装**。下载 `arm64-` 或 `x86_64-` 开头的一个 IPK，按清单校验后上传。两个包均为 `Architecture: all`，各自包含后端和 LuCI。直接上传由 opkg 解析依赖，要求依赖已安装或软件源可提供。
 
 只有推送到 `beta` 才会触发自动预发布。[GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) 要求两个架构的构建和验包都成功，且 OpenWrt 24.10.5、24.10.8 在 x86_64 和 ARM64 上的四组 QEMU 测试全部通过。其他版本的测试范围见[构建指南](docs/BUILD.md#luci-兼容性测试)。
 
@@ -45,7 +44,7 @@ LuCI 设为「自动」时，按浏览器发送的语言顺序，使用首个在
 sh ./build-ipk.sh
 ```
 
-将下载的 IPK 或本地生成的 `out/ps5-manage-full_0.3.5-r1_all.ipk` 复制到路由器，保存为 `/tmp/ps5-manage-full.ipk`。以下命令均在路由器上以 root 身份执行。
+本地生成的包是 `out/ps5-manage-full_0.3.6-r1_all.ipk`。如需配套的本地安装助手，请按[构建指南](docs/BUILD.md#生成安装助手)生成。后续命令在路由器上以 root 身份执行。
 
 ### 从旧版升级
 
@@ -63,10 +62,24 @@ fi
 
 ### 安装单包
 
+三种方式任选其一。通过 LuCI 安装时，在 **系统 → 软件包** 更新列表后上传校验过的 IPK 即可。
+
+**使用发布版助手**时，将 `install.sh` 和 `SHA256SUMS` 放入路由器上的同一目录，进入该目录执行以下命令。命令会先核对脚本摘要，再做离线预检，最后提示是否继续安装。
+
 ```sh
-opkg update
-opkg install /tmp/ps5-manage-full.ipk
-ps5-manage-doctor
+sum=$(sha256sum install.sh) && grep -Fx "$sum" SHA256SUMS &&
+    sh install.sh --check &&
+    sh install.sh
+```
+
+`--check` 不联网、不安装。若已另行下载本版 IPK 并保存为 `/tmp/ps5-manage-full.ipk`，可将最后一行换为 `sh install.sh --ipk /tmp/ps5-manage-full.ipk`。依赖齐全时可以离线安装。
+
+助手优先使用当前软件源。仅当官方 OpenWrt 24.10.5 或 24.10.8 的已验证 `aarch64_generic` 固件确实缺少 `python3-cryptography` 时，才从镜像补齐这一项。助手会验证官方签名索引和固定的 SHA-256，不改软件源设置。此备用方案将于 **2027-04-01 00:00 UTC** 到期。若设备不符合条件或校验失败，请等待匹配的软件源恢复或使用新版助手，切勿跳过依赖检查。
+
+**直接使用 opkg** 时，将校验过的 IPK 保存为 `/tmp/ps5-manage-full.ipk` 后执行以下命令。
+
+```sh
+opkg update && opkg install /tmp/ps5-manage-full.ipk
 ```
 
 登录 **LuCI → 服务 → PS5 Manage → 网络与端口**。路由器 LAN 地址、网段和设备留空时，从逻辑接口 `lan` 自动获取。新装默认使用管理页 `8443`、策略 DNS `15353`、仓库 `8080` 和用户手册 `9443`。**升级时沿用所保留的 UCI 配置中显式指定的端口，包括旧版的 `5353`。** 未经修改的旧版默认配置可能由 opkg 更新为新默认值，升级后请核对端口。 点击 **检测端口** 可分别检查策略 DNS 的 TCP 和 UDP 占用。若有冲突，可采用推荐端口，再保存并应用。
@@ -149,6 +162,7 @@ LuCI 和独立 Web 管理页的 **插件仓库 → 插件更新计划** 默认�
 
 ## 配置与维护
 
+- 在 **设置与自检 → 本地环境诊断 → 检查安装依赖** 或用 `ps5-manage-doctor --dependencies` 查看软件包架构、剩余空间、Python、加密组件和本地索引状态。此检查不联网。若仅报告索引缺包（D205），已安装且可用的组件无需重装。
 - 连接失败时先打开 **设置与自检 → 本地环境诊断**。即使后端停止，仍可查看固件版本、LuCI 运行环境和服务状态。对照本地后端与 API 桥的检测结果，按 E101–E108 提示排查。运行 `logread | grep -F 'ps5-manage LuCI'` 可查看桥接错误及发生阶段。
 - **网络诊断** 可核对本机 OpenClash 的运行状态、透明代理配置线索、Fake-IP、DNS 接管和端口占用。选择 **导出脱敏报告** 可在浏览器中生成 `ps5-manage-diagnostics.json`，仅包含版本、组件和检测状态，不含规则包数、地址、账号、密钥、原始配置或日志。
 - 需要对比服务开销时，按[性能基线测量](docs/BUILD.md#性能基线测量)运行 `scripts/benchmark-openwrt.py`，采集 CPU、内存及本地 API 延时。

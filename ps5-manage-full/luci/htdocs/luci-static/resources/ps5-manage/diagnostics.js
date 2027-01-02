@@ -7,6 +7,10 @@
 	var details = document.getElementById('diag-details');
 	var table = document.getElementById('diag-table');
 	var runtime = document.getElementById('diag-runtime');
+	var dependencyButton = document.getElementById('diag-dependencies');
+	var dependencyStatus = document.getElementById('diag-dependency-status');
+	var dependencyTable = document.getElementById('diag-dependency-table');
+	var dependencyReport;
 	var hints = {
 		E101: '主服务未运行，请检查启动项和系统日志',
 		E102: '本地套接字不存在，请检查后端是否已启动',
@@ -22,8 +26,8 @@
 		return /^E10[1-8]$/.test(code) ? code + ' · ' + hints[code] : '请求失败，请检查 LuCI 服务和网络';
 	}
 
-	function row(title, value) {
-		var tr = table.insertRow();
+	function row(title, value, destination) {
+		var tr = (destination || table).insertRow();
 		tr.insertCell().textContent = title;
 		tr.insertCell().textContent = value || '未知';
 	}
@@ -148,7 +152,8 @@
 	function saveReport() {
 		if (!report) return;
 		var link = document.createElement('a');
-		var url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+		var snapshot = Object.assign({}, report, { dependencies: dependencyReport });
+		var url = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
 		try {
 			link.href = url;
 			link.download = 'ps5-manage-diagnostics.json';
@@ -208,15 +213,63 @@
 		if (warningCount) status.textContent += ' 有 ' + warningCount + ' 条网络提示。';
 	}
 
-	async function localCheck(signal) {
+	async function localCheck(signal, dependencies) {
 		if (!window.PS5_DIAGNOSTICS_URL) throw { code: 'E108' };
-		var res = await fetch(window.PS5_DIAGNOSTICS_URL, { credentials: 'same-origin', cache: 'no-store', signal: signal });
+		var url = window.PS5_DIAGNOSTICS_URL + (dependencies ? '?scope=dependencies' : '');
+		var res = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: signal });
 		if (res.redirected || res.status === 401 || res.status === 403) throw { code: 'E107' };
 		var data;
 		try { data = await res.json(); } catch (_) { throw { code: 'E106' }; }
 		if (!res.ok) throw data;
+		if (dependencies) {
+			if (!data || typeof data.code !== 'string') throw { code: 'E106' };
+			return data;
+		}
 		if (!data || !data.capabilities || !data.services || !data.backend) throw { code: 'E106' };
 		return data;
+	}
+
+	async function checkDependencies() {
+		dependencyButton.disabled = true;
+		dependencyTable.textContent = '';
+		dependencyTable.hidden = true;
+		dependencyStatus.textContent = '正在检查本地依赖…';
+		dependencyReport = undefined;
+		try {
+			var result = await check(function (signal) { return localCheck(signal, true); });
+			if (!result.data) { dependencyStatus.textContent = result.error; return; }
+			var data = result.data;
+			var modules = { ok: '加载正常', missing: '未检测到', broken: '加载失败' };
+			var packages = { installed: '已安装', missing: '未安装' };
+			var index = { listed: '已收录', unlisted: '未收录' };
+			var advice = {
+				ok: '依赖检查通过。',
+				D201: '未找到 Python 3，请检查固件软件源并安装 python3。',
+				D202: 'Python 3 无法运行，请检查解释器和运行库。',
+				D203: '未安装 python3-cryptography，请用配套安装助手检查依赖。',
+				D204: '加密组件无法加载，请核对 Python、OpenSSL 和软件包架构。',
+				D205: '本地索引未收录 python3-cryptography。已安装且可用的组件无需重装。'
+			};
+			function known(value, labels) {
+				return typeof value === 'string' && Object.prototype.hasOwnProperty.call(labels, value) ? value : 'unknown';
+			}
+			// Keep storage figures and all raw diagnostic fields out of the report.
+			var d = dependencyReport = { python: known(data.python, modules), package: known(data.package, packages),
+				cryptography: known(data.cryptography, modules), index: known(data.index, index), code: known(data.code, advice) };
+			var note = advice[d.code] || '部分信息不可用，请检查本地软件包列表。';
+			dependencyStatus.textContent = (d.code[0] === 'D' ? d.code + ' · ' : '') + note +
+				' 仅读取本地缓存，未联网刷新软件源。';
+			row('软件包架构', data.architecture === 'unknown' ? '' : data.architecture, dependencyTable);
+			row('系统分区可用空间', Number.isSafeInteger(data.free_kib) && data.free_kib >= 0 ?
+				(data.free_kib / 1024).toFixed(1) + ' MiB' : '', dependencyTable);
+			row('Python 3', modules[d.python], dependencyTable);
+			row('python3-cryptography', packages[d.package], dependencyTable);
+			row('加密组件导入', modules[d.cryptography], dependencyTable);
+			row('本地索引 openwrt_packages', index[d.index], dependencyTable);
+			dependencyTable.hidden = false;
+		} finally {
+			dependencyButton.disabled = false;
+		}
 	}
 
 	async function apiCheck(signal) {
@@ -283,5 +336,9 @@
 
 	button.addEventListener('click', refresh);
 	if (download) download.addEventListener('click', saveReport);
+	if (dependencyButton && dependencyStatus && dependencyTable) {
+		dependencyButton.addEventListener('click', checkDependencies);
+		dependencyButton.disabled = false;
+	}
 	refresh();
 })();

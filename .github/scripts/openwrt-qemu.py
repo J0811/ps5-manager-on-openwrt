@@ -18,8 +18,8 @@ import time
 HERE = Path(__file__).resolve().parent
 IMAGES = json.loads((HERE / 'openwrt-images.json').read_text())
 BASELINE = ('https://github.com/J0811/ps5-manager-on-openwrt/releases/download/'
-            'v0.3.4-beta.10/{arch}-ps5-manage-full_0.3.4-r1_all.ipk')
-BASELINE_SHA256 = 'e266a18f1a3cc3938a64ccafb9ed4af3a9997dd23a6a9622e284e3cba98c0d8e'
+            'v0.3.5-beta.15/{arch}-ps5-manage-full_0.3.5-r1_all.ipk')
+BASELINE_SHA256 = 'ccfd4c46e40cca4ce4f23e36e391bb28bf13fc21067d7adcedad24343c79f49e'
 OPENWRT = 'https://downloads.openwrt.org/releases/'
 MIRRORS = ('https://mirrors.ustc.edu.cn/openwrt/releases/',
            'https://mirror.accum.se/mirror/openwrt.org/releases/',
@@ -97,7 +97,7 @@ def run_console(cmd, command, lan, run_client=None, *, minimal=False):
                     time.sleep(2)
                     vm.stdin.write(f'  {command}; echo {marker.decode()}-$?\n'.encode())
                     state = 'test'
-                    deadline = time.monotonic() + (60 if minimal else 1200)
+                    deadline = time.monotonic() + (60 if minimal else 1500)
                 result = re.search(marker + rb'-(\d+)[\r\n]', recent)
                 if result:
                     if result[1] != b'0':
@@ -145,8 +145,10 @@ def test(args, work):
             if not match:
                 raise ValueError(f'Wrong IPK for {args.arch}')
             print(f'Testing {args.package.name} SHA256 {digest(args.package)}', flush=True)
+            print(f'Installer SHA256 {digest(args.installer)}', flush=True)
             arguments += ' ' + match[1]
             payload.add(args.package, arcname='candidate.ipk')
+            payload.add(args.installer, arcname='install.sh')
             baseline_url = BASELINE.format(arch=args.arch)
             original = fetch(cache / baseline_url.rsplit('/', 1)[1], baseline_url, BASELINE_SHA256)
             payload.add(original, arcname='baseline.ipk')
@@ -191,6 +193,10 @@ if __name__ == '__main__':
     parser.add_argument('--version', choices=IMAGES, required=True)
     parser.add_argument('--arch', choices=['arm64', 'x86_64'], required=True)
     parser.add_argument('--cache', type=Path, help='Existing directory for SHA-256 checked downloads')
+    parser.add_argument('--installer', type=Path, help='Release install.sh (required for IPK tests)')
     parser.add_argument('package', type=Path)
+    args = parser.parse_args()
+    if not args.version.startswith('25.12.') and not (args.installer and args.installer.is_file()):
+        parser.error('--installer must point to the matching install.sh for IPK tests')
     with tempfile.TemporaryDirectory() as tmp:
-        test(parser.parse_args(), Path(tmp))
+        test(args, Path(tmp))

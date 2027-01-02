@@ -10,9 +10,36 @@ Use Git, curl, Python 3.9 or newer and pip on macOS or Linux. Run in the reposit
 ./build-ipk.sh
 ```
 
-The script produces one file, `out/ps5-manage-full_0.3.5-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
+The script produces one file, `out/ps5-manage-full_0.3.6-r1_all.ipk`. The package includes the server, LuCI pages, API bridge and service scripts. Runtime dependencies come from the router's OpenWrt 24.10 feeds.
 
 See the [installation guide](../README.en.md#build-and-install). When upgrading, [back up your data first](../README.en.md#before-upgrading). Leave `ps5-manage-full` and its configuration in place. If the old standalone LuCI package is installed, run `opkg remove luci-app-ps5-manage` before installing the new IPK.
+
+## Generate the installer
+
+After building the IPK, run the following from the project root. Regenerate the installer after each build because it embeds the version, dependencies, space estimates and SHA-256 of the IPK. `scripts/install.sh.in` is a template. Run the generated script only.
+
+```sh
+python3 -B scripts/build-installer.py --output out/install.sh out/ps5-manage-full_0.3.6-r1_all.ipk
+sh -n out/install.sh
+```
+
+The local installer has no release tag and needs a local file supplied with `--ipk`. Copy both `out/install.sh` and the IPK to the router. As root, run these commands from the directory containing both files.
+
+```sh
+sh install.sh --check --ipk ps5-manage-full_0.3.6-r1_all.ipk &&
+    sh install.sh --ipk ps5-manage-full_0.3.6-r1_all.ipk
+```
+
+`--check` inspects local state offline and verifies the digest when given `--ipk`. Installation prompts for confirmation by default. `--yes` skips only that prompt and cannot be combined with `--check`. Use `--lang zh`, `--lang en` or `--lang ja` to change the prompts for one run.
+
+GitHub Actions passes `--tag v0.3.6-beta.<run-number>` and both IPKs with the `arm64-` and `x86_64-` prefixes to generate one release installer. It can download the IPK for the router architecture. See [Install the package](../README.en.md#install-the-package) for release verification.
+
+The installer supports OpenWrt 24.10.x with opkg on `x86_64` and `aarch64_*`. If dependencies are missing, it refreshes the configured feeds first. A fallback is available only on these two tested official `aarch64_generic` builds when the official feed refresh and signature check succeed but the index lacks `python3-cryptography`.
+
+- OpenWrt 24.10.5 `r29087-d9c5716d1d`
+- OpenWrt 24.10.8 `r29233-443ec4032a`
+
+The fallback is pinned to `python3-cryptography 41.0.7-r1`. The installer verifies the mirror index signature with the router’s existing OpenWrt key and checks the package name, version, architecture, filename, size and SHA-256. It runs an opkg dry run before installation and leaves feed settings intact. This installer disables the fallback at the review deadline of **2027-04-01 00:00 UTC**. If verification fails, check the clock, feeds and firmware. Keep dependency checks enabled. An interrupted installation lists and retains any newly installed packages.
 
 ## Maintaining translations
 
@@ -29,7 +56,9 @@ lua5.1 tests/luci_network.lua
 lua5.1 tests/luci_cbi.lua
 lua5.1 tests/luci_language.lua
 python3 -B tests/benchmark_openwrt.py
+python3 -B tests/doctor.py
 node tests/luci_diagnostics.js
+node tests/runtime_locale.js
 node tests/proxy_ui.js
 python3 -B tests/proxy_detect.py
 ```
@@ -44,8 +73,11 @@ python3 -B tests/upstream_ab.py
 python3 -B tests/proxy_routes.py
 python3 -B tests/plugin_sync.py
 python3 -B tests/plugin_auto.py
-node tests/proxy_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
-node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
+python3 -B tests/installer.py
+python3 -B .github/scripts/check-ipk.py out/ps5-manage-full_0.3.6-r1_all.ipk
+python3 -B tests/locales.py out/ps5-manage-full_0.3.6-r1_all.ipk
+node tests/proxy_ui.js out/ps5-manage-full_0.3.6-r1_all.ipk
+node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.6-r1_all.ipk
 ```
 
 When run manually in the management interface, per-task proxy tests use the form values to contact both version endpoints and the default plugin index. Download and notification tests check GitHub and Telegram connectivity respectively without fetching plugins or sending messages. Discovery checks UCI ports, listener ownership and the local protocol. Verify actual proxy connectivity on the router separately.
@@ -55,7 +87,7 @@ GitHub Actions checks syntax and runs simulations, then builds one combined IPK 
 | OpenWrt | Test coverage | Release requirement |
 |---|---|---|
 | 24.10.5 and 24.10.8 | Full IPK tests | All four combinations must pass |
-| 23.05.6 | Full IPK tests | Informational |
+| 23.05.6 | Direct opkg installs and upgrades without the installer | Informational |
 | 25.12.7 | Boot and APK package manager checks only. IPK compatibility is untested. | Informational |
 
 Full tests cover opkg installation and dependencies, startup, LuCI login, API calls, self-checks, CSRF validation, diagnostics with the backend stopped, restart and removal. A fresh install must default to policy DNS port `15353`. An upgrade must preserve `5353` in a locally modified UCI configuration. Tests cover all three modes, filtering alone, redirects alone and recovery from separate TCP and UDP port conflicts.
@@ -66,7 +98,33 @@ On an isolated QEMU LAN, a second VM queries the router on port 53 over both UDP
 
 Automatic pre-releases run only on pushes to `beta` after all required checks pass. Failures in informational tests do not block publication.
 
-Upgrade tests verify the SHA-256 digest and install the unmodified `0.3.4-r1` IPK from [v0.3.4-beta.10](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.4-beta.10). Fresh installation and upgrade use the same candidate IPK from the current build. Before publication, the workflow checks its digest against all four required results.
+Upgrade tests download and verify the original `0.3.5-r1` IPK from [v0.3.5-beta.15](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.5-beta.15). The four required jobs check read-only preflight, installer and direct installs, repeat installation, rejection of a modified IPK before upgrade, offline dependency diagnostics with the service stopped and unchanged feed settings. Tests use temporary credentials to verify encrypted storage. After upgrade, they check proxy settings, plugin version history, schedules, next check time and notification deduplication state. Before publishing, the workflow rechecks both installer and IPK digests for each job and reports the actual source of `python3-cryptography`.
+
+## Run QEMU tests locally
+
+Install curl and `qemu-system-aarch64` or `qemu-system-x86_64` on the build host. Optionally install `resize2fs` to expand the test disk. Generate the local installer as above. The example copies the IPK to a filename with the required architecture prefix. Tests need network access for images, the baseline IPK and dependencies. `--cache` points to an existing directory.
+
+```sh
+arch=arm64
+ipk=ps5-manage-full_0.3.6-r1_all.ipk
+mkdir -p out/qemu-cache
+cp "out/$ipk" "out/qemu-cache/$arch-$ipk"
+python3 -Bu .github/scripts/openwrt-qemu.py --version 24.10.8 --arch "$arch" \
+    --cache out/qemu-cache --installer out/install.sh "out/qemu-cache/$arch-$ipk"
+```
+
+Run both `24.10.5` and `24.10.8` with `arch=arm64` and `arch=x86_64` to cover the four required jobs. For `23.05.6`, pass `--installer` even though the guest uses opkg directly. For `25.12.7`, keep the package path argument. The guest checks only boot and APK.
+
+## Check package feeds
+
+Install curl and the Python 3 `cryptography` module on the development host. The first command uses offline fixtures. The second checks signatures and dependencies in the shared OpenWrt 24.10 `base`, `packages` and `luci` indexes online and verifies the size and digest of the cryptography IPKs, including the mirror fallback.
+
+```sh
+python3 -B tests/feed_check.py
+python3 -B .github/scripts/check-feeds.py
+```
+
+`.github/workflows/check-feeds.yml` runs independently on every push to `beta`. Feed checks require `x86_64` and `aarch64_generic` to pass and report `aarch64_cortex-a53` and `aarch64_cortex-a72` for observation. This read-only workflow has no effect on the release gate. Daily checks at 02:37 UTC and manual dispatch become available once the workflow reaches the default branch `main`.
 
 ## Network configuration recovery
 
@@ -164,7 +222,7 @@ Start with a clean `repo/` directory so the index includes only the version you 
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.5-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.6-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
@@ -179,6 +237,7 @@ opkg install ps5-manage-full
 
 ## Troubleshooting
 
+- `ps5-manage-doctor --dependencies` returns offline JSON even when the service is stopped. `D201` / `D202` indicate missing or unusable Python. `D203` / `D204` indicate a missing cryptography package or a failed import. `D205` only means the cached index lacks the package. `unknown` means there is insufficient local information to determine status.
 - If SDK feeds are unavailable, use the direct build script. Install `python3-cryptography` from the matching target feed.
 - For update errors, check the clock, certificates, DNS and proxy connectivity under **Settings and self-check**.
 - Run `ps5-manage-doctor` to inspect service status and listeners. Gateway mode uses the independent nftables table `inet ps5guard` with support for builds without JSON output.

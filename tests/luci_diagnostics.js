@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const button = { addEventListener(event, callback) { this[event] = callback; } };
-const download = { ...button, getAttribute(name) { assert.equal(name, 'data-package'); return '0.3.5-r1'; } };
+const download = { ...button, getAttribute(name) { assert.equal(name, 'data-package'); return '0.3.6-r1'; } };
 let blob, clicks = 0;
 const link = {
 	click() {
@@ -27,6 +27,10 @@ const table = {
 	shows(text) { return this.cells.some(c => String(c.textContent).includes(text)); }
 };
 const ids = { 'diag-refresh': button, 'diag-export': download, 'diag-status': status, 'diag-table': table, 'diag-details': {} };
+const probe = ids['diag-dependencies'] = { ...button };
+const dependencyTable = ids['diag-dependency-table'] = Object.create(table);
+const dependencyStatus = ids['diag-dependency-status'] = {};
+let dependencies, dependencyCalls = 0;
 const environment = {
 	firmware: 'Test firmware', release: '24.10.5', architecture: 'x86_64', socket: 'present',
 	components: { fw3: 'present', fw4: 'missing', openclash: 'present' },
@@ -55,6 +59,7 @@ const context = vm.createContext({
 	async fetch(url, options) {
 		assert.equal(options.credentials, 'same-origin');
 		if (url === '/diagnostics') return local;
+		if (url === '/diagnostics?scope=dependencies') { ++dependencyCalls; return dependencies; }
 		if (url === '/api?path=%2Fapi%2Fstate') return runtime;
 		assert.equal(url, '/api?path=%2Fapi%2Fversion');
 		return bridge;
@@ -76,6 +81,26 @@ async function test() {
 	assert(table.shows(environment.release));
 	assert(table.shows('仅检测到 fw3') && table.shows('若 OpenClash 已接管'));
 	assert(table.shows('HTTP 200'));
+	assert.equal(dependencyCalls, 0, 'ordinary diagnostics must not load the cryptography module');
+	dependencies = response(200, { code: 'D205', architecture: 'aarch64_generic', free_kib: 98304,
+		python: 'ok', package: 'installed', cryptography: 'ok', index: 'unlisted' });
+	await probe.click();
+	assert.equal(dependencyCalls, 1);
+	assert(!probe.disabled && !dependencyTable.hidden);
+	assert(dependencyTable.shows('已安装') && dependencyTable.shows('96.0 MiB'));
+	assert(dependencyTable.shows('aarch64_generic') && dependencyTable.shows('未收录'));
+	assert.match(dependencyStatus.textContent, /D205.*无需重装.*未联网/);
+	assert.match(status.textContent, /E105/, 'dependency results must not hide a bridge failure');
+	download.click();
+	const withDeps = JSON.parse(await blob.text());
+	assert.equal(withDeps.dependencies.index, 'unlisted');
+	assert(!Object.hasOwn(withDeps.dependencies, 'free_kib'));
+	dependencies = response(403, {});
+	await probe.click();
+	assert.match(dependencyStatus.textContent, /E107/);
+	assert(dependencyTable.hidden && !probe.disabled);
+	download.click();
+	assert(!Object.hasOwn(JSON.parse(await blob.text()), 'dependencies'));
 
 	bridge = { status: 200, json: async () => { throw new SyntaxError(); } };
 	await button.click();
@@ -101,8 +126,9 @@ async function test() {
 	assert.match(status.textContent, /E107/);
 	assert(table.shows('v1.test'));
 	assert.equal(download.disabled, true);
+	const beforeFailure = clicks;
 	download.click();
-	assert.equal(clicks, 1, 'a failed local refresh must clear the previous report');
+	assert.equal(clicks, beforeFailure, 'a failed local refresh must clear the previous report');
 
 	local = response(200, { ...environment, components: { fw3: 'missing', fw4: 'present', openclash: 'missing' } });
 	await button.click();
@@ -135,7 +161,7 @@ async function test() {
 	assert.equal(blob.type, 'application/json');
 	const exported = JSON.parse(await blob.text());
 	assert.deepEqual(exported.network, network);
-	assert.equal(exported.package, '0.3.5-r1');
+	assert.equal(exported.package, '0.3.6-r1');
 	assert.equal(exported.version, 'v1.19.1');
 	assert(!Object.hasOwn(exported, 'firmware'));
 
@@ -171,6 +197,10 @@ async function test() {
 
 	// Adversarial payloads must never be copied verbatim into the export.
 	const secret = 'secret-token';
+	dependencies = response(200, {code: 'constructor', package: [secret], python: secret,
+		cryptography: 'toString', index: secret, location: secret, free_kib: 123456});
+	await probe.click();
+	assert(!dependencyTable.shows(secret));
 	local = response(200, {
 		...environment,
 		firmware: secret, release: '192.0.2.2', architecture: secret, token: secret,
@@ -188,6 +218,8 @@ async function test() {
 	assert.doesNotMatch(data, /secret-token|192\.0\.2\.2|constructor|aa:bb:cc:dd:ee:ff|123456|_packets/);
 	assert.equal(JSON.parse(data).network.target, 'unknown');
 	assert.equal(JSON.parse(data).bridge, 'unknown');
+	assert.equal(JSON.parse(data).dependencies.code, 'unknown');
+	assert.equal(JSON.parse(data).dependencies.package, 'unknown');
 	await preview();
 	console.log('LuCI diagnostics and network preview passed');
 }

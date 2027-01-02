@@ -17,7 +17,7 @@ A [PS5 Manage](https://github.com/wujiezero/ps5-manage) client for OpenWrt
 
 ## Introduction
 
-Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.5-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
+Manage your PS5, NAS, saves and network policy from LuCI. **ps5-manage-full 0.3.6-r1** bundles the LuCI interface, local API bridge and [wujiezero/ps5-manage v1.19.1](https://github.com/wujiezero/ps5-manage/tree/v1.19.1) in one OpenWrt package. This integration is independently maintained. See [NOTICE.md](NOTICE.md) for third-party components.
 
 ## Interface language
 
@@ -31,9 +31,10 @@ The IPK includes the translations for offline use. Logs and errors from devices 
 
 The target is OpenWrt 24.10.x with opkg, fw4 and LuCI with Lua compatibility. Check that the target feeds provide Python 3.11 or later, `python3-cryptography`, SQLite, OpenSSL and `nftables`. Allow space for Python, logs and the repository.
 
-Run `opkg update` and check `opkg list python3-cryptography` before installation. Some ARM64 feeds may temporarily lack this package. If it is missing from both your router and the feed, wait for the feed to recover. Keep dependency checks enabled. Only the isolated 24.10.5 and 24.10.8 ARM64 CI guests can fetch this single missing dependency from a mirror. They verify the index with the firmware’s OpenWrt 24.10 public key and check the filename and pinned SHA-256. The plugin leaves router feeds unchanged.
+Open one **Pre-release** on [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases). Download `SHA256SUMS` and choose files from the same **Assets** list. [Back up first](#before-upgrading) if you are upgrading.
 
-**Download a test build.** Open [Releases](https://github.com/J0811/ps5-manager-on-openwrt/releases), find the newest **Pre-release** and download one IPK under **Assets**. The `arm64-` and `x86_64-` prefixes identify the build runners. Both packages use `Architecture: all` and include the backend and LuCI. Verify the download against `SHA256SUMS` from the same release.
+- **Terminal** — Download `install.sh`. The installer fetches and verifies the matching IPK. This is the recommended method for first installs or a missing dependency.
+- **LuCI** — Choose one IPK prefixed with `arm64-` or `x86_64-` and verify it against the checksums before uploading. Both are `Architecture: all` packages containing the backend and LuCI. Direct uploads require opkg to find dependencies on the device or its configured feeds.
 
 Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://github.com/J0811/ps5-manager-on-openwrt/actions/workflows/build-ipk.yml?query=branch%3Abeta) requires both IPKs to build and pass validation, plus four successful QEMU tests covering OpenWrt 24.10.5 and 24.10.8 on x86_64 and ARM64. See the [build guide](docs/BUILD.en.md#luci-compatibility-tests) for coverage of other versions.
 
@@ -43,7 +44,7 @@ Only pushes to `beta` trigger automatic pre-releases. [GitHub Actions](https://g
 ./build-ipk.sh
 ```
 
-Copy the downloaded IPK or your local `out/ps5-manage-full_0.3.5-r1_all.ipk` to the router as `/tmp/ps5-manage-full.ipk`. Run the remaining commands on the router as root.
+The local build produces `out/ps5-manage-full_0.3.6-r1_all.ipk`. The [build guide](docs/BUILD.en.md#generate-the-installer) explains how to generate a matching local installer. Run the remaining commands as root on the router.
 
 ### Before upgrading
 
@@ -57,9 +58,24 @@ fi
 
 ### Install the package
 
+Choose one method. In **LuCI → System → Software**, update the package lists and upload the verified IPK to install it directly.
+
+**To use the release installer**, copy `install.sh` and `SHA256SUMS` to the same directory on the router. From that directory, verify the script and run the local checks. The last command asks for confirmation before installing.
+
 ```sh
-opkg update
-opkg install /tmp/ps5-manage-full.ipk
+sum=$(sha256sum install.sh) && grep -Fx "$sum" SHA256SUMS &&
+    sh install.sh --check &&
+    sh install.sh
+```
+
+`--check` makes no network requests and installs nothing. If you downloaded the matching IPK as `/tmp/ps5-manage-full.ipk`, replace the last line with `sh install.sh --ipk /tmp/ps5-manage-full.ipk`. This works offline when dependencies are already installed.
+
+The installer uses configured feeds first. Only verified official OpenWrt 24.10.5 or 24.10.8 `aarch64_generic` builds can use a mirror to obtain a missing `python3-cryptography` package. The installer checks the official index signature and the pinned SHA-256, leaving feed settings unchanged. This fallback expires on **2027-04-01 at 00:00 UTC**. If your device is ineligible or verification fails, wait for the matching feed to recover or obtain an updated installer. Keep dependency checks enabled.
+
+**To install directly with opkg**, copy the verified IPK to `/tmp/ps5-manage-full.ipk` and run the following commands.
+
+```sh
+opkg update && opkg install /tmp/ps5-manage-full.ipk
 ```
 
 In LuCI open **Services → PS5 Manage → Network and ports**. Leave the router IPv4 address, subnet and device empty to follow the logical `lan` interface. New installations use `8443` for administration, `15353` for policy DNS, `8080` for the repository and `9443` for the guide. **Upgrades honor explicit ports in retained UCI settings, including the old `5353` value.** If the old configuration was untouched, opkg may install the new default. Check the port after upgrading. Select **Check port** to check TCP and UDP separately for policy DNS. If a port is busy, you can accept the suggested port, then save and apply.
@@ -132,6 +148,8 @@ Scheduled checks and automatic sync use the built-in mirror and respect the sepa
 The router stores the schedule and run status in `/etc/ps5-manage/data/plugin-auto.json`. Configuration backups exported from the management interface exclude this file.
 
 ## Diagnostics and maintenance
+
+Select **Settings and self-check → Local diagnostics → Check dependencies** or run `ps5-manage-doctor --dependencies` to check the package architecture, free space, Python, cryptography and cached feed index offline. D205 means the cached index lacks the package. Leave a working installation in place.
 
 If the connection fails, open **Settings and self-check → Local diagnostics**. Firmware, LuCI and service details remain available when the backend is down. Compare the local backend and API bridge checks and follow the E101–E108 hints. Run `logread | grep -F 'ps5-manage LuCI'` to see bridge errors and the stage where they occurred.
 

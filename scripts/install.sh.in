@@ -1,0 +1,268 @@
+#!/bin/sh
+# Generated from scripts/install.sh.in, for the two IPKs of one release.
+# Verify this file against the published digest before running it as root.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+unset CDPATH
+VERSION='@VERSION@'
+TAG='@TAG@'
+DEPS='@DEPS@'
+FALLBACK_SHA=5c643aaa59f641b27002c4a86caa425534b8c7c8a4592ae75db02192c91e18b3
+FALLBACK_UNTIL=1806537600
+FALLBACK_IPK=python3-cryptography_41.0.7-r1_aarch64_generic.ipk
+MIRROR=https://mirrors.aliyun.com/openwrt/releases/packages-24.10/aarch64_generic/packages
+KEY=/etc/opkg/keys/d310c6f2833e97f7
+check=0
+yes=0
+ipk=
+lang="$(uci -q get luci.main.lang 2>/dev/null || :)"
+work=
+changed=0
+
+say() {
+    case "$lang" in
+        zh*) printf '%s\n' "$1" ;;
+        ja*) printf '%s\n' "$3" ;;
+        *) printf '%s\n' "$2" ;;
+    esac
+}
+die() { say "$@" >&2; exit 1; }
+usage() {
+    echo 'sh install.sh [--check | --yes] [--ipk FILE] [--lang zh|en|ja]'
+    say '默认先确认。--check 仅检查本机，不联网或安装。' \
+        'Prompts by default. --check only inspects local state without downloading or installing.' \
+        '既定では確認を求めます。--check は通信やインストールを行わずローカルの状態を確認します。'
+}
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --check) check=1 ;;
+        --yes) yes=1 ;;
+        --ipk) [ "$#" -ge 2 ] && [ -n "$2" ] || exit 2; ipk=$2; shift ;;
+        --lang) [ "$#" -ge 2 ] || exit 2; lang=$2; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+    shift
+done
+[ "$check$yes" != 11 ] || exit 2
+
+installed() { awk -v p="$1" '$1==p && $2=="-" {print $3; exit}' "$work/before"; }
+cleanup() {
+    code=$?
+    trap - EXIT
+    if [ "$code" != 0 ] && [ "$changed" = 1 ]; then
+        say '安装未完成。以下是已新增的包，未自动卸载。' \
+            'Installation incomplete. New packages were left in place.' '未完了です。次の追加パッケージは削除していません。' >&2
+        opkg list-installed 2>/dev/null | awk 'NR==FNR {old[$1]=1; next} !($1 in old) {print $1, $3}' "$work/before" - >&2 || :
+    fi
+    rm -rf "$work"
+    exit "$code"
+}
+bad_digest() { die '文件校验失败，停止安装。' 'File integrity check failed.' 'ファイルの検証に失敗しました。'; }
+verify() {
+    local sum
+    sum="$(sha256sum "$1")" || bad_digest
+    [ "${sum%% *}" = "$2" ] || bad_digest
+}
+download() {
+    local attempt=1 code
+    while :; do
+        wget -T 60 -O "$2" "$1" >"$work/download.log" 2>&1 && return 0
+        code=$?
+        [ "$code" = 4 ] && [ "$attempt" -lt 3 ] || die \
+            '下载失败，请检查网络、系统时间和下载来源。' 'Download failed. Check the network, clock and source.' \
+            'ダウンロード失敗。通信、時計、取得元を確認してください。'
+        sleep 4
+        attempt=$((attempt + 1))
+    done
+}
+pkg() {
+    # opkg prints feed URLs which may contain tokens. Keep raw logs private.
+    local attempt=1 log="$work/opkg.log"
+    while ! opkg "$@" > "$log" 2>&1; do
+        if grep -Eiq 'could not lock|resource temporarily unavailable' "$log"; then
+            die 'opkg 正忙，请稍后重试。' 'opkg is busy. Try later.' 'opkg は使用中です。しばらくしてからお試しください。'
+        fi
+        if grep -Eiq 'signature check failed|checksum or size mismatch|signature verification failed' "$log"; then
+            bad_digest
+        fi
+        [ "$attempt" -lt 4 ] && awk '
+            /^ \* opkg_download: Failed to download .*wget returned 4\.$/ { network=1; next }
+            /^ \* opkg_download: Check your network settings/ { next }
+            /^ \* opkg_install_pkg: Failed to download / { next }
+            /^ \* opkg_install_cmd: Cannot install package / { next }
+            /^ \* / { other=1 }
+            END { exit (!network || other) }
+        ' "$log" || {
+            if grep -q 'wget returned 4' "$log"; then
+                die '软件源传输失败，检查网络后重试。' 'Feed transfer failed. Check connectivity.' 'フィードの通信に失敗しました。'
+            fi
+            die "opkg $1 失败，请检查软件源、依赖、冲突和空间。" \
+                "opkg $1 failed. Check feeds, dependencies, conflicts and storage." \
+                "opkg $1 に失敗しました。フィード、依存関係、競合、空き容量を確認してください。"
+        }
+        echo "opkg $1 · retry $attempt/3"
+        sleep "$((attempt * 5))"
+        attempt=$((attempt + 1))
+    done
+}
+unsupported() {
+    die '该固件没有经过验证的备用依赖。请等待匹配的软件源恢复。' \
+        'No approved fallback for this firmware. Wait for the matching feed to recover.' \
+        'この環境用の検証済み代替パッケージはありません。フィードの復旧をお待ちください。'
+}
+fallback() {
+    # Only the stock, tested OpenWrt images qualify. Never add a key or a feed.
+    case "$DISTRIB_ID/$DISTRIB_RELEASE/${DISTRIB_REVISION:-}/$arch" in
+        OpenWrt/24.10.5/r29087-d9c5716d1d/aarch64_generic|OpenWrt/24.10.8/r29233-443ec4032a/aarch64_generic) ;;
+        *) unsupported ;;
+    esac
+    [ "$now" -lt "$FALLBACK_UNTIL" ] && [ -r "$KEY" ] || unsupported
+    # Ensure the live packages feed was actually retrieved and verified.
+    local url="https://downloads.openwrt.org/releases/$DISTRIB_RELEASE/packages/$arch/packages"
+    awk -v url="$url" '$1=="src/gz" && $2=="openwrt_packages" && $3==url {ok=1} END {exit !ok}' \
+        /etc/opkg/distfeeds.conf || unsupported
+    grep -qE '^[[:space:]]*option[[:space:]]+check_signature([[:space:]]+1)?[[:space:]]*$' /etc/opkg.conf || unsupported
+    awk -v sig="$url/Packages.sig" '
+        /Signature check failed/ {bad=1}
+        pending && /^Signature check passed\./ {verified=1}
+        {pending=($1=="Downloading" && $2==sig)}
+        END {exit (!verified || bad)}
+    ' "$work/update.log" || unsupported
+    for name in python3-light python3-cffi; do
+        opkg list "$name" | grep -q "^$name - " || unsupported
+    done
+    echo PS5_INSTALL_FALLBACK=python3-cryptography
+    echo "$MIRROR/$FALLBACK_IPK"
+    download "$MIRROR/Packages.gz" "$work/Packages.gz"
+    download "$MIRROR/Packages.sig" "$work/Packages.sig"
+    gzip -dc "$work/Packages.gz" > "$work/Packages" || bad_digest
+    usign -V -p "$KEY" -m "$work/Packages" -x "$work/Packages.sig" || bad_digest
+    awk -v file="$FALLBACK_IPK" -v sha="$FALLBACK_SHA" -v arch="$arch" '
+        /^Package: / {pkg=$2; ver=cpu=name=size=""}
+        /^Version: / {ver=$2}
+        /^Architecture: / {cpu=$2}
+        /^Filename: / {name=$2}
+        /^Size: / {size=$2}
+        /^SHA256sum: / && pkg=="python3-cryptography" && ver=="41.0.7-r1" && cpu==arch && name==file && size==917270 && $2==sha {matches++}
+        END {exit (matches!=1)}
+    ' "$work/Packages" || bad_digest
+    download "$MIRROR/$FALLBACK_IPK" "$work/$FALLBACK_IPK"
+    [ "$(wc -c < "$work/$FALLBACK_IPK")" -eq 917270 ] || bad_digest
+    verify "$work/$FALLBACK_IPK" "$FALLBACK_SHA"
+    backup="$work/$FALLBACK_IPK"
+}
+
+if [ ! -r /etc/openwrt_release ] || ! command -v opkg >/dev/null; then unsupported; fi
+. /etc/openwrt_release
+case "$DISTRIB_RELEASE" in 24.10.*) ;; *) unsupported ;; esac
+arch=$DISTRIB_ARCH
+case "$arch" in
+    x86_64) build=x86_64; expected='@X86_64@' ;;
+    aarch64_*) build=arm64; expected='@ARM64@' ;;
+    *) unsupported ;;
+esac
+[ "$(id -u)" = 0 ] || die '请以 root 身份运行。' 'Run as root.' 'root で実行してください。'
+work="$(mktemp -d /tmp/ps5-install.XXXXXXXX)"
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+pkg print-architecture
+awk -v arch="$arch" '$1=="arch" && $2==arch && $3>0 {ok=1} END {exit !ok}' "$work/opkg.log" || unsupported
+pkg list-installed
+cp "$work/opkg.log" "$work/before"
+old="$(installed ps5-manage-full)"
+[ -z "$(installed luci-app-ps5-manage)" ] || die \
+    '请先按升级文档备份并移除旧版独立 LuCI 包。' 'Back up and remove the legacy standalone LuCI package first.' \
+    'バックアップ後、旧 LuCI 単体パッケージを削除してください。'
+# In opkg '>' also matches equal versions. Only '>>' is strictly newer.
+if [ -n "$old" ] && opkg compare-versions "$old" '>>' "$VERSION"; then
+    die '已安装更新版本，不自动降级。' 'Refusing to downgrade.' 'ダウングレードは行いません。'
+fi
+missing=
+for dep in $DEPS; do
+    if [ "$dep" = nftables ] && grep -Eq '^nftables-(nojson|json) - ' "$work/before"; then continue; fi
+    if [ -z "$(installed "$dep")" ]; then missing="$missing $dep"; fi
+done
+echo "$DISTRIB_ID $DISTRIB_RELEASE · $arch · PS5 Manage ${old:--} → $VERSION"
+say "待补依赖：${missing:--}" "Missing dependencies: ${missing:--}" "不足パッケージ：${missing:--}"
+if [ -n "$(installed python3-cryptography)" ] && [ -n "$(installed python3)" ]; then
+    python3 -I -B -c 'from cryptography.hazmat.primitives.ciphers.aead import AESGCM' 2>/dev/null ||
+        die '现有加密组件异常，请先修复。' 'Installed cryptography cannot load. Repair it first.' '暗号化モジュールを読み込めません。修復してください。'
+fi
+if [ -n "$ipk" ]; then
+    [ -f "$ipk" ] || bad_digest
+    verify "$ipk" "$expected"
+fi
+if [ "$old" = "$VERSION" ] && [ -z "$missing" ]; then
+    say '已安装此版本，依赖齐全。' 'Already installed. Dependencies are present.' '導入済みです。依存関係を確認しました。'
+    exit 0
+fi
+now="$(date +%s)"
+[ "$now" -ge 1767225600 ] || die '请同步系统时间。' 'Synchronize the system clock.' '時刻を同期してください。'
+free_kib() { df -Pk "$1" | awk 'END {print $(NF-2)}'; }
+root_free="$(free_kib /)"
+tmp_free="$(free_kib /tmp)"
+echo "/ $root_free KiB · /tmp $tmp_free KiB"
+# Reserve unpacked app space, working space and headroom for a new Python install.
+need_root=$((@ROOT_KIB@ + 2048))
+need_tmp=$((@TMP_KIB@ + 4096))
+if [ -z "$(installed python3)" ]; then
+    need_root=$((need_root + 32768))
+    need_tmp=$((need_tmp + 16384))
+elif [ -n "$missing" ]; then
+    need_root=$((need_root + 4096))
+    need_tmp=$((need_tmp + 8192))
+fi
+[ "$root_free" -ge "$need_root" ] && [ "$tmp_free" -ge "$need_tmp" ] || die \
+    "空间不足，预计需要 / $need_root KiB 和 /tmp $need_tmp KiB。" \
+    "Insufficient space. Budget / $need_root KiB and /tmp $need_tmp KiB." \
+    "空き容量が不足しています。必要量の目安 / $need_root KiB、/tmp $need_tmp KiB。"
+url="https://github.com/J0811/ps5-manager-on-openwrt/releases/download/$TAG/$build-ps5-manage-full_${VERSION}_all.ipk"
+if [ -n "$ipk" ]; then
+    say '已验证本地 IPK。' 'Local IPK verified.' 'ローカル IPK を検証しました。'
+elif [ -n "$TAG" ]; then
+    echo "$url"
+elif [ "$check" != 1 ]; then
+    usage; exit 2
+fi
+if [ "$check" = 1 ]; then
+    say '仅检查本机，未刷新软件源或安装。' 'Local check only. Feeds and packages unchanged.' 'ローカル確認のみ。フィードとパッケージは変更していません。'
+    exit 0
+fi
+if [ -n "$missing" ]; then
+    say '将刷新现有软件源。只有经验证的固件缺少加密组件时才使用 OpenWrt 签名镜像。' \
+        'Will refresh configured feeds. A signed OpenWrt mirror is used only for a missing cryptography package on eligible firmware.' \
+        '既存のフィードを更新します。対象環境で暗号化パッケージがない場合に限り署名済みミラーを使用します。'
+fi
+if [ "$yes" != 1 ]; then
+    say '请先备份配置。继续安装？[y/N]' 'Back up first. Continue installation? [y/N]' 'バックアップ後に続行しますか？[y/N]'
+    read -r answer || exit 1
+    case "$answer" in y|Y|yes) ;; *) exit 1 ;; esac
+fi
+main="$work/ps5-manage-full_${VERSION}_all.ipk"
+if [ -n "$ipk" ]; then cp "$ipk" "$main"; else download "$url" "$main"; fi
+verify "$main" "$expected"
+backup=
+if [ -n "$missing" ]; then
+    pkg update
+    cp "$work/opkg.log" "$work/update.log"
+    if [ -z "$(installed python3-cryptography)" ]; then
+        pkg list python3-cryptography
+        if ! grep -q '^python3-cryptography - ' "$work/opkg.log"; then fallback; fi
+    fi
+fi
+# Each local package is verified before opkg sees it. No force flags, feed
+# edits, uninstall or service stop. Use the same private cache for both passes.
+mkdir "$work/cache"
+set -- "$main"
+if [ -n "$backup" ]; then set -- "$backup" "$main"; fi
+pkg --noaction --cache "$work/cache" install "$@"
+changed=1
+pkg --cache "$work/cache" install "$@"
+opkg list-installed ps5-manage-full | grep -Fxq "ps5-manage-full - $VERSION" || exit 1
+python3 -I -B -c 'from cryptography.hazmat.primitives.ciphers.aead import AESGCM; import ssl,sqlite3' ||
+    die '依赖自检失败。' 'Dependency self-check failed.' '依存関係の確認に失敗しました。'
+changed=0
+say '安装完成。可用 ps5-manage-doctor 检查服务。' \
+    'Installed. Run ps5-manage-doctor to inspect services.' '導入完了。ps5-manage-doctor でサービスを確認できます。'

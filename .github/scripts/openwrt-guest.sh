@@ -148,37 +148,13 @@ opkg_fetch() {
 	done
 	cat "$log"
 }
-mirror_fetch() {
-	local attempt=1 code
-	while :; do
-		wget -T 45 -O "$1" "$2/$1" && return 0
-		code=$?
-		[ "$code" = 4 ] && [ "$attempt" -lt 3 ] || return "$code"
-		sleep 5
-		attempt=$((attempt + 1))
-	done
-}
-arm64_dependency() {
-	# A failed upstream 24.10 build can drop this one IPK from the live
-	# feed. Keep all configured feeds, versions and opkg checks intact.
-	local mirror=https://mirrors.aliyun.com/openwrt/releases/packages-24.10/aarch64_generic/packages
-	local ipk=python3-cryptography_41.0.7-r1_aarch64_generic.ipk
-	local sha=5c643aaa59f641b27002c4a86caa425534b8c7c8a4592ae75db02192c91e18b3
-	stage="signed OpenWrt 24.10 ARM64 dependency"
-	echo "Missing python3-cryptography in live feed. Verifying the signed OpenWrt 24.10 mirror."
-	mirror_fetch Packages.gz "$mirror"
-	mirror_fetch Packages.sig "$mirror"
-	gzip -dc Packages.gz > Packages
-	usign -V -p /etc/opkg/keys/d310c6f2833e97f7 -m Packages -x Packages.sig
-	awk -v file="$ipk" -v sha="$sha" '
-		/^Package: / { pkg=$2; name="" }
-		/^Filename: / { name=$2 }
-		/^SHA256sum: / && pkg=="python3-cryptography" && name==file && $2==sha { found=1 }
-		END { exit !found }
-	' Packages
-	mirror_fetch "$ipk" "$mirror"
-	echo "$sha  $ipk" | sha256sum -c -
-	opkg_fetch install "/tmp/$ipk"
+install_candidate() {
+	case "$DISTRIB_RELEASE" in
+		24.10.*) sh /tmp/install.sh --yes --ipk /tmp/candidate.ipk ;;
+		23.05.*) opkg_fetch install /tmp/candidate.ipk ;;
+		*) return 1 ;;
+	esac
+	sha256sum -c /tmp/feeds.sha256
 }
 switch_mode() {
 	stage="switch to $3"
@@ -245,21 +221,28 @@ wait_for network_ready
 secret="$(head -c 32 /dev/urandom | sha256sum | cut -c1-28)"
 printf '%s\n%s\n' "$secret" "$secret" | passwd root >/dev/null 2>&1
 stage=feeds
-# Only these signed distribution feeds supply our dependencies.
+# Keep the stock signed feeds needed by the tests. The 24.10 installer
+# refreshes the index itself and must leave all feed settings unchanged.
 sed -i '/openwrt_routing /d; /openwrt_telephony /d' /etc/opkg/distfeeds.conf
-opkg_fetch update
-case "$1/$3" in
-	24.10.5/aarch64|24.10.8/aarch64)
-		available="$(opkg list python3-cryptography)"
-		if ! echo "$available" | grep -q '^python3-cryptography - '; then
-			arm64_dependency
-		fi ;;
-esac
-if ! opkg list-installed luci-base | grep -q '^luci-base '; then opkg_fetch install luci; fi
+sha256sum /etc/opkg.conf /etc/opkg/*.conf > /tmp/feeds.sha256
+if ! opkg list-installed luci-base | grep -q '^luci-base '; then
+	opkg_fetch update
+	opkg_fetch install luci
+elif [ "$DISTRIB_RELEASE" = 23.05.6 ]; then
+	opkg_fetch update
+fi
 wait_for /etc/init.d/uhttpd running
+case "$DISTRIB_RELEASE" in
+	24.10.*)
+		stage="read-only installer preflight"
+		sha256sum /usr/lib/opkg/status > /tmp/status.sha256
+		sh /tmp/install.sh --check --ipk /tmp/candidate.ipk
+		sha256sum -c /tmp/status.sha256
+		sha256sum -c /tmp/feeds.sha256 ;;
+esac
 stage="clean install"
 echo "Installing candidate on clean OpenWrt"
-opkg_fetch install /tmp/candidate.ipk
+install_candidate
 version_is "$4"
 PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor python3 -B - <<'PY'
 from tempfile import TemporaryDirectory
@@ -284,9 +267,20 @@ test_luci fresh
 stage="clean removal"
 remove_package
 
-stage="upgrade from 0.3.4-r1"
+# Test a direct local IPK install independently of the installer too, now
+# that all dependencies are available. Neither path forces dependencies.
+case "$DISTRIB_RELEASE" in
+	24.10.*)
+		stage="direct IPK installation"
+		opkg install /tmp/candidate.ipk
+		version_is "$4"
+		wait_for ready management
+		remove_package ;;
+esac
+
+stage="upgrade from 0.3.5-r1"
 opkg install /tmp/baseline.ipk
-version_is 0.3.4-r1
+version_is 0.3.5-r1
 test "$(uci get ps5-manage.main.dns_port)" = 15353
 # Simulate an existing installation retaining its previous DNS port.
 uci set ps5-manage.main.dns_port=5353
@@ -300,14 +294,40 @@ echo '{"version":1,"mode":"direct","host":"","port":0,"username":"","secret":""}
 chmod 600 /etc/ps5-manage/data/proxy.json
 echo '{"active":{"domains":[],"networks":[],"upstream_dns":"10.0.2.3"},"previous":null}' > /etc/ps5-manage/data/config.json
 sha256sum /etc/config/ps5-manage /etc/ps5-manage/config.toml /etc/ps5-manage/data/config.json > /tmp/config.sha256
-opkg install /tmp/candidate.ipk
+test_luci plugin-baseline
+sha256sum /etc/ps5-manage/data/plugin-auto.json /etc/ps5-manage/data/proxy.json > /tmp/baseline.sha256
+case "$DISTRIB_RELEASE" in
+	24.10.*)
+		stage="reject altered candidate before upgrade"
+		cp /tmp/candidate.ipk /tmp/altered.ipk
+		echo 'changed' >> /tmp/altered.ipk
+		if sh /tmp/install.sh --yes --ipk /tmp/altered.ipk; then
+			echo "Installer accepted a modified IPK"
+			exit 1
+		fi
+		version_is 0.3.5-r1
+		sha256sum -c /tmp/config.sha256
+		sha256sum -c /tmp/baseline.sha256
+		sha256sum -c /tmp/feeds.sha256
+		wait_for ready management ;;
+esac
+stage="upgrade from 0.3.5-r1"
+install_candidate
 version_is "$4"
+case "$DISTRIB_RELEASE" in
+	24.10.*)
+		stage="repeat installer"
+		install_candidate
+		version_is "$4" ;;
+esac
+sha256sum -c /tmp/baseline.sha256
 test "$(uci get ps5-manage.main.dns_port)" = 5353
 wait_for ready management
 wait_for confirmed
 sha256sum -c /tmp/config.sha256
 # Service state is cached for ten seconds at startup.
 sleep 11
+test_luci plugin-upgraded
 test_luci online
 test_luci languages
 test_luci plugin-auto

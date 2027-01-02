@@ -2,10 +2,13 @@
 	<h3>本地环境诊断</h3>
 	<div class="ps5-actions">
 		<button type="button" class="cbi-button" id="diag-refresh" disabled>重新检测</button>
+		<button type="button" class="cbi-button" id="diag-dependencies" disabled>检查安装依赖</button>
 		<button type="button" class="cbi-button" id="diag-export" data-package="@PS5_VERSION@" disabled>导出脱敏报告</button>
 		<span id="diag-status" class="ps5-detail" role="status">正在加载诊断脚本，若长时间无响应请强制刷新页面。</span>
 	</div>
 	<p>只读检查本机环境。报告在浏览器中生成，仅包含版本、组件和状态，不含 IP、MAC、账号、密钥、原始规则、计数或连接明细。</p>
+	<div id="diag-dependency-status" class="ps5-detail" role="status"></div>
+	<table class="table" id="diag-dependency-table" hidden></table>
 	<details id="diag-details">
 		<summary>查看网络检查、运行环境和连接状态</summary>
 		<p>命中计数只反映本机规则处理过的流量，可能受流量卸载影响。零命中无法证明设备离线或连接被拦截。其他网关和路径未验证。</p>

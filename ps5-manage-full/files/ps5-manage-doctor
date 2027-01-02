@@ -1,4 +1,93 @@
 #!/bin/sh
+# The LuCI probe must also work without a configured LAN, backend or Python.
+# Read opkg metadata directly. Running opkg here could contend with an upgrade
+# and "opkg list" can include installed packages missing from the actual feed.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+package_state() {
+	awk '
+		/^Package: / { name=$2 }
+		/^Status: / && name != "" {
+			records++
+			if (name=="python3-cryptography" && $NF=="installed") installed=1
+		}
+		END { print installed ? "installed" : (records ? "missing" : "unknown") }
+	' /usr/lib/opkg/status 2>/dev/null
+}
+
+index_state() {
+	# This is the local openwrt_packages list only, never a live feed check.
+	local list=/var/opkg-lists/openwrt_packages
+	[ -f "$list" ] && [ -s "$list" ] || { echo unknown; return; }
+	{
+		if [ "$(head -c 2 "$list")" = "$(printf '\037\213')" ]; then
+			gzip -dc "$list"
+		else
+			cat "$list"
+		fi && printf '\n__PS5_INDEX_OK__\n'
+	} 2>/dev/null | awk '
+		{ complete=($0=="__PS5_INDEX_OK__") }
+		/^Package: / { name=$2 }
+		/^Version: / && name != "" {
+			records++
+			if (name=="python3-cryptography") listed=1
+		}
+		END { print records && complete ? (listed ? "listed" : "unlisted") : "unknown" }
+	'
+}
+
+dependencies() {
+	arch=$(awk -F= '/^DISTRIB_ARCH=/ { gsub(/["\047]/, "", $2); print $2; exit }' /etc/openwrt_release 2>/dev/null)
+	case "$arch" in ''|*[!a-zA-Z0-9_.+-]*) arch=unknown ;; esac
+	space=$(df -k / 2>/dev/null | awk 'NF>=5 && $NF=="/" {print (NF==5 ? $3 : $4)}')
+	case "$space" in ''|*[!0-9]*) space=null ;; esac
+	pkg=$(package_state) || pkg=unknown
+	feed=$(index_state) || feed=unknown
+	py=missing
+	crypto=unknown
+	if [ -x /usr/bin/python3 ]; then
+		# Isolated imports ignore user paths and never produce bytecode. A
+		# module can be present while its OpenSSL or native bindings fail.
+		result=$(/usr/bin/python3 -I -B - 2>/dev/null <<'PY'
+import signal
+signal.alarm(6)
+try:
+    from cryptography import x509
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+except ModuleNotFoundError as exc:
+    print("missing" if exc.name == "cryptography" else "broken")
+except Exception:
+    print("broken")
+else:
+    print("ok")
+PY
+		)
+		case "$result" in
+			ok|missing|broken) py=ok; crypto=$result ;;
+			*) py=broken ;;
+		esac
+	fi
+	if [ "$py" = missing ]; then code=D201
+	elif [ "$py" = broken ]; then code=D202
+	elif [ "$pkg" = missing ]; then code=D203
+	elif [ "$crypto" = broken ] || { [ "$pkg" = installed ] && [ "$crypto" = missing ]; }; then code=D204
+	elif [ "$feed" = unlisted ]; then code=D205
+	elif [ "$pkg" != installed ] || [ "$crypto" != ok ] || [ "$feed" != listed ]; then code=unknown
+	else code=ok
+	fi
+}
+
+dependencies
+if [ "$1" = --dependencies ]; then
+	printf '{"architecture":"%s","package":"%s","python":"%s","cryptography":"%s","index":"%s","free_kib":%s,"code":"%s"}\n' \
+		"$arch" "$pkg" "$py" "$crypto" "$feed" "$space" "$code"
+	exit 0
+fi
+echo "== Offline dependencies ($code) =="
+echo "Architecture: $arch, root free (KiB): $space"
+echo "Python: $py, python3-cryptography: $pkg, import: $crypto, cached openwrt_packages: $feed"
+
 . /lib/functions.sh
 . /usr/lib/ps5-manage/common.sh
 ps5_config || { echo "LAN is not ready. Check /etc/config/ps5-manage."; exit 1; }
@@ -7,7 +96,7 @@ cat /usr/lib/ps5-manage/UPSTREAM
 echo "LAN: $host_ip ($interface), mode: $network_mode, policy target: ${policy_ip:-disabled}"
 export PYTHONPATH=/usr/lib/ps5-manage/server:/usr/lib/ps5-manage/vendor
 echo "== Python modules =="
-python3 - <<'PY'
+python3 -B - <<'PY'
 import importlib
 for name in ('dns', 'cryptography', 'sqlite3', 'ssl', 'tomllib', 'smbc (optional)'):
     try:

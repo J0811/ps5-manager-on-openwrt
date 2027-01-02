@@ -38,6 +38,7 @@ jobs:
           lua5.1 tests/luci_cbi.lua
           lua5.1 tests/luci_language.lua
           python3 -B tests/benchmark_openwrt.py
+          python3 -B tests/doctor.py
 
       - name: Check diagnostics, translations and bridge failures
         run: |
@@ -105,6 +106,7 @@ jobs:
           path: out/${{ steps.package.outputs.file }}
           archive: false
           if-no-files-found: error
+          overwrite: true
 
       - name: Show download and SHA-256
         shell: bash
@@ -118,11 +120,55 @@ jobs:
             printf 'SHA-256: `%s`\n' "$(sha256sum "$FILE" | cut -d ' ' -f 1)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  openwrt:
-    name: OpenWrt ${{ matrix.version }} / ${{ matrix.arch }} (${{ matrix.tier }})
+  installer:
+    name: Build a single release installer
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download both original IPKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*.ipk'
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+
+      - name: Bind install.sh to this release and both package digests
+        id: helper
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*.ipk)
+          [[ ${#files[@]} == 2 && ${files[0]} =~ ^dist/arm64-ps5-manage-full_([0-9]+\.[0-9]+\.[0-9]+)-r[0-9]+_all\.ipk$ ]]
+          # A retry of failed tests reuses the original helper with its embedded tag.
+          tag="v${BASH_REMATCH[1]}-beta.$GITHUB_RUN_NUMBER"
+          [[ ${files[1]} == "dist/x86_64-${files[0]#dist/arm64-}" ]]
+          python3 -B scripts/build-installer.py --tag "$tag" --output dist/install.sh "${files[@]}"
+          test -s dist/install.sh
+          sh -n dist/install.sh
+          python3 -B tests/installer.py
+          echo "Installer for $tag" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum dist/install.sh >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the installer for QEMU and publication
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/install.sh
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+
+  openwrt:
+    name: OpenWrt ${{ matrix.version }} / ${{ matrix.arch }} (${{ matrix.tier }})
+    needs: installer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     continue-on-error: ${{ matrix.tier != 'required' }}
     strategy:
       fail-fast: false
@@ -163,6 +209,15 @@ jobs:
           skip-decompress: true
           digest-mismatch: error
 
+      - name: Download the original installer from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'install.sh'
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+
       - name: Boot official OpenWrt and run isolated guest checks
         id: guest
         shell: bash
@@ -171,16 +226,30 @@ jobs:
           shopt -s nullglob
           files=("$ARCH"-*.ipk)
           test "${#files[@]}" = 1
-          python3 -u ../.github/scripts/openwrt-qemu.py --arch "$ARCH" --version "$VERSION" "${files[0]}" 2>&1 | tee guest.log
+          test -s install.sh
+          python3 -u ../.github/scripts/openwrt-qemu.py --arch "$ARCH" --version "$VERSION" \
+            --installer install.sh "${files[0]}" 2>&1 | tee guest.log
           if [[ "$TIER" == required ]]; then
-            sha256sum "${files[0]}" > "verified-$VERSION-$ARCH.sha256"
+            sha256sum "${files[0]}" install.sh > "verified-$VERSION-$ARCH.sha256"
+            route=normal
+            if grep -qF 'PS5_INSTALL_FALLBACK=python3-cryptography' guest.log; then route=fallback; fi
+            echo "$route" > "verified-$VERSION-$ARCH.route"
           fi
 
-      - name: Record the tested IPK digest
+      - name: Record the tested IPK and installer digests
         if: matrix.tier == 'required'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: dist/verified-${{ matrix.version }}-${{ matrix.arch }}.sha256
+          archive: false
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Record the dependency source for the release notes
+        if: matrix.tier == 'required'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/verified-${{ matrix.version }}-${{ matrix.arch }}.route
           archive: false
           if-no-files-found: error
           overwrite: true
@@ -195,11 +264,16 @@ jobs:
             if [ "$TIER" = apk-preflight ]; then
               echo 'Boot and APK detection only. No IPK installation.'
             else
-              echo 'IPK installation, upgrade from 0.3.4-r1, LuCI, network modes, independent IPv6 warning and removal.'
-              if grep -qF 'Missing python3-cryptography in live feed' dist/guest.log; then
-                echo 'The live ARM64 feed lacked python3-cryptography. This guest requested the signed 24.10 mirror fallback.'
+              echo 'IPK installation, upgrade from 0.3.5-r1, offline dependency diagnostics, LuCI, network modes, independent IPv6 warning and removal.'
+              if [ "$TIER" = required ]; then
+                echo 'Read-only preflight, release installer, direct IPK installation, rejection of a modified IPK and repeat installation.'
+                if grep -qF 'PS5_INSTALL_FALLBACK=python3-cryptography' dist/guest.log; then
+                  echo 'The installer used the signed OpenWrt mirror for python3-cryptography.'
+                elif [ "$RESULT" = success ]; then
+                  echo 'No mirror fallback was needed for python3-cryptography.'
+                fi
               fi
-              echo 'Plugin update schedule validation, empty repository check and persistence across a service restart.'
+              echo 'Upgrade preserves plugin schedule, deadline, notification state and plugin history. Empty repository and restart checks included.'
               echo 'TCP/UDP bind failures, API availability, automatic recovery, local DNS and isolated LAN client checks.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -215,7 +289,7 @@ jobs:
 
   prerelease:
     name: Publish beta pre-release
-    needs: [build, openwrt]
+    needs: [build, installer, openwrt]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -230,10 +304,19 @@ jobs:
           skip-decompress: true
           digest-mismatch: error
 
+      - name: Download the tested installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'install.sh'
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+          digest-mismatch: error
+
       - name: Download mandatory QEMU test results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: 'verified-*.sha256'
+          pattern: 'verified-*'
           path: dist
           merge-multiple: true
           skip-decompress: true
@@ -256,39 +339,51 @@ jobs:
             echo 'Missing, empty or mismatched IPK' >&2
             exit 1
           fi
-          sha256sum "${files[@]}" > SHA256SUMS
-          # A skipped job or replaced build must never qualify an untested IPK.
+          test -s install.sh
+          # Recompute from the verified filename. A failed-job rerun can reuse
+          # the original artifact without depending on earlier job outputs.
+          tag="v$version-beta.$GITHUB_RUN_NUMBER"
+          grep -Fxq "TAG='$tag'" install.sh
+          sha256sum "${files[@]}" install.sh > SHA256SUMS
+          # A skipped job or replaced build must never qualify an untested file.
+          routes=()
           for release in 24.10.5 24.10.8; do
             for arch in arm64 x86_64; do
-              sha256sum "$arch-ps5-manage-full_${package}_all.ipk" | cmp - "verified-$release-$arch.sha256"
+              sha256sum "$arch-ps5-manage-full_${package}_all.ipk" install.sh | cmp - "verified-$release-$arch.sha256"
+              case "$(cat "verified-$release-$arch.route")" in
+                normal) source=原有软件源 ;;
+                fallback) source=已验签备用包 ;;
+                *) echo 'Unknown dependency source' >&2; exit 1 ;;
+              esac
+              routes+=("- $release / $arch 使用$source")
             done
           done
 
-          build="$GITHUB_RUN_NUMBER"
-          if (( GITHUB_RUN_ATTEMPT > 1 )); then
-            build="$build.$GITHUB_RUN_ATTEMPT"
-          fi
-          echo "tag=v$version-beta.$build" >> "$GITHUB_OUTPUT"
-          echo "title=PS5 Manage for OpenWrt $package · Beta $build" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "title=PS5 Manage for OpenWrt $package · Beta $GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
           repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           cat > release-notes.md <<EOF
           适用于 OpenWrt 24.10.x（opkg）。这是 beta 测试版，升级前请先备份配置。
 
           - 在 Assets 中下载 arm64 或 x86_64 开头的一个 IPK。两个构建均为通用包（Architecture: all），各自包含后端、Web 管理页和 LuCI。
-          - 安装前请运行 opkg update。部分 ARM64 软件源可能暂时缺少 python3-cryptography。若尚未安装且软件源中找不到它，请等待软件源恢复，切勿跳过依赖检查。测试虚拟机可从经 OpenWrt 验签的同架构镜像补齐此依赖，IPK 不会改动路由器软件源。
+          - 依赖齐全时可在 LuCI 上传单个 IPK。终端用户也可下载同一版本的 install.sh，用 SHA256SUMS 核对后运行 sh install.sh --check 只检查本机，确认后运行 sh install.sh 安装。助手优先使用设备软件源，仅在已验证的 OpenWrt 24.10.5 和 24.10.8 aarch64_generic 环境中按需补齐 python3-cryptography，不会修改系统软件源。请勿跳过依赖检查。
           - 在「网络与端口」选择仅管理、只读检查或网关控制。旧配置未指定模式且已填写 PS5 策略地址时，会沿用网关控制。网关策略仅覆盖 IPv4。
           - LuCI 和独立 Web 管理页内置简体中文、英文和日文。界面语言随路由器的 LuCI 语言设置变化。
           - 服务版本、WebKit、插件索引、插件下载及通知可以分别设置代理。支持检测 OpenClash、PassWall、PassWall2、Nikki 和 HomeProxy 的本地代理入口。应用直连仍受路由器透明代理规则影响。
           - 插件仓库默认手动更新，可开启定时检查并在通知渠道订阅「插件更新摘要」。如需自动同步，请单独勾选允许同步的插件。同步只更新路由器本地仓库，不会安装到 PS5。
           - 新装策略 DNS 默认使用 15353，升级沿用保留的 UCI 配置。未经修改的默认配置可能随包更新，请核对端口。启用网关前可预检 TCP 和 UDP 占用。PS5 仍使用 53 端口查询。
-          - 两个 IPK 均已通过 OpenWrt 24.10.5 和 24.10.8 的 QEMU 安装、从 0.3.4-r1 升级、LuCI、插件计划保存与重启、网络模式切换和端口冲突恢复测试。隔离客户端已验证 TCP 和 UDP 的 DNS 重定向及普通客户端对照。请用 SHA256SUMS 核对文件。
+          - 两个 IPK 和同一份安装助手均已通过 OpenWrt 24.10.5 和 24.10.8 的 QEMU 安装、从 0.3.5-r1 升级、重复安装、LuCI 离线诊断、插件计划保留与重启、网络模式切换和端口冲突恢复测试。隔离客户端已验证 TCP 和 UDP 的 DNS 重定向及普通客户端对照。
           - 23.05.6 仅供兼容性观察，25.12.7 只检查启动和 APK 环境。定制固件和实际 PS5 仍需单独验证。
           - [安装和升级说明]($repo/blob/$GITHUB_SHA/README.md) · [构建记录]($repo/actions/runs/$GITHUB_RUN_ID) · [第三方组件]($repo/blob/$GITHUB_SHA/NOTICE.md)
+
+          ### 测试中 python3-cryptography 的来源
+
+          $(printf '%s\n' "${routes[@]}")
 
           IPK 内含 /usr/lib/ps5-manage/host.py 源码。[构建脚本]($repo/blob/$GITHUB_SHA/prepare.sh) 记录了上游版本和来源。
           EOF
 
-      - name: Attach the original IPKs to a new pre-release
+      - name: Attach the tested IPKs and installer to a new pre-release
         working-directory: dist
         shell: bash
         env:
@@ -296,7 +391,11 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
           TITLE: ${{ steps.release.outputs.title }}
         run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json id >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Refusing to replace its assets." >&2
+            exit 1
+          fi
           url=$(gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --prerelease --latest=false --title "$TITLE" --notes-file release-notes.md \
-            arm64-*.ipk x86_64-*.ipk SHA256SUMS)
+            arm64-*.ipk x86_64-*.ipk install.sh SHA256SUMS)
           printf '### [%s](%s)\n' "$TITLE" "$url" >> "$GITHUB_STEP_SUMMARY"

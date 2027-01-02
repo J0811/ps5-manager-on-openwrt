@@ -31,8 +31,13 @@ function diagnostics()
 	if not compat.authorized(require("luci.dispatcher").context) then return fail("E107") end
 	if http.getenv("REQUEST_METHOD") ~= "GET" then return fail(405, "不支持此请求方法") end
 	-- Only local probes run here. Write HTTP outside pcall, even on errors.
-	local ok, data = pcall(function() return require("luci.ps5manage.diagnostics").collect() end)
-	if not ok then
+	local dependencies = http.formvalue("scope", true) == "dependencies"
+	local ok, data = pcall(function()
+		local probes = require("luci.ps5manage.diagnostics")
+		if dependencies then return probes.dependencies() end
+		return probes.collect()
+	end)
+	if not ok or not data then
 		compat.log("E108", "diagnostics")
 		return fail("E108")
 	end

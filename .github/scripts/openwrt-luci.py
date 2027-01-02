@@ -13,7 +13,8 @@ from urllib.parse import urlencode
 
 ROOT = "/cgi-bin/luci/admin/services/ps5-manage"
 LOOPBACK = "127.0.0.1"
-MODES = ("languages", "plugin-auto", "plugin-resumed", "fresh", "online", "offline", "recovered",
+MODES = ("languages", "plugin-baseline", "plugin-upgraded", "plugin-auto", "plugin-resumed",
+         "fresh", "online", "offline", "recovered",
          "observe", "gateway", "blocked-tcp", "blocked-udp", "matched", "filter-only", "redirect-only")
 
 
@@ -86,6 +87,8 @@ class LuCI:
             path = ROOT + "/network_action?" + urlencode({"action": "ports", "port": port})
         elif name == "diagnostics":
             path = ROOT + "/diagnostics"
+        elif name == "dependencies":
+            path = ROOT + "/diagnostics?scope=dependencies"
         else:
             path = ROOT + "/api?" + urlencode({"path": "/api/" + name})
         if token is None:
@@ -191,6 +194,47 @@ def check_plugin_defaults(plan):
           "plugin schedule was enabled or preselected by default")
     check(plan["running"] is False and plan["last_run"] == plan["next_run"] == 0,
           "unexpected plugin check on startup")
+
+
+def check_plugin_upgrade(client, before):
+    # Set a real schedule through the baseline's API. After the upgrade, check
+    # the exact deadline and return to defaults before the separate run test.
+    check(disposable_guest(), "guest expected")
+    sys.path[:0] = ["/usr/lib/ps5-manage/server", "/usr/lib/ps5-manage/vendor"]
+    from server import RepoManager
+    from storage import atomic_write_json
+
+    token = client.settings()
+    snapshot = Path("/tmp/plugin-deadline")
+    schedule = Path("/etc/ps5-manage/data/plugin-auto.json")
+    repo = RepoManager("/srv/ps5-manage")
+    filename = "upgrade-test.bin"
+    marker = "a" * 64
+    if before:
+        check_plugin_defaults(client.api("repo/auto"))
+        plan = client.api("repo/auto", token, payload={"mode": "notify", "interval_hours": 48, "plugins": []})
+        snapshot.write_text(str(plan["next_run"]))
+        # A synthetic deduplication marker and inert text revisions exercise
+        # persisted state without contacting a real channel or plugin source.
+        data = json.loads(schedule.read_text())
+        data["notified"] = [marker]
+        atomic_write_json(schedule, data)
+        repo.add(filename, b"old revision", "upgrade-test", version="1.0")
+        repo.upgrade(filename, filename, b"new revision", version="1.1")
+    else:
+        plan = client.api("repo/auto")
+    check(plan["mode"] == "notify" and plan["interval_hours"] == 48 and plan["plugins"] == [],
+          "upgrade lost scheduled notifications")
+    check(plan["running"] is False and plan["last_run"] == 0 and plan["next_run"] == int(snapshot.read_text()) > 0,
+          "upgrade ran or rescheduled a check")
+    if not before:
+        check((repo.payloads / filename).read_bytes() == b"new revision", "lost current plugin")
+        record, = repo.history()["upgrade-test"]
+        check((repo.versions / record["checksum"]).read_bytes() == b"old revision", "lost plugin history")
+        repo.delete(filename)
+        client.api("repo/auto", token, payload={"mode": "manual", "interval_hours": 24, "plugins": []})
+        check(json.loads(schedule.read_text())["notified"] == [marker], "lost notification deduplication state")
+        check_plugin_defaults(client.api("repo/auto"))
 
 
 def exercise_plugins(client, resumed):
@@ -301,6 +345,11 @@ def exercise(client, mode):
             check(network["dns_packets"] >= 2, "missing client DNS packets")
             return
     if mode in ("online", "offline"):
+        packages = client.api("dependencies")
+        check(packages.get("architecture") and packages.get("free_kib", 0) > 0, "architecture and storage")
+        check(packages.get("package") == "installed" and packages.get("python") == "ok"
+              and packages.get("cryptography") == "ok", "runtime dependencies")
+        check(packages.get("index") in ("listed", "unlisted", "unknown"), "local package index status")
         status, _, body = client.request(ROOT + "/network_diag")
         check(status == 200 and b'id="diag-runtime"' in body and b'id="diag-export"' in body
               and b"@PS5_VERSION@" not in body, "network diagnostics page")
@@ -404,6 +453,8 @@ def main():
     try:
         if mode == "languages":
             exercise_languages(client)
+        elif mode in ("plugin-baseline", "plugin-upgraded"):
+            check_plugin_upgrade(client, before=mode == "plugin-baseline")
         elif mode in ("plugin-auto", "plugin-resumed"):
             exercise_plugins(client, resumed=mode == "plugin-resumed")
         else:

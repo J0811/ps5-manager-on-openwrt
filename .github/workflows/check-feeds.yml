@@ -1,0 +1,33 @@
+name: Check OpenWrt package feeds
+
+on:
+  push:
+    branches: [beta]
+  # GitHub requires this file on the default branch for these two events.
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feeds:
+    name: Verify OpenWrt 24.10 feeds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the Python signature verifier
+        run: |
+          if ! /usr/bin/python3 -c 'from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends python3-cryptography
+          fi
+          /usr/bin/python3 -B tests/feed_check.py
+
+      - name: Check signed indexes, dependency availability and cryptography IPKs
+        run: /usr/bin/python3 -B .github/scripts/check-feeds.py

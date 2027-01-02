@@ -30,6 +30,7 @@ def check(path):
         with inner(package, "data") as data:
             for name in (
                 "./etc/init.d/ps5-manage",
+                "./usr/sbin/ps5-manage-doctor",
                 "./usr/lib/ps5-manage/server/server.py",
                 "./usr/lib/ps5-manage/server/openwrt_network.py",
                 "./usr/lib/ps5-manage/server/openwrt_plugin_auto.py",
@@ -57,8 +58,11 @@ def check(path):
                 member = data.getmember(name)
                 if not member.isfile() or not member.size:
                     raise ValueError(f"Missing or empty file: {name}")
-            if not data.getmember("./etc/init.d/ps5-manage").mode & 0o111:
-                raise ValueError("Service init script is not executable")
+            for script in ("./etc/init.d/ps5-manage", "./usr/sbin/ps5-manage-doctor"):
+                if not data.getmember(script).mode & 0o111:
+                    raise ValueError(f"Script is not executable: {script}")
+            if b"--dependencies" not in data.extractfile("./usr/sbin/ps5-manage-doctor").read():
+                raise ValueError("Doctor is missing offline dependency diagnostics")
             for member in data:
                 if member.isfile() and data.extractfile(member).read(4) == b"\x7fELF":
                     raise ValueError(f"Unexpected native binary in all IPK: {member.name}")

@@ -188,6 +188,37 @@ assert(healthy.components.fw3 == "present" and healthy.components.fw4 == "missin
 assert(healthy.components.openclash == "present")
 assert(healthy.capabilities.runtime == (legacy and "Lua" or "ucode + Lua"))
 assert(exchange({diagnostics = true, data = "invalid"}, 200).json.backend.code == "E106")
+
+-- Dependency probes require the same access as the main diagnostics, even
+-- when no backend is running. Never relay arbitrary helper output.
+local old_popen, old_parse = io.popen, package.loaded["luci.jsonc"].parse
+local probes = 0
+io.popen = function(command)
+	assert(command == "/usr/sbin/ps5-manage-doctor --dependencies 2>/dev/null")
+	probes = probes + 1
+	return { read = function(_, n) assert(n == 1024); return "probe" end, close = function() end }
+end
+package.loaded["luci.jsonc"].parse = function(text)
+	assert(text == "probe")
+	return request.dependency_data
+end
+exchange({diagnostics = true, scope = "dependencies", anonymous = true}, 403, "E107")
+exchange({diagnostics = true, scope = "dependencies", upload = "{}"}, 405)
+assert(probes == 0)
+local probe = exchange({diagnostics = true, scope = "dependencies", missing = true, stopped = true,
+	dependency_data = {architecture = "aarch64_cortex-a53", package = "installed", python = "ok",
+		cryptography = "broken", index = "unlisted", free_kib = 32000, code = "D204"}}, 200)
+assert(probes == 1 and probe.opened == 0 and probe.queries == 0)
+assert(probe.json.architecture == "aarch64_cortex-a53" and probe.json.code == "D204")
+assert(probe.json.index == "unlisted" and probe.json.cryptography == "broken" and probe.json.free_kib == 32000)
+local scrubbed = exchange({diagnostics = true, scope = "dependencies",
+	dependency_data = {architecture = "https://secret", package = "secret", free_kib = -1, code = "secret",
+		cache_url = "secret", python = true, cryptography = {"broken"}}}, 200).json
+assert(not scrubbed.cache_url and not scrubbed.free_kib and scrubbed.architecture == "unknown")
+assert(scrubbed.code == "unknown" and scrubbed.package == "unknown" and scrubbed.cryptography == "unknown")
+exchange({diagnostics = true, scope = "dependencies"}, 503, "E108")
+io.popen, package.loaded["luci.jsonc"].parse = old_popen, old_parse
+
 exchange({errno = 2}, 502, "E102")
 local stopped = exchange({errno = 2, ucode_coroutine = true}, 502, "E102")
 assert(not stopped.logs:find("traceback") and not stopped.json.error:find("traceback"))

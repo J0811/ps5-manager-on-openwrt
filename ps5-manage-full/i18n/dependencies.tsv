@@ -1,0 +1,18 @@
+检查安装依赖	Check dependencies	依存関係を確認
+正在检查本地依赖…	Checking local dependencies…	ローカルの依存関係を確認しています…
+加载正常	Loaded	読み込み成功
+加载失败	Failed to load	読み込み失敗
+已收录	Listed	掲載あり
+未收录	Not listed	掲載なし
+依赖检查通过。	Dependency checks passed.	依存関係の確認に成功しました。
+未找到 Python 3，请检查固件软件源并安装 python3。	Python 3 is missing. Check the firmware feeds and install python3.	Python 3 がありません。ファームウェアのフィードを確認し、python3 をインストールしてください。
+Python 3 无法运行，请检查解释器和运行库。	Python 3 could not run. Check the interpreter and runtime libraries.	Python 3 を実行できません。インタープリターとランタイムライブラリを確認してください。
+未安装 python3-cryptography，请用配套安装助手检查依赖。	python3-cryptography is missing. Check dependencies with the installer for this release.	python3-cryptography が未導入です。このリリースのインストーラーで依存関係を確認してください。
+加密组件无法加载，请核对 Python、OpenSSL 和软件包架构。	The cryptography module failed to load. Check Python, OpenSSL and the package architecture.	暗号化モジュールを読み込めません。Python、OpenSSL、パッケージのアーキテクチャを確認してください。
+本地索引未收录 python3-cryptography。已安装且可用的组件无需重装。	The cached index lacks python3-cryptography. A working installation needs no changes.	ローカルの一覧に python3-cryptography がありません。正常に使える場合は再インストール不要です。
+部分信息不可用，请检查本地软件包列表。	Some information is unavailable. Check the local package lists.	一部の情報を取得できません。ローカルのパッケージ一覧を確認してください。
+仅读取本地缓存，未联网刷新软件源。	Only the local cache was checked. Feeds were not refreshed.	ローカルキャッシュのみを確認しました。フィードは更新していません。
+软件包架构	Package architecture	パッケージのアーキテクチャ
+系统分区可用空间	Free space on the root filesystem	ルートファイルシステムの空き容量
+加密组件导入	Cryptography import	暗号化モジュールの読み込み
+本地索引 openwrt_packages	Cached openwrt_packages index	openwrt_packages のローカル一覧

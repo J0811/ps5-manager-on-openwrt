@@ -45,6 +45,31 @@ local function backend_status(socket)
 	return { ok = false, code = result }
 end
 
+-- Run only on an explicit request. Network previews and the ordinary
+-- diagnostics probe must not start Python or scan package lists.
+function M.dependencies()
+	local pipe = io.popen("/usr/sbin/ps5-manage-doctor --dependencies 2>/dev/null")
+	if not pipe then return end
+	local body = pipe:read(1024)
+	pipe:close()
+	local data = body and compat.parse_json(body)
+	if not data or type(data.code) ~= "string" then return end
+	local function select_value(value, valid)
+		return type(value) == "string" and valid[value] and value or "unknown"
+	end
+	local module = { ok=true, missing=true, broken=true }
+	local arch, space = data.architecture, data.free_kib
+	return {
+		architecture = type(arch) == "string" and #arch <= 64 and arch:match("^[%w_.+%-]+$") or "unknown",
+		free_kib = type(space) == "number" and space >= 0 and space % 1 == 0 and space or nil,
+		python = select_value(data.python, module),
+		cryptography = select_value(data.cryptography, module),
+		package = select_value(data.package, { installed=true, missing=true }),
+		index = select_value(data.index, { listed=true, unlisted=true }),
+		code = select_value(data.code, { ok=true, D201=true, D202=true, D203=true, D204=true, D205=true })
+	}
+end
+
 function M.collect()
 	local release = "\n" .. read("/etc/openwrt_release")
 	local function field(name)

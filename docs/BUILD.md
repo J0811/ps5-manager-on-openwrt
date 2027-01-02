@@ -10,9 +10,36 @@
 sh ./build-ipk.sh
 ```
 
-唯一产物是 `out/ps5-manage-full_0.3.5-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
+唯一产物是 `out/ps5-manage-full_0.3.6-r1_all.ipk`。后端服务、原版 Web 管理页、LuCI 页面和 API 桥共用一份安装清单。即使只改动 LuCI 也执行相同命令。
 
 目标机器仍需从 OpenWrt 24.10 软件源安装相应架构的运行依赖。若装过独立的 LuCI 包，请先按[升级步骤](../README.md#从旧版升级)备份，再移除旧的 `luci-app-ps5-manage`，保留 `ps5-manage-full` 和配置。
+
+## 生成安装助手
+
+先运行打包命令，再在项目根目录用同一个 IPK 生成助手。脚本会写入该包的版本、依赖、空间估算和 SHA-256。每次重新打包后都要重新生成助手。`scripts/install.sh.in` 是模板，不能直接运行。
+
+```sh
+python3 -B scripts/build-installer.py --output out/install.sh out/ps5-manage-full_0.3.6-r1_all.ipk
+sh -n out/install.sh
+```
+
+本地助手没有发布标签，需要用 `--ipk` 指定本地文件。将 `out/install.sh` 和 IPK 一起复制到路由器，以 root 身份进入存放目录执行以下命令。
+
+```sh
+sh install.sh --check --ipk ps5-manage-full_0.3.6-r1_all.ipk &&
+    sh install.sh --ipk ps5-manage-full_0.3.6-r1_all.ipk
+```
+
+`--check` 只检查本机环境，传入 `--ipk` 时也会核对文件摘要。安装前默认要求确认。`--yes` 只跳过确认，不能和 `--check` 合用。`--lang zh`、`--lang en` 或 `--lang ja` 仅改变本次脚本的提示语言。
+
+GitHub Actions 用 `--tag v0.3.6-beta.<运行编号>` 和带 `arm64-`、`x86_64-` 前缀的两份 IPK 生成同一个发布版助手。它可按设备架构下载对应 IPK。校验发布版助手的步骤见[安装单包](../README.md#安装单包)。
+
+助手支持使用 opkg 的 OpenWrt 24.10.x，架构为 `x86_64` 或 `aarch64_*`。缺少依赖时先刷新当前软件源。只有官方软件源更新和签名检查都成功、索引中仍找不到 `python3-cryptography` 时，以下两个已验证的官方 `aarch64_generic` 固件才可使用备用镜像。
+
+- OpenWrt 24.10.5 `r29087-d9c5716d1d`
+- OpenWrt 24.10.8 `r29233-443ec4032a`
+
+备用包固定为 `python3-cryptography 41.0.7-r1`。助手用设备现有的 OpenWrt 密钥验证镜像索引签名，核对包名、版本、架构、文件名、大小和 SHA-256，再由 opkg 模拟安装并正式安装。助手不修改软件源配置。**2027-04-01 00:00 UTC** 是复核期限，此后本版助手停用备用镜像。校验失败请检查时间、软件源和固件，保留依赖检查。安装中断后已添加的包会列出并保留。
 
 ## 维护界面翻译
 
@@ -29,7 +56,9 @@ lua5.1 tests/luci_network.lua
 lua5.1 tests/luci_cbi.lua
 lua5.1 tests/luci_language.lua
 python3 -B tests/benchmark_openwrt.py
+python3 -B tests/doctor.py
 node tests/luci_diagnostics.js
+node tests/runtime_locale.js
 node tests/proxy_ui.js
 python3 -B tests/proxy_detect.py
 ```
@@ -44,8 +73,11 @@ python3 -B tests/upstream_ab.py
 python3 -B tests/proxy_routes.py
 python3 -B tests/plugin_sync.py
 python3 -B tests/plugin_auto.py
-node tests/proxy_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
-node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.5-r1_all.ipk
+python3 -B tests/installer.py
+python3 -B .github/scripts/check-ipk.py out/ps5-manage-full_0.3.6-r1_all.ipk
+python3 -B tests/locales.py out/ps5-manage-full_0.3.6-r1_all.ipk
+node tests/proxy_ui.js out/ps5-manage-full_0.3.6-r1_all.ipk
+node tests/plugin_auto_ui.js out/ps5-manage-full_0.3.6-r1_all.ipk
 ```
 
 在管理页手动测试分项代理时，当前表单设置用于访问服务和 WebKit 的版本接口以及默认插件索引。下载和通知分别测试 GitHub、Telegram 连通性，不会获取插件文件或发送通知。自动识别仅检查本机 UCI 配置的候选端口、监听进程和协议，模拟测试不能代替实际代理软件的连通性验证。
@@ -55,7 +87,7 @@ GitHub Actions 先检查语法并运行模拟测试，再在两个架构上分�
 | OpenWrt | 测试范围 | 发布条件 |
 |---|---|---|
 | 24.10.5、24.10.8 | 完整 IPK 测试 | 四组均须通过 |
-| 23.05.6 | 完整 IPK 测试 | 仅供观察 |
+| 23.05.6 | 直接用 opkg 安装和升级 IPK，不测试助手 | 仅供观察 |
 | 25.12.7 | 仅检查启动和 APK 包管理器，不验证 IPK 兼容性 | 仅供观察 |
 
 完整测试覆盖 opkg 安装、依赖解析、服务启动、LuCI 登录、API、自检、CSRF 校验、停服诊断、重启和卸载。新装的策略 DNS 端口应为 `15353`，升级应保留用户修改过的 UCI 配置中的 `5353`。测试还会验证三种网络模式、仅过滤、仅重定向，以及 TCP 或 UDP 单独被占用时的配置恢复。
@@ -66,7 +98,33 @@ GitHub Actions 先检查语法并运行模拟测试，再在两个架构上分�
 
 仅当推送到 `beta` 且全部必测项通过时，工作流才会自动发布预发布版。观察项失败不阻止发布。
 
-升级测试直接安装 [v0.3.4-beta.10](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.4-beta.10) 中经过 SHA-256 校验的 `0.3.4-r1` 原始 IPK。全新安装和升级均使用本轮构建的同一候选包。发布前再次核对四组必测结果中的候选包哈希。
+升级测试从 [v0.3.5-beta.15](https://github.com/J0811/ps5-manager-on-openwrt/releases/tag/v0.3.5-beta.15) 下载并核验 `0.3.5-r1` 的原始 IPK。四组必测环境验证只读预检、助手和直接安装、重复安装、升级前拒绝被修改的 IPK、停服时的依赖诊断及软件源配置保持不变。测试使用临时凭据验证加密存储，升级后复查代理、插件历史版本、更新计划、下次检查时间和通知去重状态。发布前再次核对每组使用的 IPK 和助手的 SHA-256，并记录 `python3-cryptography` 的实际来源。
+
+## 本地运行 QEMU 测试
+
+在构建机安装 curl、`qemu-system-aarch64` 或 `qemu-system-x86_64`，可选安装 `resize2fs` 来扩展测试磁盘。先生成上面的本地助手。以下命令为候选包复制一份带架构前缀的文件，保留原包。测试需要联网获取镜像、基线包和依赖，`--cache` 指向已存在的缓存目录。
+
+```sh
+arch=arm64
+ipk=ps5-manage-full_0.3.6-r1_all.ipk
+mkdir -p out/qemu-cache
+cp "out/$ipk" "out/qemu-cache/$arch-$ipk"
+python3 -Bu .github/scripts/openwrt-qemu.py --version 24.10.8 --arch "$arch" \
+    --cache out/qemu-cache --installer out/install.sh "out/qemu-cache/$arch-$ipk"
+```
+
+分别设置 `arch=arm64` 和 `arch=x86_64`，每种架构各运行 `24.10.5` 和 `24.10.8`，即可覆盖四组必测组合。`23.05.6` 仍需传入 `--installer` 参数，虚拟机内直接用 opkg。`25.12.7` 只检查启动和 APK，保留包路径参数即可。
+
+## 软件源巡检
+
+在开发机准备 curl 和含 `cryptography` 模块的 Python 3。第一条命令使用离线样例，第二条命令联网核验 OpenWrt 24.10 共享的 `base`、`packages`、`luci` 索引签名和依赖清单，并检查加密组件 IPK 的大小与摘要以及备用镜像。
+
+```sh
+python3 -B tests/feed_check.py
+python3 -B .github/scripts/check-feeds.py
+```
+
+`.github/workflows/check-feeds.yml` 在每次推送 `beta` 时独立运行。巡检要求 `x86_64` 和 `aarch64_generic` 通过，`aarch64_cortex-a53` 和 `aarch64_cortex-a72` 仅供观察。巡检只有读取权限，不参与发布判定。等工作流合入默认分支 `main` 后，才会启用每日 02:37 UTC 巡检和手动触发。
 
 ## 网络配置恢复
 
@@ -122,7 +180,7 @@ SDK_DIR=/path/to/openwrt-sdk
 cp -R ps5-manage-full "$SDK_DIR/package/"
 make -C "$SDK_DIR" defconfig
 make -C "$SDK_DIR" package/ps5-manage-full/compile V=s
-find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.5-r1_all.ipk'
+find "$SDK_DIR/bin/packages" -name 'ps5-manage-full_0.3.6-r1_all.ipk'
 ```
 
 SDK 可能联网下载依赖。使用下方 Docker 入口时，代码会自动挂载。旧双包容器需要重新执行 `create` 和 `init` 更新挂载，同名 SDK 卷会保留。更换目标时请在创建容器前设置 `OPENWRT_SDK_IMAGE`。
@@ -165,7 +223,7 @@ SDK 镜像本身以 `linux/amd64` 运行，为目标交叉编译；
 
 ```sh
 mkdir -p repo
-cp out/ps5-manage-full_0.3.5-r1_all.ipk repo/
+cp out/ps5-manage-full_0.3.6-r1_all.ipk repo/
 opkg-make-index repo > repo/Packages
 gzip -k repo/Packages
 ```
@@ -182,6 +240,7 @@ opkg install ps5-manage-full
 
 ## 排错
 
+- `ps5-manage-doctor --dependencies` 可在停服时离线输出 JSON。`D201` / `D202` 表示 Python 缺失或无法运行，`D203` / `D204` 表示加密组件缺包或无法导入。`D205` 仅表示本地缓存索引未列出该包，`unknown` 表示缺少可判断状态的本机信息。
 - SDK 找不到 LuCI 依赖时，检查 LuCI feed 和 SDK 目录中是否存在 `package/ps5-manage-full/luci/`。
 - 缺少 `python3-cryptography` 时先确认设备和软件源对应，避免跳过依赖检查。
 - 路由器上的更新检查失败时，先检查系统时间、CA 证书和 DNS，再在「设置与自检」中检测出站代理。
